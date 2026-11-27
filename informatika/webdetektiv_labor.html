@@ -849,6 +849,11 @@ function exportPDF(){
 if(TEACHER) $('teacherBox').innerHTML='<div class="teacher"><b>Tanári nézet:</b> minden fejezet és nyom nyitva van. A „Mintamegoldás” gomb kitölti a válaszokat, és a szükséges parancsokat is futtatottnak jelöli.</div>';
 (function(){ var b=$('resetBtn'), armed=false, t=null; b.addEventListener('click',function(){ if(!armed){ armed=true; b.textContent='Biztosan? Kattints újra'; t=setTimeout(function(){ armed=false; b.textContent='Minden adat törlése'; },4000); return; } clearTimeout(t); try{ localStorage.removeItem(KEY); }catch(e){} S=fresh(); location.reload(); }); })();
 if(!S.term.length){ line('h','Webdetektív terminál · szimulált hálózat, minden adat kitalált.'); line('h','Írd be: sugo   (vagy kattints a feladatokban a sötét parancsokra)'); line('',''); }
+if(!chDone(1)){
+  chTasks(1).forEach(function(t){ solve(t); S.done[t.id]=true; });
+  if(S.tab===1) S.tab=2;
+  save();
+}
 renderTerm(); updSave();
 window.__wd={CLUES:CLUES,run:run,S:function(){ return S; },check:checkClue,solve:solve,go:go,HINT_COOKIE:HINT_COOKIE};
 go([1,2,3,4].indexOf(S.tab)>=0?S.tab:1);
