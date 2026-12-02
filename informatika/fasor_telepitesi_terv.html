@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fasor — telepítési terv · középszintű informatika gyakorlat</title>
+<style>
+:root{
+  --paper:#f2eedf; --sheet:#fffdf5; --grid:#cfcab0; --grid2:#b6ae91;
+  --ink:#10301d; --ink2:#2b4733; --faint:#79866f;
+  --red:#d2501a; --red-l:#fde8dc;
+  --green:#0f8a4d; --green-l:#dff3e5;
+  --blue:#1a6fa8;
+  --sample:#15532f;
+  --c1:#0f8a4d; --c1l:#ddf2e4;
+  --c2:#0b7c8c; --c2l:#d8f0f3;
+  --c3:#1f6bb5; --c3l:#dde9f8;
+  --c4:#c2501c; --c4l:#fce5d9;
+  --c5:#7b3f91; --c5l:#f0e3f6;
+  --sec:var(--c1);
+  --hl:#f6e07a;
+  --sans:"Avenir Next Condensed","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;
+  --disp:"Avenir Next Condensed","Arial Narrow",Arial,sans-serif;
+}
+html[data-bp="1"]{
+  --paper:#0b2338; --sheet:#0f2d46; --grid:#1d4a6b; --grid2:#2a5f85;
+  --ink:#dceaf4; --ink2:#a9c8dd; --faint:#6f93ac;
+  --red:#ff9a5c; --red-l:#1c3b52;
+  --green:#4fe0a0; --green-l:#0f3b4f;
+  --blue:#7fc9f5;
+  --hl:#2f6b8e;
+  --sample:#4fe0a0;
+  --c1:#4fe0a0; --c1l:#0d3a2c;
+  --c2:#56d8ec; --c2l:#0b3540;
+  --c3:#8ab6ff; --c3l:#16294a;
+  --c4:#ff9a6a; --c4l:#3a2318;
+  --c5:#d9a3f0; --c5l:#2f1f42;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:14px}
+body{
+  margin:0;padding:0;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;
+  background:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) .5px,transparent .5px),
+    linear-gradient(90deg,var(--grid) .5px,transparent .5px);
+  background-size:26px 26px;
+}
+h1,h2,h3,h4{font-family:var(--disp);font-weight:700;margin:0}
+code,.m{font-family:var(--mono)}
+code{font-size:.85em;background:var(--green-l);padding:0 4px;border:1px solid var(--grid);white-space:nowrap}
+a{color:var(--ink);text-underline-offset:3px}
+
+/* ============ A RAJZLAP ============ */
+.sheet{
+  max-width:1120px;margin:22px auto 60px;background:var(--sheet);
+  border:1px solid var(--ink);outline:4px solid var(--sheet);box-shadow:0 0 0 1px var(--grid2),0 14px 34px rgba(0,0,0,.10);
+  background-image:
+    linear-gradient(var(--grid) .4px,transparent .4px),
+    linear-gradient(90deg,var(--grid) .4px,transparent .4px),
+    linear-gradient(var(--grid2) .5px,transparent .5px),
+    linear-gradient(90deg,var(--grid2) .5px,transparent .5px);
+  background-size:13px 13px,13px 13px,65px 65px,65px 65px;
+  position:relative;
+}
+.inner{padding:30px 34px 40px;position:relative;z-index:1}
+
+/* ============ FEJLÉC ============ */
+.head{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0 26px;align-items:end;
+      border-bottom:3px double var(--ink);padding-bottom:16px}
+.stripe{font-family:var(--mono);font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;color:var(--red);
+        display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.stripe:after{content:"";flex:1;height:0;border-top:1px dashed var(--red)}
+h1.t{font-size:clamp(2.1rem,5.2vw,3.5rem);line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
+h1.t em{font-style:normal;display:block;font-size:.34em;letter-spacing:.3em;color:var(--faint);margin-top:12px;font-weight:400}
+.sub{margin:14px 0 0;max-width:56ch;color:var(--ink2);font-size:.97rem}
+
+/* fejbélyeg (title block) */
+.tb{border:1.5px solid var(--ink);font-family:var(--mono);font-size:.72rem;background:var(--sheet)}
+.tb div{display:grid;grid-template-columns:78px minmax(0,1fr);border-bottom:1px solid var(--grid2)}
+.tb div:last-child{border-bottom:0}
+.tb span{padding:4px 7px}
+.tb span:first-child{color:var(--faint);letter-spacing:.1em;text-transform:uppercase;border-right:1px solid var(--grid2);background:var(--green-l)}
+.tb b{font-weight:700}
+#tbstat{color:var(--red)}
+.tb.done #tbstat{color:var(--green)}
+
+/* ============ VEZÉRLŐK + FASOR ============ */
+.bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 24px;margin:18px 0 0;
+     border-bottom:1px solid var(--grid2);padding-bottom:14px}
+.avenue{flex:1;min-width:260px}
+.avenue .lb{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.trees{display:flex;align-items:flex-end;gap:3px;margin-top:4px;border-bottom:2px solid var(--ink);padding-bottom:2px}
+.trees svg{width:23px;height:30px;flex:none}
+.trees .cr{fill:none;stroke:var(--faint);stroke-width:1.4}
+.trees .tr{stroke:var(--faint);stroke-width:1.4}
+.trees .on .cr{fill:var(--green);stroke:var(--green)}
+.trees .on .tr{stroke:var(--green)}
+.trees .on{animation:pop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:translateY(5px) scale(.6);opacity:.2}100%{transform:none;opacity:1}}
+.count{font-family:var(--disp);font-size:1.5rem;line-height:1;margin-top:7px}
+.count b{font-size:1.9rem}
+.count i{font-style:normal;color:var(--faint);font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;font-family:var(--mono)}
+.btns{display:flex;gap:7px;flex-wrap:wrap}
+.b{font:inherit;font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+   color:var(--ink);background:transparent;border:1.5px solid var(--ink);padding:7px 13px;cursor:pointer}
+.b:hover{background:var(--ink);color:var(--sheet)}
+.b:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.b.fill{background:var(--green);border-color:var(--green);color:#fff}
+.b.fill:hover{background:var(--ink);border-color:var(--ink)}
+
+/* ============ SZÖVEGBLOKKOK ============ */
+.brief{margin:26px 0 0;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0 30px}
+.brief p{margin:0 0 11px;max-width:62ch}
+.brief p:first-child{font-size:1.05rem}
+.caution{border:1.5px solid var(--red);background:var(--red-l);padding:14px 16px;align-self:start}
+.caution .lb{font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);
+             border-bottom:1px solid var(--red);padding-bottom:5px;margin-bottom:9px}
+.caution ul{margin:0;padding-left:17px;font-size:.9rem;color:var(--ink2)}
+.caution li{padding:3px 0}
+
+/* ============ SZAKASZCÍM (méretvonal) ============ */
+.dim{display:flex;align-items:center;gap:13px;margin:46px 0 4px}
+.dim .ar{flex:1;height:9px;border-bottom:1.5px solid var(--ink);position:relative}
+.dim .ar:before,.dim .ar:after{content:"";position:absolute;bottom:-5px;width:1.5px;height:11px;background:var(--ink)}
+.dim .ar:before{left:0}.dim .ar:after{right:0}
+.dim h2{font-family:var(--disp);font-size:1.02rem;letter-spacing:.3em;text-transform:uppercase;white-space:nowrap}
+.dim .no{font-family:var(--mono);font-size:.74rem;color:var(--red);letter-spacing:.1em}
+.dimsub{font-family:var(--mono);font-size:.76rem;color:var(--faint);margin:0 0 12px;letter-spacing:.04em}
+
+/* ============ ADATTÁBLA ============ */
+.src{border:1.5px solid var(--ink);margin-top:14px;background:var(--sheet)}
+.srchead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px 12px;border-bottom:1.5px solid var(--ink);background:var(--green-l)}
+.srchead .fn{font-family:var(--mono);font-weight:700;font-size:.9rem}
+.srchead .sz{font-family:var(--mono);font-size:.72rem;color:var(--faint);letter-spacing:.08em}
+.srchead .btns{margin-left:auto}
+.srcbox{max-height:330px;overflow:auto}
+table.dat{border-collapse:collapse;width:100%;font-size:.82rem;font-family:var(--mono)}
+.dat th{position:sticky;top:0;background:var(--ink);color:var(--sheet);font-weight:400;font-size:.68rem;
+        letter-spacing:.14em;text-transform:uppercase;padding:5px 9px;text-align:left;z-index:2}
+.dat td{padding:2px 9px;border-bottom:1px solid var(--grid);white-space:nowrap;color:var(--ink2)}
+.dat tr:nth-child(even) td{background:rgba(0,0,0,.022)}
+html[data-bp="1"] .dat tr:nth-child(even) td{background:rgba(255,255,255,.04)}
+.dat td.ln{color:var(--faint);text-align:right;width:40px;border-right:1px solid var(--grid)}
+.dat td.n{text-align:right}
+
+/* ============ MUNKAFÁZIS-KÁRTYÁK ============ */
+.ops{margin-top:10px}
+.op{display:grid;grid-template-columns:76px minmax(0,1fr);border:1.5px solid var(--ink);margin-top:-1.5px;background:var(--sheet)}
+.op .gut{border-right:1.5px solid var(--ink);display:flex;flex-direction:column;align-items:center;gap:9px;
+         padding:15px 0 13px;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.028) 6px 12px)}
+html[data-bp="1"] .op:not(.done) .gut{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(255,255,255,.06) 6px 12px)}
+.op .st{font-family:var(--mono);font-size:1.15rem;font-weight:700;line-height:1;color:var(--ink)}
+.op .stub{font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;color:var(--faint)}
+.op .mark{cursor:pointer;background:none;border:0;padding:3px;line-height:0}
+.op .mark svg{width:30px;height:38px}
+.op .mark .cr{fill:none;stroke:var(--faint);stroke-width:1.6}
+.op .mark .tr{stroke:var(--faint);stroke-width:1.6}
+.op .mark:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.op.done{background:var(--green-l)}
+.op.done .gut{background:var(--green);border-right-color:var(--green)}
+.op.done .st,.op.done .stub{color:#fff}
+.op.done .mark .cr{fill:#fff;stroke:#fff}
+.op.done .mark .tr{stroke:#fff}
+.op .bd{padding:15px 20px 16px;min-width:0}
+.op h3{font-size:1.1rem;line-height:1.26;max-width:62ch}
+.op h3 .nm{font-family:var(--mono);color:var(--red);margin-right:9px;font-size:.92rem}
+.op .cells{display:flex;flex-wrap:wrap;gap:5px 7px;margin:9px 0 10px}
+.cl{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;
+    border:1px solid var(--ink);padding:2px 8px;color:var(--ink)}
+.cl.c{background:var(--ink);color:var(--sheet)}
+.cl.f{border-style:dashed;color:var(--red);border-color:var(--red)}
+.op p.tx{margin:0;color:var(--ink2);font-size:.96rem;max-width:76ch}
+.op p.tx + p.tx{margin-top:8px}
+.op p.tx b{color:var(--ink)}
+.sub-ol{margin:9px 0 0;padding-left:19px;color:var(--ink2);font-size:.93rem;max-width:74ch}
+.sub-ol li{padding:2px 0}
+
+/* segítség */
+details.hint{margin-top:12px;border-left:3px solid var(--blue);background:rgba(42,95,130,.05)}
+html[data-bp="1"] details.hint{background:rgba(159,208,238,.08)}
+details.hint > summary{cursor:pointer;list-style:none;font-family:var(--mono);font-size:.7rem;letter-spacing:.17em;
+  text-transform:uppercase;color:var(--blue);padding:7px 12px}
+details.hint > summary::-webkit-details-marker{display:none}
+details.hint > summary:before{content:"▸ ";display:inline-block;transition:transform .15s}
+details.hint[open] > summary:before{content:"▾ "}
+details.hint .in{padding:0 14px 12px;font-size:.91rem;color:var(--ink2);max-width:76ch}
+details.hint .in p{margin:0 0 7px}
+.fx{display:block;font-family:var(--mono);font-size:.84rem;background:var(--sheet);border:1px solid var(--grid2);
+    padding:5px 9px;margin:5px 0;white-space:pre-wrap;word-break:break-word}
+.fx i{font-style:normal;color:var(--faint)}
+
+/* ellenőrző sor */
+.chkrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 11px;margin-top:13px;padding-top:12px;
+        border-top:1px dashed var(--grid2)}
+.chkrow .q{font-size:.89rem;color:var(--faint)}
+.chkrow .q b{color:var(--ink);font-family:var(--mono)}
+.fld{display:inline-flex;align-items:stretch;border:1.5px solid var(--ink);background:var(--sheet)}
+.fld .tag{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;padding:0 7px;display:flex;align-items:center;
+          background:var(--ink);color:var(--sheet)}
+.fld input{font:inherit;font-family:var(--mono);font-size:.9rem;border:0;background:transparent;color:var(--ink);
+           padding:6px 9px;width:130px}
+.fld input:focus{outline:0}
+.fld input.w{width:190px}
+.fld:focus-within{box-shadow:0 0 0 2px var(--red)}
+.vd{font-size:.88rem;font-weight:700;min-height:1.1em}
+.vd.y{color:var(--green)} .vd.n{color:var(--red)}
+
+/* önellenőrző lista */
+.todo{margin-top:12px;border:1px dashed var(--grid2);padding:10px 13px 9px}
+.todo .lb{font-family:var(--mono);font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+.todo label{display:flex;gap:9px;align-items:flex-start;cursor:pointer;padding:3px 0;font-size:.91rem;color:var(--ink2)}
+.todo input{position:absolute;opacity:0;width:1px;height:1px}
+.todo .bx{width:15px;height:15px;border:1.5px solid var(--faint);flex:none;margin-top:3px;display:grid;place-items:center;background:var(--sheet)}
+.todo .bx:after{content:"";width:8px;height:4px;border-left:2px solid var(--sheet);border-bottom:2px solid var(--sheet);
+                transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.todo input:checked + .bx{background:var(--green);border-color:var(--green)}
+.todo input:checked + .bx:after{opacity:1}
+.todo input:focus-visible + .bx{outline:2px solid var(--red);outline-offset:2px}
+.todo input:checked ~ span{color:var(--faint);text-decoration:line-through}
+
+/* ============ MEGOLDÁSKULCS ============ */
+details.key{margin-top:40px;border:1.5px solid var(--red)}
+details.key > summary{cursor:pointer;list-style:none;padding:11px 16px;background:var(--red);color:#fff;
+  font-family:var(--mono);font-size:.74rem;letter-spacing:.2em;text-transform:uppercase}
+details.key > summary::-webkit-details-marker{display:none}
+details.key .in{padding:16px 18px 20px}
+table.k{border-collapse:collapse;font-size:.85rem;font-family:var(--mono);margin-top:10px}
+.k th,.k td{border:1px solid var(--grid2);padding:3px 10px}
+.k th{background:var(--green);color:#fff;font-weight:400;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase}
+.k td.n{text-align:right}
+.k tr.tot td{border-top:2px solid var(--ink);font-weight:700;color:var(--ink)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px 26px;margin-top:16px}
+.kgrid h4{font-family:var(--mono);font-size:.7rem;letter-spacing:.17em;text-transform:uppercase;color:var(--red);
+          border-bottom:1px solid var(--grid2);padding-bottom:5px;margin-bottom:8px}
+.kgrid p{margin:0 0 6px;font-size:.9rem;color:var(--ink2)}
+
+/* ============ JELKULCS + LÁBLÉC ============ */
+.legend{margin-top:34px;border-top:1px solid var(--grid2);padding-top:14px;
+        display:flex;flex-wrap:wrap;gap:8px 26px;font-family:var(--mono);font-size:.72rem;color:var(--faint)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend svg{width:17px;height:21px}
+.legend .cr{fill:var(--green);stroke:var(--green)} .legend .tr{stroke:var(--green)}
+.legend .o .cr{fill:none;stroke:var(--faint)} .legend .o .tr{stroke:var(--faint)}
+.foot{margin-top:16px;border-top:3px double var(--ink);padding-top:10px;display:flex;flex-wrap:wrap;gap:6px 22px;
+      font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+
+/* pecsét */
+#stamp{position:fixed;left:50%;top:42%;z-index:99;transform:translate(-50%,-50%) rotate(-8deg) scale(2.2);opacity:0;
+  pointer-events:none;font-family:var(--mono);font-size:1.5rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--green);border:4px double var(--green);padding:16px 30px;background:var(--green-l);text-align:center}
+#stamp small{display:block;font-size:.5em;letter-spacing:.3em;margin-top:6px;opacity:.75}
+#stamp.go{animation:st 2.8s ease-out forwards}
+@keyframes st{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(2.2)}
+  14%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+  22%{transform:translate(-50%,-50%) rotate(-8deg) scale(1.06)}
+  78%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}}
+
+details.hint.sol{border-left-color:var(--red);background:rgba(168,64,26,.055)}
+html[data-bp="1"] details.hint.sol{background:rgba(255,176,122,.09)}
+details.hint.sol > summary{color:var(--red)}
+details.hint.sol .fx{border-color:var(--red)}
+
+/* ============ SZAKASZSZÍNEK ============ */
+.op[data-n="1"],.op[data-n="2"],.dim.s1,.dimsub.s1{--sec:var(--c1);--secl:var(--c1l)}
+.op[data-n="3"],.op[data-n="4"],.dim.s2,.dimsub.s2{--sec:var(--c2);--secl:var(--c2l)}
+.op[data-n="5"],.op[data-n="6"],.op[data-n="7"],.op[data-n="8"],.dim.s3,.dimsub.s3{--sec:var(--c3);--secl:var(--c3l)}
+.op[data-n="9"],.op[data-n="10"],.op[data-n="11"],.op[data-n="12"],.dim.s4,.dimsub.s4{--sec:var(--c4);--secl:var(--c4l)}
+.op[data-n="13"],.dim.s5,.dimsub.s5{--sec:var(--c5);--secl:var(--c5l)}
+#trees svg:nth-child(1),#trees svg:nth-child(2){--sec:var(--c1)}
+#trees svg:nth-child(3),#trees svg:nth-child(4){--sec:var(--c2)}
+#trees svg:nth-child(5),#trees svg:nth-child(6),#trees svg:nth-child(7),#trees svg:nth-child(8){--sec:var(--c3)}
+#trees svg:nth-child(9),#trees svg:nth-child(10),#trees svg:nth-child(11),#trees svg:nth-child(12){--sec:var(--c4)}
+#trees svg:nth-child(13){--sec:var(--c5)}
+
+.trees .on .cr{fill:var(--sec);stroke:var(--sec)}
+.trees .on .tr{stroke:var(--sec)}
+.dim .no{color:var(--sec)}
+.dim .ar{border-bottom-color:var(--sec)}
+.dim .ar:before,.dim .ar:after{background:var(--sec)}
+.op h3 .nm{color:var(--sec)}
+.op .st{color:var(--sec)}
+.cl.c{background:var(--sec);border-color:var(--sec)}
+.fld .tag{background:var(--sec)}
+.fld:focus-within{box-shadow:0 0 0 2px var(--sec)}
+.op .mark .cr{stroke:var(--sec);opacity:.55}
+.op .mark .tr{stroke:var(--sec);opacity:.55}
+.op.done{background:var(--secl)}
+.op.done .gut{background:var(--sec);border-right-color:var(--sec)}
+.op.done .mark .cr,.op.done .mark .tr{opacity:1}
+.ck:hover{background:var(--sec);border-color:var(--sec);color:#fff}
+.todo input:checked + .bx{background:var(--sec);border-color:var(--sec)}
+details.hint{border-left-color:var(--sec)}
+.vd.y{color:var(--sec)}
+.op .gut{background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.035) 6px 12px)}
+
+/* kéknyomat-korrekciók */
+html[data-bp="1"] .op.done .gut{background:var(--sec);border-right-color:var(--sec)}
+html[data-bp="1"] .op.done .st,html[data-bp="1"] .op.done .stub{color:#0b2338}
+html[data-bp="1"] .op.done .mark .cr{fill:#0b2338;stroke:#0b2338}
+html[data-bp="1"] .op.done .mark .tr{stroke:#0b2338}
+html[data-bp="1"] details.key > summary{color:#0b2338}
+html[data-bp="1"] .k th{color:#0b2338}
+html[data-bp="1"] .xl td.hdr{color:#07293c}
+html[data-bp="1"] .dat th{background:var(--sample);color:#07293c}
+html[data-bp="1"] .b.fill{color:#0b2338}
+html[data-bp="1"] .trees .on .cr{fill:var(--sec)}
+html[data-bp="1"] .legend .cr{fill:var(--green)}
+
+@media (max-width:860px){
+  body{font-size:15.5px}
+  .sheet{margin:0;border-left:0;border-right:0;outline:0}
+  .inner{padding:20px 14px 30px}
+  .head{grid-template-columns:minmax(0,1fr);gap:16px}
+  .tb{max-width:420px}
+  .brief{grid-template-columns:minmax(0,1fr);gap:18px}
+  .op{grid-template-columns:54px minmax(0,1fr)}
+  .op .bd{padding:13px 13px 14px}
+  .op .mark svg{width:24px;height:30px}
+  .dim h2{letter-spacing:.15em;font-size:.9rem;white-space:normal}
+  .fld input{width:106px}
+  #stamp{font-size:1rem;padding:11px 18px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#stamp{display:none}.trees .on{animation:none}}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .sheet{box-shadow:none;outline:0;margin:0;max-width:none;background:#fff}
+  .btns,.bar .btns,#stamp,details.key{display:none !important}
+  .op,.src,.caution{break-inside:avoid}
+  details.hint{break-inside:avoid}
+  details.hint[open] .in{display:block}
+  .srcbox{max-height:none}
+  .op .gut,.dat th,.k th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ============ MINTA / TERVLAP ============ */
+.mock{border:1.5px solid var(--ink);margin-top:14px;background:var(--sheet)}
+.mockhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px 12px;border-bottom:1.5px solid var(--ink);background:var(--green-l)}
+.mockhead .fn{font-family:var(--mono);font-weight:700;font-size:.9rem}
+.mockhead .sz{font-family:var(--mono);font-size:.72rem;color:var(--faint);letter-spacing:.08em}
+.mockhead .btns{margin-left:auto}
+.mockbody{padding:16px 16px 4px;overflow-x:auto}
+table.xl{border-collapse:collapse;font-size:.8rem;background:var(--sheet);table-layout:auto}
+table.xl.two{margin-top:18px}
+.xl td{border:1px solid var(--grid2);padding:3px 8px;white-space:nowrap;color:var(--ink2)}
+.xl td.ch,.xl td.rh{background:var(--green-l);color:var(--faint);font-family:var(--mono);font-size:.68rem;text-align:center;padding:1px 6px}
+.xl td.rh{width:26px}
+.xl td.hdr{background:var(--sample);color:#fff;font-weight:700;text-align:center;font-size:.84rem;border-color:var(--sample)}
+.xl td.c{text-align:center}
+.xl td.r{text-align:right}
+.xl td.el{color:var(--faint);text-align:center;font-style:italic;letter-spacing:.2em}
+.v{font-family:var(--mono);letter-spacing:.14em;color:var(--faint)}
+.mock.show .v{letter-spacing:normal;color:var(--ink);font-weight:700}
+.mocknote{font-size:.83rem;color:var(--faint);margin:9px 0 0;max-width:70ch}
+.chartwrap{padding:4px 16px 18px}
+.chartlb{font-size:.83rem;color:var(--faint);max-width:78ch;margin-bottom:9px}
+#chart{width:100%;height:auto;max-width:760px;display:block}
+#chart .frame{fill:none;stroke:var(--sample);stroke-width:3}
+#chart .gl line{stroke:var(--grid2);stroke-width:1}
+#chart .ax text{fill:var(--faint);font-family:var(--mono);font-size:12px;text-anchor:middle}
+#chart .cat text{fill:var(--ink2);font-family:inherit;font-size:12.5px;text-anchor:end}
+#chart .bars rect{fill:var(--faint);opacity:.35}
+.mock.show #chart .bars rect{fill:var(--sample);opacity:1}
+#chart .ttl{fill:var(--sample);font-family:inherit;font-weight:700;font-size:16px;text-anchor:middle}
+</style>
+</head>
+<body>
+
+<div id="stamp" aria-hidden="true">Műszaki átadás<small>a terv teljes</small></div>
+
+<div class="sheet">
+<div class="inner">
+
+  <!-- ================= FEJLÉC ================= -->
+  <header class="head">
+    <div>
+      <div class="stripe">Főkertészeti iroda · közterület-fejlesztés</div>
+      <h1 class="t">Fasor<em>telepítési terv — táblázatkezelés</em></h1>
+      <p class="sub">
+        A település önkormányzata őszre facsemetéket rendel, és fasorokat alakít ki. A rendelési napló nyers
+        szövegállományként áll rendelkezésre. A feladatod, hogy táblázatkezelőben rendet rakj benne, összesítsd
+        fafajtánként a tételeket, és a tervlap szerint formázd meg a kimutatást.
+      </p>
+    </div>
+    <div class="tb" id="titleblock">
+      <div><span>Tárgy</span><span><b>Fasor</b> · 3. feladat</span></div>
+      <div><span>Forrás</span><span>Informatika, középszint<br>2023. október 25. · 2312</span></div>
+      <div><span>Eszköz</span><span>Táblázatkezelő</span></div>
+      <div><span>Érték</span><span><b>30 pont</b> · 13 részfeladat</span></div>
+      <div><span>Állapot</span><span id="tbstat">munkában</span></div>
+    </div>
+  </header>
+
+  <!-- ================= VEZÉRLŐ SÁV ================= -->
+  <div class="bar">
+    <div class="avenue">
+      <div class="lb">Elültetve — a 13 munkafázis</div>
+      <div class="trees" id="trees" role="progressbar" aria-valuemin="0" aria-valuemax="13" aria-valuenow="0" aria-label="Haladás"></div>
+      <div class="count"><b id="dn">0</b> <i>/ 13 fázis kész</i></div>
+    </div>
+    <div class="btns">
+      <button type="button" class="b" id="bp">Kéknyomat</button>
+      <button type="button" class="b" id="pr">Nyomtatás</button>
+      <button type="button" class="b" id="rs">Nullázás</button>
+    </div>
+  </div>
+
+  <!-- ================= ELIGAZÍTÁS ================= -->
+  <section class="brief">
+    <div>
+      <p>
+        A <code>telepites.txt</code> állományban minden közterülethez megtalálod fafajta szerint a facsemeték számát,
+        a faiskola nevét és a szállítás időpontját. A munkát egyetlen munkalapon végzed el: balra az adattábla,
+        jobbra az összesítő kimutatás és a diagram.
+      </p>
+      <p>
+        Dolgozz sorrendben. A 6–8. fázis a korábbiak eredményére épül, a 13. pedig arra, amit a 7. fázisban kiszámoltál.
+        Minden fázis mellett ott a fa jele: ha kész vagy, kattints rá, vagy írd be a kért ellenőrző értéket.
+      </p>
+    </div>
+    <aside class="caution">
+      <div class="lb">Vizsgaszabály</div>
+      <ul>
+        <li>Amennyiben lehetséges, képletet, függvényt, hivatkozást használj — ne gépelj be kézzel kiszámolt értéket.</li>
+        <li>Ha egy részfeladat nem sikerül, írj be egy valószínűnek tűnő eredményt, és azzal dolgozz tovább. A következő részfeladatra így is kaphatsz pontot.</li>
+        <li>Segédszámításokat a <b>Q</b> oszloptól jobbra végezhetsz.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- ================= FORRÁSÁLLOMÁNY ================= -->
+  <div class="dim"><span class="no">0+00</span><h2>Forrásállomány</h2><span class="ar"></span></div>
+  <p class="dimsub">tabulátorral tagolt · UTF-8 · 40 adatsor + fejléc — a szállítás napja szerinti sorrendben, helyszín szerint rendezetlenül</p>
+
+  <div class="src">
+    <div class="srchead">
+      <span class="fn">telepites.txt</span>
+      <span class="sz">5 mező · 41 sor · UTF-8 · TAB</span>
+      <span class="btns">
+        <button type="button" class="b" id="cpy">Másolás</button>
+        <button type="button" class="b fill" id="dl">Letöltés .txt</button>
+      </span>
+    </div>
+    <div class="srcbox">
+      <table class="dat"><thead><tr>
+        <th></th><th>Helyszín</th><th>Fafaj</th><th>Faiskola</th><th>Szállítás napja</th><th>Darab</th>
+      </tr></thead><tbody id="datrows">
+        <tr><td class="ln">2</td><td>Május 1. út</td><td>Korai juhar</td><td>Zöld Fák Kertészeti Áruda</td><td class="n">10.04</td><td class="n">6</td></tr>
+        <tr><td class="ln">3</td><td>Gesztenye sor</td><td>Hegyi juhar</td><td>Tisza Dísznövény</td><td class="n">10.10</td><td class="n">9</td></tr>
+        <tr><td class="ln">4</td><td>Kérész út</td><td>Hegyi juhar</td><td>Tisza Dísznövény</td><td class="n">10.10</td><td class="n">7</td></tr>
+        <tr><td class="ln">5</td><td>Bajcsy-Zsilinszky út</td><td>Magas kőris</td><td>Liget Faiskola</td><td class="n">10.11</td><td class="n">5</td></tr>
+        <tr><td class="ln">6</td><td>Kőrizs út</td><td>Magas kőris</td><td>Liget Faiskola</td><td class="n">10.11</td><td class="n">9</td></tr>
+        <tr><td class="ln">7</td><td>Csók István út</td><td>Piros virágú vadgesztenye</td><td>Liget Faiskola</td><td class="n">10.11</td><td class="n">5</td></tr>
+        <tr><td class="ln">8</td><td>Ifjúsági út</td><td>Piros virágú vadgesztenye</td><td>Liget Faiskola</td><td class="n">10.11</td><td class="n">18</td></tr>
+        <tr><td class="ln">9</td><td>Béke út</td><td>Mezei juhar</td><td>Husáng Kertészet</td><td class="n">10.12</td><td class="n">6</td></tr>
+        <tr><td class="ln">10</td><td>Bercsényi utca</td><td>Mezei juhar</td><td>Husáng Kertészet</td><td class="n">10.12</td><td class="n">4</td></tr>
+        <tr><td class="ln">11</td><td>Csók István út</td><td>Mezei juhar</td><td>Husáng Kertészet</td><td class="n">10.12</td><td class="n">9</td></tr>
+        <tr><td class="ln">12</td><td>Erdő út</td><td>Mezei juhar</td><td>Husáng Kertészet</td><td class="n">10.12</td><td class="n">6</td></tr>
+        <tr><td class="ln">13</td><td>Ifjúsági út</td><td>Mezei juhar</td><td>Husáng Kertészet</td><td class="n">10.12</td><td class="n">13</td></tr>
+        <tr><td class="ln">14</td><td>Kérész út</td><td>Mezei juhar</td><td>Husáng Kertészet</td><td class="n">10.12</td><td class="n">27</td></tr>
+        <tr><td class="ln">15</td><td>Csók István út</td><td>Háromerű juhar</td><td>Husáng Kertészet</td><td class="n">10.19</td><td class="n">4</td></tr>
+        <tr><td class="ln">16</td><td>Szolnoki út</td><td>Háromerű juhar</td><td>Tisza Dísznövény</td><td class="n">10.19</td><td class="n">9</td></tr>
+        <tr><td class="ln">17</td><td>Csók István út</td><td>Mirkovec platán</td><td>Liget Faiskola</td><td class="n">10.19</td><td class="n">3</td></tr>
+        <tr><td class="ln">18</td><td>Szegfű út</td><td>Mirkovec platán</td><td>Liget Faiskola</td><td class="n">10.19</td><td class="n">6</td></tr>
+        <tr><td class="ln">19</td><td>Déryné utca</td><td>Európai hárs</td><td>Zöld Fák Kertészeti Áruda</td><td class="n">10.24</td><td class="n">6</td></tr>
+        <tr><td class="ln">20</td><td>Szolnoki út</td><td>Európai hárs</td><td>Zöld Fák Kertészeti Áruda</td><td class="n">10.24</td><td class="n">9</td></tr>
+        <tr><td class="ln">21</td><td>Déryné utca</td><td>Ezüsthárs</td><td>Zöld Fák Kertészeti Áruda</td><td class="n">10.24</td><td class="n">10</td></tr>
+        <tr><td class="ln">22</td><td>Béke út</td><td>Virágos kőris</td><td>Husáng Kertészet</td><td class="n">10.30</td><td class="n">7</td></tr>
+        <tr><td class="ln">23</td><td>Kérész út</td><td>Virágos kőris</td><td>Husáng Kertészet</td><td class="n">10.30</td><td class="n">5</td></tr>
+        <tr><td class="ln">24</td><td>Petőfi Sándor út</td><td>Virágos kőris</td><td>Husáng Kertészet</td><td class="n">10.30</td><td class="n">4</td></tr>
+        <tr><td class="ln">25</td><td>Béke út</td><td>Csertölgy</td><td>Husáng Kertészet</td><td class="n">11.07</td><td class="n">9</td></tr>
+        <tr><td class="ln">26</td><td>Ifjúsági út</td><td>Csertölgy</td><td>Husáng Kertészet</td><td class="n">11.07</td><td class="n">12</td></tr>
+        <tr><td class="ln">27</td><td>Gesztenye sor</td><td>Közönséges gyertyán</td><td>Liget Faiskola</td><td class="n">11.07</td><td class="n">7</td></tr>
+        <tr><td class="ln">28</td><td>Szolnoki út</td><td>Magas kőris</td><td>Liget Faiskola</td><td class="n">11.11</td><td class="n">9</td></tr>
+        <tr><td class="ln">29</td><td>Béke út</td><td>Ezüsthárs</td><td>Zöld Fák Kertészeti Áruda</td><td class="n">11.13</td><td class="n">6</td></tr>
+        <tr><td class="ln">30</td><td>Béke út</td><td>Korai juhar</td><td>Zöld Fák Kertészeti Áruda</td><td class="n">11.13</td><td class="n">11</td></tr>
+        <tr><td class="ln">31</td><td>Déryné utca</td><td>Juharlevelű platán</td><td>Husáng Kertészet</td><td class="n">11.15</td><td class="n">7</td></tr>
+        <tr><td class="ln">32</td><td>Gesztenye sor</td><td>Juharlevelű platán</td><td>Husáng Kertészet</td><td class="n">11.15</td><td class="n">3</td></tr>
+        <tr><td class="ln">33</td><td>Gesztenye sor</td><td>Juharlevelű platán</td><td>Husáng Kertészet</td><td class="n">11.15</td><td class="n">8</td></tr>
+        <tr><td class="ln">34</td><td>Petőfi Sándor út</td><td>Juharlevelű platán</td><td>Husáng Kertészet</td><td class="n">11.15</td><td class="n">8</td></tr>
+        <tr><td class="ln">35</td><td>Szegfű út</td><td>Juharlevelű platán</td><td>Husáng Kertészet</td><td class="n">11.15</td><td class="n">6</td></tr>
+        <tr><td class="ln">36</td><td>Szegfű út</td><td>Juharlevelű platán</td><td>Husáng Kertészet</td><td class="n">11.15</td><td class="n">9</td></tr>
+        <tr><td class="ln">37</td><td>Ifjúsági út</td><td>Háromerű juhar</td><td>Tisza Dísznövény</td><td class="n">11.16</td><td class="n">12</td></tr>
+        <tr><td class="ln">38</td><td>Kőrizs út</td><td>Háromerű juhar</td><td>Tisza Dísznövény</td><td class="n">11.16</td><td class="n">10</td></tr>
+        <tr><td class="ln">39</td><td>Bajcsy-Zsilinszky út</td><td>Juharlevelű platán</td><td>Husáng Kertészet</td><td class="n">11.16</td><td class="n">7</td></tr>
+        <tr><td class="ln">40</td><td>Bajcsy-Zsilinszky út</td><td>Piros virágú vadgesztenye</td><td>Husáng Kertészet</td><td class="n">11.16</td><td class="n">13</td></tr>
+        <tr><td class="ln">41</td><td>Kőrizs út</td><td>Piros virágú vadgesztenye</td><td>Tisza Dísznövény</td><td class="n">11.16</td><td class="n">10</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <p class="dimsub" style="margin-top:9px">
+    A <b>Másolás</b> gomb a teljes táblát vágólapra teszi: a táblázatkezelőben állj az <code>A1</code> cellába, és illeszd be
+    (<span class="m">Ctrl+V</span>). Ha a szövegfájlból akarsz indulni, töltsd le, és használd a szövegimportálást.
+  </p>
+
+  <!-- ================= MINTA (TERVLAP) ================= -->
+  <div class="dim"><span class="no">0+50</span><h2>Minta — a kész tervlap</h2><span class="ar"></span></div>
+  <p class="dimsub">a formázási és diagramfeladatok ehhez igazodnak · az értékek alapból letakarva, hogy ne puskázz</p>
+
+  <div class="mock" id="mock">
+    <div class="mockhead">
+      <span class="fn">Munka1 — részlet</span>
+      <span class="sz">A1:E9 (a 41 sorból) · G1:I19 · diagram J–Q</span>
+      <span class="btns"><button type="button" class="b" id="rv">Értékek mutatása</button></span>
+    </div>
+
+    <div class="mockbody">
+      <table class="xl">
+        <tr><td class="rh"></td><td class="ch">A</td><td class="ch">B</td><td class="ch">C</td><td class="ch">D</td><td class="ch">E</td></tr>
+        <tr><td class="rh">1</td><td class="hdr">Helyszín</td><td class="hdr">Fafaj</td><td class="hdr">Faiskola</td><td class="hdr">Szállítás napja</td><td class="hdr">Darab</td></tr>
+        <tr><td class="rh">2</td><td>Bajcsy-Zsilinszky út</td><td>Juharlevelű platán</td><td>Husáng Kertészet</td><td class="c">11.16</td><td class="c">7</td></tr>
+        <tr><td class="rh">3</td><td>Bajcsy-Zsilinszky út</td><td>Magas kőris</td><td>Liget Faiskola</td><td class="c">10.11</td><td class="c">5</td></tr>
+        <tr><td class="rh">4</td><td>Bajcsy-Zsilinszky út</td><td>Piros virágú vadgesztenye</td><td>Husáng Kertészet</td><td class="c">11.16</td><td class="c">13</td></tr>
+        <tr><td class="rh">5</td><td>Béke út</td><td>Csertölgy</td><td>Husáng Kertészet</td><td class="c">11.07</td><td class="c">9</td></tr>
+        <tr><td class="rh">6</td><td>Béke út</td><td>Ezüsthárs</td><td>Zöld Fák Kertészeti Áruda</td><td class="c">11.13</td><td class="c">6</td></tr>
+        <tr><td class="rh">7</td><td>Béke út</td><td>Korai juhar</td><td>Zöld Fák Kertészeti Áruda</td><td class="c">11.13</td><td class="c">11</td></tr>
+        <tr><td class="rh">8</td><td class="el" colspan="5">⋮ &nbsp; a tábla a 41. sorig tart</td></tr>
+      </table>
+      <p class="mocknote">A <b>D</b> oszlopban egyéni dátumformátum áll: a cella tartalma valódi dátum, csak <i>hónap.nap</i> alakban jelenik meg.</p>
+
+      <table class="xl two">
+        <tr><td class="rh"></td><td class="ch">G</td><td class="ch">H</td><td class="ch">I</td></tr>
+        <tr><td class="rh">2</td><td>Facsemeték száma:</td><td class="r"><span class="v" data-v="334">•••</span></td><td></td></tr>
+        <tr><td class="rh">3</td><td>Fafajrendelés maximuma:</td><td class="r"><span class="v" data-v="65">••</span></td><td><span class="v" data-v="Mezei juhar">•••••</span></td></tr>
+        <tr><td class="rh">⋮</td><td class="el" colspan="3">a 4–5. sor üres</td></tr>
+        <tr><td class="rh">6</td><td class="hdr">Fafaj</td><td class="hdr">Tételek</td><td class="hdr">Darab</td></tr>
+        <tr><td class="rh">7</td><td>Juharlevelű platán</td><td class="c"><span class="v" data-v="7">•</span></td><td class="c"><span class="v" data-v="48">••</span></td></tr>
+        <tr><td class="rh">8</td><td>Magas kőris</td><td class="c"><span class="v" data-v="3">•</span></td><td class="c"><span class="v" data-v="23">••</span></td></tr>
+        <tr><td class="rh">9</td><td class="el" colspan="3">⋮ &nbsp; fafajonként egy sor, a 19. sorig</td></tr>
+      </table>
+    </div>
+
+    <div class="chartwrap">
+      <div class="chartlb">A diagram a J–Q oszlopok szélességében, a 6–19. sorok magasságában áll. Nincs jelmagyarázat; a sávok a G oszlop fafajneveivel egy sorban futnak.</div>
+      <svg id="chart" viewBox="0 0 760 330" role="img" aria-label="Sávdiagram: facsemeték rendelésének összesítése fafajonként">
+        <rect class="frame" x="1.5" y="1.5" width="757" height="327"/>
+        <g class="gl"></g><g class="ax"></g><g class="cat"></g><g class="bars"></g>
+        <text class="ttl" x="560" y="286">Facsemeték rendelésének</text>
+        <text class="ttl" x="560" y="308">összesítése</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ================= I. SZAKASZ ================= -->
+  <div class="dim s1"><span class="no">I.</span><h2>Adatbetöltés és rendezés</h2><span class="ar"></span></div>
+  <p class="dimsub s1">1–2. részfeladat · a nyers állományból használható tábla lesz</p>
+
+  <div class="ops">
+
+    <article class="op" data-n="1">
+      <div class="gut"><span class="st">01</span><button type="button" class="mark" data-n="1" aria-pressed="false" aria-label="1. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">1.</span>Beolvasás és mentés</h3>
+        <div class="cells"><span class="cl c">A1-től</span><span class="cl">UTF-8</span><span class="cl">TAB</span><span class="cl f">fasor</span></div>
+        <p class="tx">Töltsd be a tabulátorokkal tagolt, UTF-8 kódolású <b>telepites.txt</b> állományt a munkalapra az <b>A1</b> cellától kezdődően! A munkádat <b>fasor</b> néven mentsd a program alapértelmezett formátumában.</p>
+        <div class="chkrow">
+          <span class="q">Hány <b>adatsor</b> került a fejléc alá?</span>
+          <span class="fld"><span class="tag">db</span><input type="text" inputmode="numeric" data-a="40" data-t="num" aria-label="sorok száma"></span>
+          <button type="button" class="b ck">Ellenőrzés</button><span class="vd" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="op" data-n="2">
+      <div class="gut"><span class="st">02</span><button type="button" class="mark" data-n="2" aria-pressed="false" aria-label="2. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">2.</span>Rendezés két szempont szerint</h3>
+        <div class="cells"><span class="cl c">A1:E41</span><span class="cl">1. kulcs: Helyszín</span><span class="cl">2. kulcs: Fafaj</span></div>
+        <p class="tx">Rendezd a telepítési adatokat a <b>helyszín</b>, azon belül a <b>fafaj</b> neve szerint ábécérendbe!</p>
+        <div class="chkrow">
+          <span class="q">Rendezés után mi áll a <b>B41</b> cellában?</span>
+          <span class="fld"><span class="tag">B41</span><input type="text" class="w" data-a="Magas kőris" data-t="txt" aria-label="B41 tartalma"></span>
+          <button type="button" class="b ck">Ellenőrzés</button><span class="vd" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ================= II. SZAKASZ ================= -->
+  <div class="dim s2"><span class="no">II.</span><h2>A kimutatás váza</h2><span class="ar"></span></div>
+  <p class="dimsub s2">3–4. részfeladat · címkék és a fafajlista a G oszlopban</p>
+
+  <div class="ops">
+
+    <article class="op" data-n="3">
+      <div class="gut"><span class="st">03</span><button type="button" class="mark" data-n="3" aria-pressed="false" aria-label="3. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">3.</span>Címkék beírása</h3>
+        <div class="cells"><span class="cl c">G2:G3</span><span class="cl c">G6:I6</span></div>
+        <p class="tx">Készítsd el a <b>G2:G3</b> és a <b>G6:I6</b> tartomány celláiban lévő címkék tartalmát a mintának megfelelően!</p>
+        <p class="tx">A minta szerint: a G2-be és G3-ba az összesítő két sorának megnevezése kerül, a 6. sorba pedig a kimutatás háromoszlopos fejléce.</p>
+        <div class="chkrow">
+          <span class="q">Melyik cellába kerül a <b>Darab</b> fejléc?</span>
+          <span class="fld"><span class="tag">cella</span><input type="text" data-a="I6" data-t="txt" aria-label="cella hivatkozás"></span>
+          <button type="button" class="b ck">Ellenőrzés</button><span class="vd" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="op" data-n="4">
+      <div class="gut"><span class="st">04</span><button type="button" class="mark" data-n="4" aria-pressed="false" aria-label="4. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">4.</span>Fafajok ismétlődés nélkül</h3>
+        <div class="cells"><span class="cl c">G7-től lefelé</span><span class="cl">kézzel is megoldható</span></div>
+        <p class="tx">A <b>G6</b>-os cella alá gyűjtsd ki a fafajták nevét <b>ismétlődés nélkül</b>! A kigyűjtéshez nem kell függvényt, kifejezést vagy hivatkozást használnod.</p>
+        <p class="tx">A rendezett tábla B oszlopán végigfutva minden új nevet egyszer írj le. A sorrend a minta szerint az első előfordulás sorrendje — nem ábécérend.</p>
+        <div class="chkrow">
+          <span class="q">Hány <b>különböző</b> fafaj szerepel a tervben?</span>
+          <span class="fld"><span class="tag">db</span><input type="text" inputmode="numeric" data-a="13" data-t="num" aria-label="fafajok száma"></span>
+          <button type="button" class="b ck">Ellenőrzés</button><span class="vd" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ================= III. SZAKASZ ================= -->
+  <div class="dim s3"><span class="no">III.</span><h2>Számítások</h2><span class="ar"></span></div>
+  <p class="dimsub s3">5–8. részfeladat · itt dől el, hogy a kimutatás él-e vagy csak beírt szám</p>
+
+  <div class="ops">
+
+    <article class="op" data-n="5">
+      <div class="gut"><span class="st">05</span><button type="button" class="mark" data-n="5" aria-pressed="false" aria-label="5. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">5.</span>Az összes facsemete</h3>
+        <div class="cells"><span class="cl c">H2</span><span class="cl">összegzés</span></div>
+        <p class="tx">Add meg <b>függvény</b> segítségével az elültetni tervezett összes facsemete számát a <b>H2</b> cellában!</p>
+        <div class="chkrow">
+          <span class="q">A <b>H2</b> értéke:</span>
+          <span class="fld"><span class="tag">H2</span><input type="text" inputmode="numeric" data-a="334" data-t="num" aria-label="H2 értéke"></span>
+          <button type="button" class="b ck">Ellenőrzés</button><span class="vd" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="op" data-n="6">
+      <div class="gut"><span class="st">06</span><button type="button" class="mark" data-n="6" aria-pressed="false" aria-label="6. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">6.</span>Tételek fafajtánként</h3>
+        <div class="cells"><span class="cl c">H7:H19</span><span class="cl f">másolható</span><span class="cl f">$ rögzítés</span></div>
+        <p class="tx">Számítsd ki <b>másolható függvénnyel</b> a „Tételek” címke alatti cellákban minden fafajtára, hogy <b>hány helyszínre</b> lesznek ültetve!</p>
+        <p class="tx">Egy képletet írsz a H7-be, és lehúzod H19-ig. Ehhez a keresési tartományt rögzíteni kell, a keresett nevet viszont nem — annak sorról sorra lépnie kell.</p>
+        <div class="chkrow">
+          <span class="q">Hány tétel tartozik a <b>Mezei juhar</b>hoz?</span>
+          <span class="fld"><span class="tag">db</span><input type="text" inputmode="numeric" data-a="6" data-t="num" aria-label="tételek száma"></span>
+          <button type="button" class="b ck">Ellenőrzés</button><span class="vd" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="op" data-n="7">
+      <div class="gut"><span class="st">07</span><button type="button" class="mark" data-n="7" aria-pressed="false" aria-label="7. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">7.</span>Darabszám fafajtánként</h3>
+        <div class="cells"><span class="cl c">I7:I19</span><span class="cl f">másolható</span><span class="cl f">$ rögzítés</span></div>
+        <p class="tx">Másolható képlettel határozd meg minden fafajtára a „Darab” címke alatti cellákban, hogy a telepítési tervben összesen <b>hány facsemetét</b> terveznek ültetni az adott fajtából!</p>
+        <p class="tx">Most nem a tételeket számolod, hanem a darabszámokat adod össze — feltétel szerint.</p>
+        <div class="chkrow">
+          <span class="q">Hány <b>Juharlevelű platán</b>t ültetnek összesen?</span>
+          <span class="fld"><span class="tag">db</span><input type="text" inputmode="numeric" data-a="48" data-t="num" aria-label="juharlevelű platán darab"></span>
+          <button type="button" class="b ck">Ellenőrzés</button><span class="vd" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="op" data-n="8">
+      <div class="gut"><span class="st">08</span><button type="button" class="mark" data-n="8" aria-pressed="false" aria-label="8. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">8.</span>A legnagyobb rendelés és a fajtája</h3>
+        <div class="cells"><span class="cl c">H3</span><span class="cl c">I3</span><span class="cl f">két függvény</span></div>
+        <p class="tx">A <b>H3</b> cellában jelenítsd meg az egy fafajból rendelt facsemeték számának <b>maximumát</b>, az <b>I3</b> cellában pedig ennek a fafajtának a <b>nevét</b>!</p>
+        <p class="tx">A név kikeresése a nehezebb fele: a táblázatkezelő a maximumhoz tartozó sort nem tudja magától megmondani, meg kell keresni, hányadik sorban áll a maximum.</p>
+        <details class="hint sol" open><summary>Megoldás</summary><div class="in">
+          <span class="fx">H3:  =MAX(I7:I19)</span>
+          <span class="fx">I3:  =INDEX(G7:G19,MATCH(H3,I7:I19,0))</span>
+          <p>A <b>MATCH</b> megadja, hányadik elem a maximum az I7:I19 oszlopban — a harmadik argumentum a 0: pontos egyezés. Az <b>INDEX</b> ugyanennyiedik nevet veszi ki a G7:G19 listából.</p>
+          <p>Ezt az egy feladatot kapod készen, mert a két függvény együttes használata nem magától értetődő. A többinél magadtól kell rájönnöd.</p>
+        </div></details>
+        <div class="chkrow">
+          <span class="q">A maximum és a fafaj:</span>
+          <span class="fld"><span class="tag">H3</span><input type="text" inputmode="numeric" data-a="65" data-t="num" aria-label="maximum"></span>
+          <span class="fld"><span class="tag">I3</span><input type="text" class="w" data-a="Mezei juhar" data-t="txt" aria-label="fafaj neve"></span>
+          <button type="button" class="b ck">Ellenőrzés</button><span class="vd" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ================= IV. SZAKASZ ================= -->
+  <div class="dim s4"><span class="no">IV.</span><h2>Megjelenés</h2><span class="ar"></span></div>
+  <p class="dimsub s4">9–12. részfeladat · itt nincs számolható eredmény — a mintához hasonlítasz, és magad pipálsz</p>
+
+  <div class="ops">
+
+    <article class="op" data-n="9">
+      <div class="gut"><span class="st">09</span><button type="button" class="mark" data-n="9" aria-pressed="false" aria-label="9. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">9.</span>Egyéni dátumformátum</h3>
+        <div class="cells"><span class="cl c">D2:D41</span><span class="cl">egyéni formátum</span></div>
+        <p class="tx">Alkalmazz a <b>D</b> oszlop celláiban egyéni dátumformátumot a mintának megfelelően! A cellák tartalma maradjon valódi dátum, csak a megjelenés változzon.</p>
+        <div class="todo">
+          <div class="lb">Önellenőrzés</div>
+          <label><input type="checkbox" data-c="9a"><span class="bx"></span><span>A D oszlop minden cellája <b>hónap.nap</b> alakban jelenik meg, vezető nullával.</span></label>
+          <label><input type="checkbox" data-c="9b"><span class="bx"></span><span>A szerkesztőlécen látszik, hogy a cella tartalma dátum, nem szöveg.</span></label>
+          <label><input type="checkbox" data-c="9c"><span class="bx"></span><span>Nem kézzel írtam át a cellákat „11.16” szövegre.</span></label>
+        </div>
+      </div>
+    </article>
+
+    <article class="op" data-n="10">
+      <div class="gut"><span class="st">10</span><button type="button" class="mark" data-n="10" aria-pressed="false" aria-label="10. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">10.</span>A két fejléc formázása</h3>
+        <div class="cells"><span class="cl c">A1:E1</span><span class="cl c">G6:I6</span><span class="cl">sötétzöld</span><span class="cl">13 pt</span></div>
+        <p class="tx">A táblázat első sorában és a <b>G6:I6</b> tartomány celláiban a szöveget tartalmazó cellákat a mintának megfelelően formázd úgy, hogy azokban <b>sötétzöld alapon félkövér, fehér színű</b> betűkkel, <b>középre igazítva</b> jelenjenek meg a címkék! A címkék betűméretét állítsd <b>13 pontosra</b>.</p>
+        <div class="todo">
+          <div class="lb">Önellenőrzés</div>
+          <label><input type="checkbox" data-c="10a"><span class="bx"></span><span>Sötétzöld kitöltés mind a hét címkecellán (A1:E1 és G6:I6).</span></label>
+          <label><input type="checkbox" data-c="10b"><span class="bx"></span><span>Fehér, félkövér betű.</span></label>
+          <label><input type="checkbox" data-c="10c"><span class="bx"></span><span>Vízszintesen középre igazítva.</span></label>
+          <label><input type="checkbox" data-c="10d"><span class="bx"></span><span>Betűméret pontosan 13 pont.</span></label>
+        </div>
+      </div>
+    </article>
+
+    <article class="op" data-n="11">
+      <div class="gut"><span class="st">11</span><button type="button" class="mark" data-n="11" aria-pressed="false" aria-label="11. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">11.</span>Szegélyek és oszlopszélesség</h3>
+        <div class="cells"><span class="cl c">A1:E41</span><span class="cl c">G6:I19</span><span class="cl">belül vékony</span><span class="cl">kívül vastag</span></div>
+        <p class="tx">Az <b>A1:E41</b> és a <b>G6:I19</b> tartomány celláit határold <b>belül vékony, kívül vastag</b> vonallal! Gondoskodj arról, hogy valamennyi adat <b>olvasható</b> legyen.</p>
+        <div class="todo">
+          <div class="lb">Önellenőrzés</div>
+          <label><input type="checkbox" data-c="11a"><span class="bx"></span><span>Mindkét tartomány külső kerete vastag.</span></label>
+          <label><input type="checkbox" data-c="11b"><span class="bx"></span><span>A belső rácsvonalak vékonyak, minden cella körül.</span></label>
+          <label><input type="checkbox" data-c="11c"><span class="bx"></span><span>Sehol nincs <span class="m">####</span>, és a hosszú fafajnevek is kiférnek.</span></label>
+        </div>
+      </div>
+    </article>
+
+    <article class="op" data-n="12">
+      <div class="gut"><span class="st">12</span><button type="button" class="mark" data-n="12" aria-pressed="false" aria-label="12. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">12.</span>Vízszintes igazítás</h3>
+        <div class="cells"><span class="cl c">D2:E41</span><span class="cl c">H7:I19</span></div>
+        <p class="tx">A munkalap celláinak vízszintes igazítását a <b>minta</b> szerint állítsd be!</p>
+        <p class="tx">Nézd meg a mintát figyelmesen: a szöveges oszlopok balra maradnak, a szállítás napja és a darabszámok viszont középen állnak, a kimutatás két számoszlopával együtt.</p>
+        <div class="todo">
+          <div class="lb">Önellenőrzés</div>
+          <label><input type="checkbox" data-c="12a"><span class="bx"></span><span>A D és E oszlop adatai középen állnak.</span></label>
+          <label><input type="checkbox" data-c="12b"><span class="bx"></span><span>A kimutatás H7:I19 számai középen állnak.</span></label>
+          <label><input type="checkbox" data-c="12c"><span class="bx"></span><span>A helyszínek, fafajok, faiskolanevek balra igazítva maradtak.</span></label>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ================= V. SZAKASZ ================= -->
+  <div class="dim s5"><span class="no">V.</span><h2>Diagram</h2><span class="ar"></span></div>
+  <p class="dimsub s5">13. részfeladat · öt külön beállítás, mindegyikért jár pont</p>
+
+  <div class="ops">
+    <article class="op" data-n="13">
+      <div class="gut"><span class="st">13</span><button type="button" class="mark" data-n="13" aria-pressed="false" aria-label="13. fázis kész"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg></button><span class="stub">fázis</span></div>
+      <div class="bd">
+        <h3><span class="nm">13.</span>Sávdiagram a fafajtánkénti darabszámról</h3>
+        <div class="cells"><span class="cl c">forrás: G7:G19 + I7:I19</span><span class="cl">sávdiagram</span><span class="cl f">J–Q oszlopok</span></div>
+        <p class="tx">Készíts <b>sávdiagramot</b> a telepítési tervben szereplő facsemeték számáról fajtánként, a következő beállításokkal:</p>
+        <ol class="sub-ol">
+          <li>A diagramot a munkalapon a <b>J–Q oszlopok szélességében</b> helyezd el.</li>
+          <li>Állítsd be a függőleges tengely irányát, valamint a diagram függőleges méretét és helyzetét úgy, hogy a <b>G oszlop celláiban szereplő fafajták sávjai azok nevével egy sorban</b> legyenek.</li>
+          <li>A diagram címét a minta alapján írd be, és helyezd el a diagramon <b>alul</b> úgy, hogy ne takarjon semmit. A cím <b>sötétzöld</b> betűszínű és <b>félkövér</b> legyen.</li>
+          <li>A diagramhoz <b>ne tartozzon jelmagyarázat</b>. A függőleges tengelyen a fafajták neve jelenjen meg.</li>
+          <li>A <b>sávok</b> és a <b>diagram szegélye</b> sötétzöld színű legyen, a szegély vastagsága <b>2 pontos</b>. A sávok az alapértelmezettnél vastagabbak legyenek.</li>
+        </ol>
+        <div class="todo">
+          <div class="lb">Önellenőrzés — részfeladatonként</div>
+          <label><input type="checkbox" data-c="13a"><span class="bx"></span><span><b>a)</b> A diagram a J–Q oszlopok szélességében áll.</span></label>
+          <label><input type="checkbox" data-c="13b"><span class="bx"></span><span><b>b)</b> Minden sáv a saját fafajnevével egy sorban van (fordított tengelyirány, illesztett magasság).</span></label>
+          <label><input type="checkbox" data-c="13c"><span class="bx"></span><span><b>c)</b> A cím alul van, nem takar semmit, sötétzöld és félkövér.</span></label>
+          <label><input type="checkbox" data-c="13d"><span class="bx"></span><span><b>d)</b> Nincs jelmagyarázat, a függőleges tengelyen a fafajták neve áll.</span></label>
+          <label><input type="checkbox" data-c="13e"><span class="bx"></span><span><b>e)</b> Sötétzöld sávok, 2 pontos sötétzöld szegély, az alapértelmezettnél vastagabb sávok.</span></label>
+        </div>
+      </div>
+    </article>
+  </div>
+
+
+  <!-- ================= JELKULCS ================= -->
+  <div class="legend">
+    <span><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg> elültetve — a fázis kész</span>
+    <span class="o"><svg viewBox="0 0 24 30"><circle class="cr" cx="12" cy="9" r="7"/><circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/><line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg> még hátravan</span>
+    <span><b class="cl c" style="font-family:var(--mono)">A1</b> cella, ahova dolgozol</span>
+    <span><b class="cl f" style="font-family:var(--mono)">$</b> figyelmeztetés, csapda</span>
+  </div>
+
+  <div class="foot">
+    <span>Fasor · telepítési terv</span>
+    <span>forrás: középszintű informatika gyakorlati vizsga, 2023. október 25.</span>
+    <span>a haladás a böngészőben marad meg</span>
+  </div>
+
+</div>
+</div>
+
+<script type="text/plain" id="srcdata">
+Helyszín	Fafaj	Faiskola	Szállítás napja	Darab
+Május 1. út	Korai juhar	Zöld Fák Kertészeti Áruda	10.04	6
+Gesztenye sor	Hegyi juhar	Tisza Dísznövény	10.10	9
+Kérész út	Hegyi juhar	Tisza Dísznövény	10.10	7
+Bajcsy-Zsilinszky út	Magas kőris	Liget Faiskola	10.11	5
+Kőrizs út	Magas kőris	Liget Faiskola	10.11	9
+Csók István út	Piros virágú vadgesztenye	Liget Faiskola	10.11	5
+Ifjúsági út	Piros virágú vadgesztenye	Liget Faiskola	10.11	18
+Béke út	Mezei juhar	Husáng Kertészet	10.12	6
+Bercsényi utca	Mezei juhar	Husáng Kertészet	10.12	4
+Csók István út	Mezei juhar	Husáng Kertészet	10.12	9
+Erdő út	Mezei juhar	Husáng Kertészet	10.12	6
+Ifjúsági út	Mezei juhar	Husáng Kertészet	10.12	13
+Kérész út	Mezei juhar	Husáng Kertészet	10.12	27
+Csók István út	Háromerű juhar	Husáng Kertészet	10.19	4
+Szolnoki út	Háromerű juhar	Tisza Dísznövény	10.19	9
+Csók István út	Mirkovec platán	Liget Faiskola	10.19	3
+Szegfű út	Mirkovec platán	Liget Faiskola	10.19	6
+Déryné utca	Európai hárs	Zöld Fák Kertészeti Áruda	10.24	6
+Szolnoki út	Európai hárs	Zöld Fák Kertészeti Áruda	10.24	9
+Déryné utca	Ezüsthárs	Zöld Fák Kertészeti Áruda	10.24	10
+Béke út	Virágos kőris	Husáng Kertészet	10.30	7
+Kérész út	Virágos kőris	Husáng Kertészet	10.30	5
+Petőfi Sándor út	Virágos kőris	Husáng Kertészet	10.30	4
+Béke út	Csertölgy	Husáng Kertészet	11.07	9
+Ifjúsági út	Csertölgy	Husáng Kertészet	11.07	12
+Gesztenye sor	Közönséges gyertyán	Liget Faiskola	11.07	7
+Szolnoki út	Magas kőris	Liget Faiskola	11.11	9
+Béke út	Ezüsthárs	Zöld Fák Kertészeti Áruda	11.13	6
+Béke út	Korai juhar	Zöld Fák Kertészeti Áruda	11.13	11
+Déryné utca	Juharlevelű platán	Husáng Kertészet	11.15	7
+Gesztenye sor	Juharlevelű platán	Husáng Kertészet	11.15	3
+Gesztenye sor	Juharlevelű platán	Husáng Kertészet	11.15	8
+Petőfi Sándor út	Juharlevelű platán	Husáng Kertészet	11.15	8
+Szegfű út	Juharlevelű platán	Husáng Kertészet	11.15	6
+Szegfű út	Juharlevelű platán	Husáng Kertészet	11.15	9
+Ifjúsági út	Háromerű juhar	Tisza Dísznövény	11.16	12
+Kőrizs út	Háromerű juhar	Tisza Dísznövény	11.16	10
+Bajcsy-Zsilinszky út	Juharlevelű platán	Husáng Kertészet	11.16	7
+Bajcsy-Zsilinszky út	Piros virágú vadgesztenye	Husáng Kertészet	11.16	13
+Kőrizs út	Piros virágú vadgesztenye	Tisza Dísznövény	11.16	10
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL = 13, KEY = 'fasor-terv-v1';
+  var S = {done:{}, todo:{}, val:{}, bp:0};
+  function load(){ try{ var r=localStorage.getItem(KEY); if(r){ var o=JSON.parse(r); if(o&&typeof o==='object'){ S=Object.assign(S,o); } } }catch(e){} }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+  load();
+
+  var TREE = '<svg viewBox="0 0 24 30" aria-hidden="true"><circle class="cr" cx="12" cy="9" r="7"/>'+
+             '<circle class="cr" cx="6.5" cy="14" r="4.6"/><circle class="cr" cx="17.5" cy="14" r="4.6"/>'+
+             '<line class="tr" x1="12" y1="15" x2="12" y2="28"/></svg>';
+
+  /* ---------- fasor-sáv ---------- */
+  var trees = document.getElementById('trees');
+  for(var i=1;i<=TOTAL;i++){ var s=document.createElement('span'); s.innerHTML=TREE; s.dataset.n=i; trees.appendChild(s.firstChild); }
+  var treeNodes = Array.prototype.slice.call(trees.children);
+
+  var ops = Array.prototype.slice.call(document.querySelectorAll('.op'));
+  var stamp = document.getElementById('stamp');
+  var wasAll = false;
+
+  function paint(){
+    var n = 0;
+    ops.forEach(function(op){
+      var k = op.dataset.n, d = !!S.done[k];
+      op.classList.toggle('done', d);
+      var b = op.querySelector('.mark'); if(b){ b.setAttribute('aria-pressed', d ? 'true':'false'); }
+      if(d){ n++; }
+    });
+    treeNodes.forEach(function(t,ix){ t.classList.toggle('on', !!S.done[ix+1]); });
+    document.getElementById('dn').textContent = n;
+    trees.setAttribute('aria-valuenow', n);
+    var tb = document.getElementById('titleblock'), st = document.getElementById('tbstat');
+    if(n === TOTAL){ tb.classList.add('done'); st.textContent = 'kész · átadható'; }
+    else if(n === 0){ tb.classList.remove('done'); st.textContent = 'munkában'; }
+    else { tb.classList.remove('done'); st.textContent = n + '/' + TOTAL + ' fázis'; }
+    if(n === TOTAL && !wasAll){ wasAll = true; stamp.classList.remove('go'); void stamp.offsetWidth; stamp.classList.add('go'); }
+    if(n < TOTAL){ wasAll = false; }
+    return n;
+  }
+  function setDone(k, v){ if(v){ S.done[k]=1; } else { delete S.done[k]; } save(); paint(); }
+
+  ops.forEach(function(op){
+    var b = op.querySelector('.mark');
+    if(b){ b.addEventListener('click', function(){ setDone(op.dataset.n, !S.done[op.dataset.n]); }); }
+  });
+
+  /* ---------- önellenőrző listák ---------- */
+  var todos = Array.prototype.slice.call(document.querySelectorAll('.todo input[type=checkbox]'));
+  function syncTodo(op){
+    var boxes = op.querySelectorAll('.todo input[type=checkbox]');
+    if(!boxes.length){ return; }
+    var all = Array.prototype.every.call(boxes, function(b){ return b.checked; });
+    if(all){ setDone(op.dataset.n, true); }
+  }
+  todos.forEach(function(b){
+    b.checked = !!S.todo[b.dataset.c];
+    b.addEventListener('change', function(){
+      if(b.checked){ S.todo[b.dataset.c]=1; } else { delete S.todo[b.dataset.c]; }
+      save();
+      var op = b.closest('.op');
+      if(b.checked){ syncTodo(op); } else { setDone(op.dataset.n, false); }
+    });
+  });
+
+  /* ---------- ellenőrzés ---------- */
+  function norm(s){
+    s = (s||'').toString().trim().toLowerCase().replace(/\s+/g,' ');
+    if(s.normalize){ s = s.normalize('NFD').replace(/[̀-ͯ]/g,''); }
+    return s;
+  }
+  function num(s){
+    s = (s||'').toString().replace(/[\s ]/g,'').replace(',', '.');
+    return parseFloat(s);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.chkrow'), function(row){
+    var ins = Array.prototype.slice.call(row.querySelectorAll('input[type=text]'));
+    var vd = row.querySelector('.vd');
+    var op = row.closest('.op');
+    ins.forEach(function(inp, ix){
+      var kk = op.dataset.n + ':' + ix;
+      if(S.val[kk]){ inp.value = S.val[kk]; }
+      inp.addEventListener('input', function(){ S.val[kk] = inp.value; save(); });
+      inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); row.querySelector('.ck').click(); } });
+    });
+    row.querySelector('.ck').addEventListener('click', function(){
+      var empty = ins.every(function(i){ return !i.value.trim(); });
+      if(empty){ vd.textContent = 'Írd be az eredményt.'; vd.className = 'vd n'; return; }
+      var bad = ins.filter(function(i){
+        if(i.dataset.t === 'num'){ var v = num(i.value); return isNaN(v) || Math.abs(v - parseFloat(i.dataset.a)) > 0.0001; }
+        return norm(i.value) !== norm(i.dataset.a);
+      });
+      if(!bad.length){
+        vd.textContent = '✓ Stimmel';  vd.className = 'vd y';
+        setDone(op.dataset.n, true);
+      } else {
+        vd.textContent = bad.length === ins.length ? '✗ Nem ez — nézd át a tartományt is, ne csak a függvényt.'
+                                                   : '✗ Az egyik érték még nem jó.';
+        vd.className = 'vd n';
+      }
+    });
+  });
+
+  /* ---------- forrásállomány: másolás / letöltés ---------- */
+  var TSV = (document.getElementById('srcdata').textContent || '').replace(/^\n+/,'').replace(/\s+$/,'') + '\n';
+  function flash(btn, t){ var o = btn.textContent; btn.textContent = t; setTimeout(function(){ btn.textContent = o; }, 1600); }
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.getElementById('cpy').addEventListener('click', function(){
+    var b = this;
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(TSV).then(function(){ flash(b,'Másolva ✓'); }, function(){ fallbackCopy(TSV); flash(b,'Másolva ✓'); });
+    } else { fallbackCopy(TSV); flash(b,'Másolva ✓'); }
+  });
+  document.getElementById('dl').addEventListener('click', function(){
+    var blob = new Blob(['﻿' + TSV], {type:'text/plain;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'telepites.txt';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  });
+
+  /* ---------- minta: diagram + értékek ---------- */
+  var DATA = [['Juharlevelű platán',48],['Magas kőris',23],['Piros virágú vadgesztenye',46],['Csertölgy',21],
+              ['Ezüsthárs',16],['Korai juhar',17],['Mezei juhar',65],['Virágos kőris',16],['Háromerű juhar',35],
+              ['Mirkovec platán',9],['Európai hárs',15],['Hegyi juhar',16],['Közönséges gyertyán',7]];
+  var X0 = 200, X1 = 740, MAXV = 70, SC = (X1 - X0) / MAXV, Y0 = 40, STEP = 18, BH = 12;
+  var svg = document.getElementById('chart'), mock = document.getElementById('mock');
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(n, at){ var e = document.createElementNS(NS, n); for(var k in at){ e.setAttribute(k, at[k]); } return e; }
+  function drawChart(){
+    var gl = svg.querySelector('.gl'), ax = svg.querySelector('.ax'),
+        cat = svg.querySelector('.cat'), bars = svg.querySelector('.bars');
+    gl.textContent = ''; ax.textContent = ''; cat.textContent = ''; bars.textContent = '';
+    var show = mock.classList.contains('show');
+    for(var v = 0; v <= MAXV; v += 10){
+      var x = X0 + v * SC;
+      gl.appendChild(el('line', {x1:x, y1:36, x2:x, y2:274}));
+      var t = el('text', {x:x, y:30}); t.textContent = v; ax.appendChild(t);
+    }
+    DATA.forEach(function(d, i){
+      var y = Y0 + i * STEP;
+      var c = el('text', {x:192, y:y + 9.5}); c.textContent = d[0]; cat.appendChild(c);
+      var w = show ? d[1] * SC : 0.42 * (X1 - X0);
+      bars.appendChild(el('rect', {x:X0, y:y, width:w, height:BH}));
+    });
+  }
+  function setShow(on){
+    mock.classList.toggle('show', !!on);
+    Array.prototype.forEach.call(mock.querySelectorAll('.v'), function(s){
+      if(on){ if(!s.dataset.mask){ s.dataset.mask = s.textContent; } s.textContent = s.dataset.v; }
+      else if(s.dataset.mask){ s.textContent = s.dataset.mask; }
+    });
+    document.getElementById('rv').textContent = on ? 'Értékek elrejtése' : 'Értékek mutatása';
+    drawChart();
+  }
+  document.getElementById('rv').addEventListener('click', function(){ setShow(!mock.classList.contains('show')); });
+  setShow(false);
+
+  /* ---------- kéknyomat / nyomtatás / nullázás ---------- */
+  var bpBtn = document.getElementById('bp');
+  function setBp(v){
+    document.documentElement.setAttribute('data-bp', v ? '1' : '0');
+    bpBtn.textContent = v ? 'Rajzlap' : 'Kéknyomat';
+    S.bp = v ? 1 : 0; save();
+  }
+  bpBtn.addEventListener('click', function(){ setBp(!S.bp); });
+  setBp(S.bp);
+
+  document.getElementById('pr').addEventListener('click', function(){ window.print(); });
+  document.getElementById('rs').addEventListener('click', function(){
+    if(!window.confirm('Törlöd az összes pipát, beírt értéket és a haladást?')){ return; }
+    S = {done:{}, todo:{}, val:{}, bp:S.bp}; save();
+    todos.forEach(function(b){ b.checked = false; });
+    Array.prototype.forEach.call(document.querySelectorAll('.chkrow input[type=text]'), function(i){ i.value = ''; });
+    Array.prototype.forEach.call(document.querySelectorAll('.vd'), function(v){ v.textContent = ''; v.className = 'vd'; });
+    wasAll = false; paint();
+  });
+
+  wasAll = (paint() === TOTAL);
+})();
+</script>
+</body>
+</html>
