@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Próbavizsga — emelt szintű táblázatkezelési gyakorlat</title>
+<style>
+:root{
+  --bg:#eceff4; --card:#ffffff; --card2:#f5f7fa;
+  --line:#dfe4ea; --line2:#c3cad4;
+  --ink:#0d1117; --ink2:#39414e; --faint:#76808f;
+  --red:#e8114b; --red-l:#ffe8ee;
+  --grey:#d9d9d9; --xlg:#a9d08e;
+  --c1:#0066ff; --c1l:#e4efff;
+  --c2:#8b14d8; --c2l:#f3e6fd;
+  --c3:#ff5c00; --c3l:#ffeae0;
+  --c4:#00a86b; --c4l:#def9ee;
+  --sec:var(--c1); --secl:var(--c1l);
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fs:16.5px;
+}
+html[data-view="beam"]{
+  --bg:#06080c; --card:#121722; --card2:#1a2130;
+  --line:#242c3a; --line2:#39445a;
+  --ink:#f2f5fa; --ink2:#c3cbd9; --faint:#8b96a8;
+  --red:#ff4d7d; --red-l:#2d0e1c;
+  --grey:#474f5e; --xlg:#2f7a4f;
+  --c1:#3d91ff; --c1l:#0d2440;
+  --c2:#c06bff; --c2l:#260f3a;
+  --c3:#ff8a3d; --c3l:#3a1c08;
+  --c4:#1fd68d; --c4l:#06301f;
+  --fs:19px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;font-family:var(--sans);font-size:var(--fs);line-height:1.55;color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0;font-weight:700;letter-spacing:-.018em}
+code{font-family:var(--mono);font-size:.84em;background:var(--secl);color:var(--ink);padding:1px 5px;white-space:nowrap}
+kbd{font-family:var(--mono);font-size:.8em;border:1px solid var(--line2);border-bottom-width:2px;padding:1px 5px;background:var(--card2)}
+
+/* ============ LAP ============ */
+.folio{max-width:1080px;margin:0 auto;background:var(--card);min-height:100vh;
+  display:grid;grid-template-columns:12px minmax(0,1fr)}
+.gutterbar{background:linear-gradient(180deg,
+  var(--c1) 0 25%,var(--c2) 25% 50%,var(--c3) 50% 75%,var(--c4) 75% 100%)}
+.page{padding:40px 46px 70px;min-width:0}
+
+/* ============ FEJLÉC ============ */
+.masthead{padding-bottom:26px;border-bottom:3px solid var(--ink)}
+.filerow{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--mono);font-size:.7rem;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--faint);margin-bottom:22px}
+.filerow b{color:var(--c1);font-weight:700}
+.titlewrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 30px;align-items:start}
+h1.doc{font-size:clamp(2.4rem,6.5vw,4.1rem);line-height:.95;letter-spacing:-.04em}
+h1.doc span{display:block;font-family:var(--mono);font-size:.19em;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--c1);margin-bottom:14px;font-weight:600;letter-spacing:.16em}
+.deck{margin:18px 0 0;max-width:58ch;color:var(--ink2);font-size:1rem}
+.rubber{background:var(--ink);color:var(--card);padding:14px 20px;flex:none;text-align:center;
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;line-height:1.7}
+.rubber b{display:block;font-size:1.9em;letter-spacing:-.01em;font-family:var(--sans);line-height:1.1;margin:3px 0}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:9px 14px;margin-top:26px}
+.ff{display:flex;flex-direction:column;gap:2px;background:var(--card2);padding:8px 11px;border-left:3px solid var(--line2)}
+.ff .lbl{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.ff .dots{display:none}
+.ff .val{font-size:.9rem;font-weight:700}
+#state{color:var(--red)}
+.folio.ready #state{color:var(--c4)}
+.folio.ready .ff:last-child{border-left-color:var(--c4)}
+
+/* ============ HALADÁS ============ */
+.ticketbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px 28px;margin:26px 0 0;padding-bottom:22px;
+  border-bottom:1px solid var(--line)}
+.tix{flex:1;min-width:280px}
+.tix .cap{font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.tickets{display:flex;gap:4px;flex-wrap:wrap}
+.tk{width:44px;height:34px;background:var(--card2);color:var(--faint);border:0;
+  font-family:var(--mono);font-size:.8rem;font-weight:700;display:grid;place-items:center;--sec:var(--c1)}
+.tk.on{background:var(--sec);color:#fff;animation:pop .35s cubic-bezier(.3,1.5,.6,1)}
+@keyframes pop{0%{transform:scale(.6);opacity:.2}100%{transform:none;opacity:1}}
+.tally{font-size:1rem;margin-top:12px;color:var(--faint)}
+.tally b{font-size:2.1rem;font-weight:700;color:var(--ink);letter-spacing:-.03em;vertical-align:-2px}
+.tally i{font-style:normal;margin-left:5px;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.btn{font:inherit;font-family:var(--mono);font-size:.7rem;letter-spacing:.11em;text-transform:uppercase;font-weight:600;
+  color:var(--ink);background:var(--card);border:2px solid var(--ink);padding:8px 14px;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--card)}
+.btn:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.btn.go{background:var(--c1);border-color:var(--c1);color:#fff}
+.btn.go:hover{background:var(--ink);border-color:var(--ink)}
+
+/* ============ ELIGAZÍTÁS ============ */
+.intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 34px;margin-top:26px}
+.intro p{margin:0 0 12px;max-width:58ch;color:var(--ink2)}
+.rules{background:var(--red-l);border-left:5px solid var(--red);padding:16px 20px;align-self:start}
+.rules .h{font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--red);
+  font-weight:700;margin-bottom:10px}
+.rules ol{margin:0;padding-left:18px;font-size:.89rem;color:var(--ink2)}
+.rules li{padding:4px 0}
+
+/* ============ SZAKASZCÍM ============ */
+.band{margin:52px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;
+  border-top:4px solid var(--sec);padding-top:14px}
+.band .tag{font-family:var(--mono);font-size:.64rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700;
+  background:var(--sec);color:#fff;padding:5px 11px;align-self:start}
+.band h2{font-size:1.45rem;letter-spacing:-.025em}
+.band .note{grid-column:2;font-family:var(--mono);font-size:.72rem;color:var(--faint);margin-top:4px;letter-spacing:.02em}
+
+/* ============ FORRÁSÁLLOMÁNY ============ */
+.file{border:1px solid var(--line2);margin-top:18px;background:var(--card)}
+.filehead,.samplehead{display:flex;flex-wrap:wrap;gap:7px 14px;align-items:center;padding:11px 14px;
+  border-bottom:1px solid var(--line2);background:var(--card2)}
+.filehead .nm,.samplehead .nm{font-family:var(--mono);font-weight:700;font-size:.87rem}
+.filehead .meta,.samplehead .meta{font-family:var(--mono);font-size:.69rem;color:var(--faint);letter-spacing:.06em}
+.filehead .tools,.samplehead .tools{margin-left:auto}
+.filebody{max-height:320px;overflow:auto}
+table.raw{border-collapse:collapse;width:100%;font-size:.84rem}
+.raw th{position:sticky;top:0;background:var(--ink);color:var(--card);font-family:var(--mono);font-weight:600;font-size:.64rem;
+  letter-spacing:.14em;text-transform:uppercase;padding:7px 11px;text-align:left;z-index:2}
+.raw td{padding:4px 11px;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--ink2)}
+.raw td.ix{font-family:var(--mono);color:var(--faint);text-align:right;width:42px}
+.raw tr:hover td{background:var(--c1l)}
+
+/* ============ MINTA ============ */
+.sample{border:1px solid var(--line2);margin-top:18px;background:var(--card)}
+.samplebody{padding:20px 18px;overflow-x:auto}
+table.xl{border-collapse:collapse;font-size:.8rem;background:var(--card)}
+.xl td{border:1px solid var(--line2);padding:3px 8px;white-space:nowrap;color:var(--ink2);min-width:38px}
+.xl td.hd,.xl td.rn{background:var(--card2);color:var(--faint);font-family:var(--mono);font-size:.66rem;
+  text-align:center;padding:2px 5px;font-weight:600}
+.xl td.rn{width:26px}
+.xl td.gr{background:var(--grey)}
+.xl td.gn{background:var(--xlg)}
+html[data-view="beam"] .xl td.gr,html[data-view="beam"] .xl td.gn{color:#f2f5fa}
+.xl td.c{text-align:center}
+.xl td.r{text-align:right}
+.xl td.torn{border:0;background:none;color:var(--faint);font-family:var(--mono);font-size:.7rem;
+  text-align:center;letter-spacing:.26em;padding-top:7px}
+.msk{font-family:var(--mono);letter-spacing:.1em;color:var(--faint)}
+.sample.open .msk{letter-spacing:normal;color:var(--ink);font-weight:700;font-family:var(--sans)}
+.samplenote{font-size:.85rem;color:var(--faint);margin:13px 0 0;max-width:76ch}
+.samplenote b{color:var(--ink2)}
+.sw{width:15px;height:15px;display:inline-block;vertical-align:-3px;margin-right:5px;border:1px solid var(--line2)}
+
+/* ============ FELADATOK ============ */
+.items{margin-top:16px}
+.item{display:grid;grid-template-columns:62px minmax(0,1fr);gap:0 20px;background:var(--card);
+  border:1px solid var(--line);border-left:5px solid var(--sec);padding:20px 24px 19px;margin-bottom:9px}
+.item.done{background:var(--secl);border-color:var(--sec);border-left-color:var(--sec)}
+.item .num{text-align:center}
+.item .disc{width:50px;height:50px;border-radius:50%;border:2px solid var(--sec);color:var(--sec);background:transparent;
+  display:grid;place-items:center;font-family:var(--mono);font-size:1.1rem;font-weight:700;cursor:pointer;padding:0;line-height:1}
+.item .disc:hover{background:var(--sec);color:#fff}
+.item .disc:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.item.done .disc{background:var(--sec);color:#fff}
+.item .ref{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.07em;color:var(--faint);margin-top:8px}
+.item.done .ref{color:var(--sec);font-weight:700}
+.item .body{min-width:0}
+.item h3{font-size:1.2rem;line-height:1.26;max-width:58ch}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 11px}
+.chip{font-family:var(--mono);font-size:.67rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;
+  padding:3px 9px;color:var(--ink2);background:var(--card2)}
+.chip.k{background:var(--sec);color:#fff}
+.chip.w{background:transparent;box-shadow:inset 0 0 0 1.5px var(--red);color:var(--red)}
+.item p.t{margin:0;font-size:.97rem;color:var(--ink2);max-width:76ch}
+.item p.t + p.t{margin-top:8px}
+.item p.t b{color:var(--ink)}
+.item ol.ab{margin:10px 0 0;padding-left:20px;font-size:.94rem;color:var(--ink2);max-width:74ch}
+.item ol.ab li{padding:3px 0}
+
+details.sol{margin-top:14px;background:var(--red-l);border-left:5px solid var(--red)}
+details.sol > summary{cursor:pointer;list-style:none;font-family:var(--mono);font-size:.67rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--red);padding:9px 14px;font-weight:700}
+details.sol > summary::-webkit-details-marker{display:none}
+details.sol > summary:before{content:"▸ "}
+details.sol[open] > summary:before{content:"▾ "}
+details.sol .in{padding:0 16px 14px;font-size:.91rem;color:var(--ink2);max-width:76ch}
+details.sol .in p{margin:0 0 8px}
+.code{display:block;font-family:var(--mono);font-size:.85rem;background:var(--ink);color:#fff;
+  padding:9px 12px;margin:6px 0;white-space:pre-wrap;word-break:break-word}
+html[data-view="beam"] .code{background:#000;color:var(--ink)}
+
+.verify{display:flex;flex-wrap:wrap;align-items:center;gap:8px 11px;margin-top:15px;padding-top:14px;
+  border-top:1px solid var(--line2)}
+.verify .q{font-size:.89rem;color:var(--faint)}
+.verify .q b{color:var(--ink);font-family:var(--mono)}
+.inp{display:inline-flex;align-items:stretch;background:var(--card);box-shadow:inset 0 0 0 2px var(--line2)}
+.inp .t{font-family:var(--mono);font-size:.63rem;letter-spacing:.07em;padding:0 8px;display:flex;align-items:center;
+  background:var(--sec);color:#fff;font-weight:700}
+.inp input{font:inherit;font-family:var(--mono);font-size:.89rem;border:0;background:transparent;color:var(--ink);
+  padding:8px 10px;width:112px}
+.inp input:focus{outline:0}
+.inp input.wide{width:200px}
+.inp:focus-within{box-shadow:inset 0 0 0 2px var(--sec)}
+.say{font-size:.88rem;font-weight:700;min-height:1.1em}
+.say.ok{color:var(--c4)} .say.no{color:var(--red)}
+
+.selfcheck{margin-top:13px;background:var(--card2);padding:12px 15px 11px}
+.item.done .selfcheck{background:rgba(255,255,255,.55)}
+html[data-view="beam"] .item.done .selfcheck{background:rgba(0,0,0,.25)}
+.selfcheck .h{font-family:var(--mono);font-size:.61rem;letter-spacing:.15em;text-transform:uppercase;color:var(--faint);
+  font-weight:700;margin-bottom:7px}
+.selfcheck label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:3px 0;font-size:.91rem;color:var(--ink2)}
+.selfcheck input{position:absolute;opacity:0;width:1px;height:1px}
+.selfcheck .sq{width:17px;height:17px;box-shadow:inset 0 0 0 2px var(--line2);flex:none;margin-top:2px;
+  display:grid;place-items:center;background:var(--card)}
+.selfcheck .sq:after{content:"";width:9px;height:4px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;
+  transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.selfcheck input:checked + .sq{background:var(--sec);box-shadow:inset 0 0 0 2px var(--sec)}
+.selfcheck input:checked + .sq:after{opacity:1}
+.selfcheck input:focus-visible + .sq{outline:3px solid var(--ink);outline-offset:2px}
+.selfcheck input:checked ~ span{color:var(--faint);text-decoration:line-through}
+
+/* ============ LÁBLÉC ============ */
+.key{margin-top:38px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 24px;
+  font-family:var(--mono);font-size:.7rem;color:var(--faint);align-items:center}
+.key .sw{border:0}
+.colophon{margin-top:16px;border-top:3px solid var(--ink);padding-top:11px;display:flex;flex-wrap:wrap;gap:5px 22px;
+  font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+
+/* pecsét */
+#seal{position:fixed;left:50%;top:42%;z-index:99;transform:translate(-50%,-50%) scale(2);opacity:0;pointer-events:none;
+  font-size:2rem;font-weight:700;letter-spacing:-.02em;color:#fff;background:var(--c4);padding:22px 40px;text-align:center}
+#seal small{display:block;font-family:var(--mono);font-size:.32em;letter-spacing:.2em;text-transform:uppercase;
+  margin-top:9px;font-weight:600;opacity:.85}
+#seal.go{animation:seal 2.6s cubic-bezier(.2,1.4,.5,1) forwards}
+@keyframes seal{0%{opacity:0;transform:translate(-50%,-50%) scale(2)}
+  14%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  22%{transform:translate(-50%,-50%) scale(1.05)}
+  80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+
+/* szakaszszínek */
+.band.b0{--sec:var(--ink);--secl:var(--card2)}
+.item[data-n="1"],.band.b1{--sec:var(--c1);--secl:var(--c1l)}
+.item[data-n="2"],.band.b2{--sec:var(--c2);--secl:var(--c2l)}
+.item[data-n="3"],.item[data-n="4"],.item[data-n="5"],.band.b3{--sec:var(--c3);--secl:var(--c3l)}
+.item[data-n="6"],.item[data-n="7"],.item[data-n="8"],.band.b4{--sec:var(--c4);--secl:var(--c4l)}
+.tk:nth-child(1){--sec:var(--c1)}
+.tk:nth-child(2){--sec:var(--c2)}
+.tk:nth-child(3),.tk:nth-child(4),.tk:nth-child(5){--sec:var(--c3)}
+.tk:nth-child(6),.tk:nth-child(7),.tk:nth-child(8){--sec:var(--c4)}
+
+@media (max-width:820px){
+  .folio{grid-template-columns:7px minmax(0,1fr)}
+  .page{padding:22px 15px 44px}
+  .titlewrap{grid-template-columns:minmax(0,1fr)}
+  .rubber{justify-self:start}
+  .intro{grid-template-columns:minmax(0,1fr);gap:18px}
+  .item{grid-template-columns:46px minmax(0,1fr);gap:0 13px;padding:15px 15px 14px}
+  .item .disc{width:40px;height:40px;font-size:.95rem}
+  .inp input{width:98px}
+  #seal{font-size:1.25rem;padding:16px 24px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}#seal{display:none}.tk.on{animation:none}}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .folio{display:block;max-width:none}
+  .gutterbar{display:none}
+  .page{padding:0 4mm}
+  .tools,#seal{display:none !important}
+  .item,.file,.sample,.rules{break-inside:avoid}
+  .filebody{max-height:none}
+  .item .disc,.band .tag,.raw th,.xl td.gr,.xl td.gn,.chip.k,.rubber,.gutterbar{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<div id="seal" aria-hidden="true">Felvéve<small>az iktatás lezárva</small></div>
+
+<div class="folio" id="folio">
+<div class="gutterbar" aria-hidden="true"></div>
+<div class="page">
+
+  <!-- ============ FEJLÉC ============ -->
+  <header class="masthead">
+    <div class="filerow">
+      <span>Iktatószám <b>2313 / 2.</b></span><span>Tárgy: próbavizsga-jelentkezés</span><span>Melléklet: 1 db</span>
+    </div>
+    <div class="titlewrap">
+      <div>
+        <h1 class="doc"><span>Informatika · emelt szint · 2. feladat</span>Próbavizsga</h1>
+        <p class="deck">
+          Az iskola próbavizsgát szervez a 12. évfolyamnak, a megmaradt helyekre a 11. évfolyam jelentkezhet.
+          Mind az öt osztályból az <b>első három jelentkezőt</b> veszik fel. A webes űrlap adatai a jelentkezés
+          sorrendjében állnak rendelkezésre — a te dolgod kigyűjteni belőlük, kit hívnak be.
+        </p>
+      </div>
+      <div class="rubber">Gyakorlati vizsga<b>15 pont</b>2023. X. 25.</div>
+    </div>
+    <div class="formgrid">
+      <div class="ff"><span class="lbl">Állomány</span><span class="dots"></span><span class="val">jelentkez.txt</span></div>
+      <div class="ff"><span class="lbl">Jelentkező</span><span class="dots"></span><span class="val">37 fő · 5 osztály</span></div>
+      <div class="ff"><span class="lbl">Eszköz</span><span class="dots"></span><span class="val">táblázatkezelő</span></div>
+      <div class="ff"><span class="lbl">Részfeladat</span><span class="dots"></span><span class="val">8 tétel</span></div>
+      <div class="ff"><span class="lbl">Mentés</span><span class="dots"></span><span class="val">probavizsga</span></div>
+      <div class="ff"><span class="lbl">Állapot</span><span class="dots"></span><span class="val" id="state">folyamatban</span></div>
+    </div>
+  </header>
+
+  <!-- ============ HALADÁS ============ -->
+  <div class="ticketbar">
+    <div class="tix">
+      <div class="cap">Kiadott sorszámok — a 8 tételből</div>
+      <div class="tickets" id="tickets" role="progressbar" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" aria-label="Haladás"></div>
+      <div class="tally"><b id="cnt">0</b> <i>/ 8 tétel elintézve</i></div>
+    </div>
+    <div class="tools">
+      <button type="button" class="btn" id="view">Kivetítő</button>
+      <button type="button" class="btn" id="print">Nyomtatás</button>
+      <button type="button" class="btn" id="reset">Nullázás</button>
+    </div>
+  </div>
+
+  <!-- ============ ELIGAZÍTÁS ============ -->
+  <section class="intro">
+    <div>
+      <p>
+        Ez a feladatsor nem egyszerű összesítés: olyan táblázatot kell építened, amelyben <b>egyetlen cella
+        átírásával</b> az egész kimutatás átáll egy másik osztályra. Az <code>I2</code> cellába írt osztályjel
+        vezérli a sorszámozást, a névsort és a színezést is.
+      </p>
+      <p>
+        Ezért a 3–5. tételnél a kérdés mindig az, hogy a <b>táblázatod reagál-e</b> az <code>I2</code>
+        átírására. Ha csak a mintában látható esetre jó, a megoldás nem ér pontot.
+      </p>
+    </div>
+    <aside class="rules">
+      <div class="h">A megoldás során vedd figyelembe</div>
+      <ol>
+        <li>Amennyiben lehetséges, képletet, függvényt, hivatkozást használj.</li>
+        <li>Segédszámításokat az <b>L</b> oszloptól jobbra végezhetsz.</li>
+        <li>Van olyan részfeladat, amely egy korábbi eredményére épül. Ha az nem sikerült, használd úgy, ahogy van, vagy írj be egy valószínű értéket — a következőre így is kaphatsz pontot.</li>
+      </ol>
+    </aside>
+  </section>
+
+  <!-- ============ FORRÁSÁLLOMÁNY ============ -->
+  <div class="band b0"><span class="tag">Melléklet</span><h2>A beérkezett jelentkezések</h2>
+    <div class="note">tabulátorral tagolt · UTF-8 · 37 sor + fejléc · a jelentkezés sorrendjében, legfelül a legkorábbi</div></div>
+
+  <div class="file">
+    <div class="filehead">
+      <span class="nm">jelentkez.txt</span>
+      <span class="meta">2 mező · 38 sor · UTF-8 · TAB</span>
+      <span class="tools">
+        <button type="button" class="btn" id="copy">Másolás</button>
+        <button type="button" class="btn go" id="down">Letöltés .txt</button>
+      </span>
+    </div>
+    <div class="filebody">
+      <table class="raw"><thead><tr><th></th><th>Név</th><th>Osztály</th></tr></thead>
+      <tbody id="rawrows">
+        <tr><td class="ix">2</td><td>Morgó Olívia</td><td>11. C</td></tr>
+        <tr><td class="ix">3</td><td>Didergő Dorka</td><td>11. C</td></tr>
+        <tr><td class="ix">4</td><td>Mókus Marci</td><td>11. E</td></tr>
+        <tr><td class="ix">5</td><td>Esztergom Eszter</td><td>11. B</td></tr>
+        <tr><td class="ix">6</td><td>Csoda Csillag</td><td>11. D</td></tr>
+        <tr><td class="ix">7</td><td>Piros Borostyán</td><td>11. A</td></tr>
+        <tr><td class="ix">8</td><td>Balatoni Tündér</td><td>11. B</td></tr>
+        <tr><td class="ix">9</td><td>Fagymanó Flóra</td><td>11. E</td></tr>
+        <tr><td class="ix">10</td><td>Rókica Rea</td><td>11. A</td></tr>
+        <tr><td class="ix">11</td><td>Biológus Boglárka</td><td>11. E</td></tr>
+        <tr><td class="ix">12</td><td>Kandúr József</td><td>11. D</td></tr>
+        <tr><td class="ix">13</td><td>Denes András</td><td>11. C</td></tr>
+        <tr><td class="ix">14</td><td>Bábel Lajos</td><td>11. D</td></tr>
+        <tr><td class="ix">15</td><td>Mester Márton</td><td>11. D</td></tr>
+        <tr><td class="ix">16</td><td>Kakas Kázmér</td><td>11. A</td></tr>
+        <tr><td class="ix">17</td><td>Hajdú Imre</td><td>11. E</td></tr>
+        <tr><td class="ix">18</td><td>Tiszai Mica</td><td>11. B</td></tr>
+        <tr><td class="ix">19</td><td>Acsai János</td><td>11. A</td></tr>
+        <tr><td class="ix">20</td><td>Mátraházi Miklós</td><td>11. C</td></tr>
+        <tr><td class="ix">21</td><td>Fischer Ildikó</td><td>11. C</td></tr>
+        <tr><td class="ix">22</td><td>Kenderesi Kázmér</td><td>11. D</td></tr>
+        <tr><td class="ix">23</td><td>Zöld Piroska</td><td>11. A</td></tr>
+        <tr><td class="ix">24</td><td>Dózsa György</td><td>11. A</td></tr>
+        <tr><td class="ix">25</td><td>Szaller Tibor</td><td>11. A</td></tr>
+        <tr><td class="ix">26</td><td>Zápor József</td><td>11. E</td></tr>
+        <tr><td class="ix">27</td><td>Elekes Elek</td><td>11. E</td></tr>
+        <tr><td class="ix">28</td><td>Macskássy Timót</td><td>11. B</td></tr>
+        <tr><td class="ix">29</td><td>Monty Péter</td><td>11. B</td></tr>
+        <tr><td class="ix">30</td><td>Ladányi Hedvig</td><td>11. C</td></tr>
+        <tr><td class="ix">31</td><td>Balázsi Gábor</td><td>11. C</td></tr>
+        <tr><td class="ix">32</td><td>Szarka Imre</td><td>11. E</td></tr>
+        <tr><td class="ix">33</td><td>Gerleházi Levente</td><td>11. D</td></tr>
+        <tr><td class="ix">34</td><td>Cseh Miklós</td><td>11. A</td></tr>
+        <tr><td class="ix">35</td><td>Letkési Lajos</td><td>11. A</td></tr>
+        <tr><td class="ix">36</td><td>Kiss Zoltán</td><td>11. C</td></tr>
+        <tr><td class="ix">37</td><td>Bombás Ede</td><td>11. B</td></tr>
+        <tr><td class="ix">38</td><td>Csuka Sándor</td><td>11. C</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <p class="samplenote" style="margin-top:8px">
+    A <b>Másolás</b> gomb a teljes listát vágólapra teszi: a táblázatkezelőben állj az <code>A1</code> cellába,
+    és illeszd be (<kbd>Ctrl</kbd>+<kbd>V</kbd>). A sorrenden ne változtass — a feladat épp arra épül,
+    hogy ki jelentkezett előbb.
+  </p>
+
+  <!-- ============ MINTA ============ -->
+  <div class="band b0"><span class="tag">Minta</span><h2>A kész munkalap</h2>
+    <div class="note">a formázási feladatok ehhez igazodnak · a számított értékek letakarva, hogy ne puskázz</div></div>
+
+  <div class="sample" id="sample">
+    <div class="samplehead">
+      <span class="nm">probavizsga — A1:K11</span>
+      <span class="meta">a tábla a 38. sorig tart</span>
+      <span class="tools"><button type="button" class="btn" id="reveal">Értékek mutatása</button></span>
+    </div>
+    <div class="samplebody">
+      <table class="xl">
+        <tr><td class="rn"></td><td class="hd">A</td><td class="hd">B</td><td class="hd">C</td><td class="hd">D</td><td class="hd">E</td><td class="hd">F</td><td class="hd">G</td><td class="hd">H</td><td class="hd">I</td><td class="hd">J</td><td class="hd">K</td></tr>
+        <tr><td class="rn">1</td><td>Név</td><td>Osztály</td><td></td><td></td><td>Osztály</td><td>Jelentkező</td><td></td><td></td><td class="c">Osztály</td><td></td><td></td></tr>
+        <tr><td class="rn">2</td><td>Morgó Olívia</td><td>11. C</td><td></td><td></td><td class="gr">11. A</td><td class="gr r"><span class="msk" data-v="9 fő">•••</span></td><td></td><td></td><td class="c">11. B</td><td></td><td></td></tr>
+        <tr><td class="rn">3</td><td>Didergő Dorka</td><td>11. C</td><td></td><td></td><td class="gr">11. B</td><td class="gr r"><span class="msk" data-v="6 fő">•••</span></td><td></td><td class="gr r">1</td><td class="gr"><span class="msk" data-v="Esztergom Eszter">••••••</span></td><td class="gr"><span class="msk" data-v="EE">••</span></td><td></td></tr>
+        <tr><td class="rn">4</td><td>Mókus Marci</td><td>11. E</td><td></td><td></td><td class="gr">11. C</td><td class="gr r"><span class="msk" data-v="9 fő">•••</span></td><td></td><td class="gr r">2</td><td class="gr"><span class="msk" data-v="Balatoni Tündér">••••••</span></td><td class="gr"><span class="msk" data-v="BT">••</span></td><td></td></tr>
+        <tr><td class="rn">5</td><td class="gn">Esztergom Eszter</td><td class="gn">11. B</td><td class="c"><span class="msk" data-v="1">•</span></td><td></td><td class="gr">11. D</td><td class="gr r"><span class="msk" data-v="6 fő">•••</span></td><td></td><td class="gr r">3</td><td class="gr"><span class="msk" data-v="Tiszai Mica">••••••</span></td><td class="gr"><span class="msk" data-v="TM">••</span></td><td></td></tr>
+        <tr><td class="rn">6</td><td>Csoda Csillag</td><td>11. D</td><td></td><td></td><td class="gr">11. E</td><td class="gr r"><span class="msk" data-v="7 fő">•••</span></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="rn">7</td><td>Piros Borostyán</td><td>11. A</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="rn">8</td><td class="gn">Balatoni Tündér</td><td class="gn">11. B</td><td class="c"><span class="msk" data-v="2">•</span></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="rn">9</td><td>Fagymanó Flóra</td><td>11. E</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="rn">10</td><td>Rókica Rea</td><td>11. A</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        <tr><td class="torn" colspan="12">⌇ ⌇ ⌇ &nbsp; a lap itt szakad meg &nbsp; ⌇ ⌇ ⌇</td></tr>
+      </table>
+      <p class="samplenote">
+        <span class="sw" style="background:var(--grey)"></span>világosszürke kitöltés az <b>E2:F6</b> és a <b>H3:J5</b> tartományon &nbsp;·&nbsp;
+        <span class="sw" style="background:var(--xlg)"></span>zöld kitöltés azokon a név-osztály párosokon, ahol az osztály megegyezik az <b>I2</b> cellával — ez
+        <b>nem kézi színezés</b>, hanem automatikusan áll át, ha az I2-t átírod.
+      </p>
+    </div>
+  </div>
+
+  <!-- ============ I. ============ -->
+  <div class="band b1"><span class="tag">I. tétel</span><h2>Iktatás</h2>
+    <div class="note">1. részfeladat · a szövegfájlból munkafüzet lesz</div></div>
+  <div class="items">
+    <article class="item" data-n="1">
+      <div class="num"><button type="button" class="disc" data-n="1" aria-pressed="false" aria-label="1. tétel kész">01</button><span class="ref">1. feladat</span></div>
+      <div class="body">
+        <h3>Beolvasás és mentés</h3>
+        <div class="chips"><span class="chip k">A1-től</span><span class="chip">UTF-8</span><span class="chip">TAB</span><span class="chip w">probavizsga</span></div>
+        <p class="t">Töltsd be a tabulátorokkal tagolt, UTF-8 kódolású <b>jelentkez.txt</b> szövegfájlt a táblázatkezelőbe az <b>A1</b>-es cellától kezdődően! Munkádat <b>probavizsga</b> néven mentsd el a táblázatkezelő alapértelmezett formátumában.</p>
+        <p class="t">A beolvasásnál az ékezetes betűk a helyes kódolás próbája: ha „Didergõ” vagy „Didergﾅ‘” jelenik meg, rossz kódolással olvastad be.</p>
+        <div class="verify">
+          <span class="q">Hány <b>jelentkező</b> került a fejléc alá?</span>
+          <span class="inp"><span class="t">fő</span><input type="text" inputmode="numeric" data-a="37" data-t="num" aria-label="jelentkezők száma"></span>
+          <button type="button" class="btn ck">Ellenőrzés</button><span class="say" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ II. ============ -->
+  <div class="band b2"><span class="tag">II. tétel</span><h2>Létszámkimutatás</h2>
+    <div class="note">2. részfeladat · öt osztály, másolható képlet, egyéni formátum</div></div>
+  <div class="items">
+    <article class="item" data-n="2">
+      <div class="num"><button type="button" class="disc" data-n="2" aria-pressed="false" aria-label="2. tétel kész">02</button><span class="ref">2. feladat</span></div>
+      <div class="body">
+        <h3>Osztályonkénti jelentkezőszám</h3>
+        <div class="chips"><span class="chip k">E1:F1</span><span class="chip k">E2:E6</span><span class="chip k">F2:F6</span><span class="chip w">másolható</span><span class="chip w">egyéni formátum</span></div>
+        <p class="t">Az <b>E1</b>-es és az <b>F1</b>-es cellába rendre írd be az „Osztály”, illetve a „Jelentkező” szavakat! Az <b>E2:E6</b> tartomány celláiba írd be az öt 11. évfolyamos osztály jelét (11. A … 11. E) a minta szerinti sorrendben!</p>
+        <p class="t">Az <b>F2:F6</b> tartomány celláiban <b>másolható képlettel</b> határozd meg, hogy melyik osztályból hány diák jelentkezett! Az értékek „ fő” <b>egyéni formátumban</b> jelenjenek meg (például: „5 fő”).</p>
+        <p class="t">Két csapda van benne. Az egyik, hogy a képletnek lehúzás közben is ugyanazt a névsort kell néznie. A másik, hogy a „fő” <b>nem beírt szöveg</b>: a cella értéke szám marad, csak a megjelenése változik — különben a későbbi számítások elromlanak.</p>
+        <div class="verify">
+          <span class="q">Hány fő jelentkezett a <b>11. B</b>-ből?</span>
+          <span class="inp"><span class="t">F3</span><input type="text" inputmode="numeric" data-a="6" data-t="num" aria-label="11. B létszáma"></span>
+          <button type="button" class="btn ck">Ellenőrzés</button><span class="say" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ III. ============ -->
+  <div class="band b3"><span class="tag">III. tétel</span><h2>Sorszámozás és névsor</h2>
+    <div class="note">3–5. részfeladat · innentől az I2 cella vezérel mindent</div></div>
+  <div class="items">
+
+    <article class="item" data-n="3">
+      <div class="num"><button type="button" class="disc" data-n="3" aria-pressed="false" aria-label="3. tétel kész">03</button><span class="ref">3. feladat</span></div>
+      <div class="body">
+        <h3>Hányadik jelentkező az adott osztályból?</h3>
+        <div class="chips"><span class="chip k">I1</span><span class="chip k">I2</span><span class="chip k">C2:C38</span><span class="chip w">üres marad, ha nem egyezik</span></div>
+        <p class="t">Az <b>I1</b>-es cellába írd be az „Osztály” szót, az <b>I2</b>-es cellába pedig egy létező osztály jelét! A minta szerint ez a <b>11. B</b>. A <b>C2:C38</b> tartomány celláiban add meg, hogy az adott diák hányadik jelentkező az <b>I2</b>-es cellában megadott osztályból! Az értékeket <b>képlettel</b> határozd meg. Más osztályok diákjai esetén <b>ne jelenjen meg semmi</b> a C oszlop megfelelő cellájában.</p>
+        <p class="t">Gondold végig, mit jelent az, hogy „hányadik”. Minden sorban azt kell megszámolni, hogy <b>eddig a sorig bezárólag</b> hányan jelentkeztek abból az osztályból — tehát a megszámolt tartomány alja sorról sorra lejjebb csúszik, a teteje viszont nem mozdul.</p>
+        <div class="verify">
+          <span class="q">11. B esetén mi áll a <b>C29</b> cellában (Monty Péter)?</span>
+          <span class="inp"><span class="t">C29</span><input type="text" inputmode="numeric" data-a="5" data-t="num" aria-label="C29 értéke"></span>
+          <button type="button" class="btn ck">Ellenőrzés</button><span class="say" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="item" data-n="4">
+      <div class="num"><button type="button" class="disc" data-n="4" aria-pressed="false" aria-label="4. tétel kész">04</button><span class="ref">4. feladat</span></div>
+      <div class="body">
+        <h3>A behívott három diák neve</h3>
+        <div class="chips"><span class="chip k">H3:H5</span><span class="chip k">I3:I5</span><span class="chip w">másolható</span><span class="chip w">két függvény</span></div>
+        <p class="t">A <b>H3:H5</b> tartomány celláiba írd be rendre az „1”, „2”, „3” számokat! Az <b>I3:I5</b> tartomány celláiban <b>másolható képlettel</b> add meg, hogy mi a neve az <b>I2</b>-es cellában megadott osztályból a <b>H3:H5</b> megfelelő cellája szerinti sorszámmal szereplő diáknak!</p>
+        <p class="t">Itt térül meg az előző tétel: a C oszlopban már ott áll minden diák sorszáma. Most azt kell megtalálni, <b>hányadik sorban</b> szerepel a keresett sorszám, és abból a sorból kiolvasni a nevet.</p>
+        <details class="sol"><summary>Megoldás</summary><div class="in">
+          <span class="code">I3:  =INDEX($A$2:$A$38,MATCH(H3,$C$2:$C$38,0))</span>
+          <p>A <b>MATCH</b> megkeresi, hányadik elem a H3 értéke a C oszlopban — a harmadik argumentum a 0: pontos egyezés. Az <b>INDEX</b> ugyanennyiedik nevet veszi ki az A oszlopból. A két tartomány rögzített, hogy lehúzásnál ne csússzon; a <b>H3</b> viszont nem, annak H4-re, H5-re kell lépnie.</p>
+          <p>Ezt az egy tételt kapod készen, mert a két függvény együttes használata nem magától értetődő. A többinél magadtól kell rájönnöd.</p>
+        </div></details>
+        <div class="verify">
+          <span class="q">Írd át az <b>I2</b>-t <b>11. E</b>-re. Mi lesz ekkor az <b>I4</b>?</span>
+          <span class="inp"><span class="t">I4</span><input type="text" class="wide" data-a="Fagymanó Flóra" data-t="txt" aria-label="I4 tartalma"></span>
+          <button type="button" class="btn ck">Ellenőrzés</button><span class="say" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="item" data-n="5">
+      <div class="num"><button type="button" class="disc" data-n="5" aria-pressed="false" aria-label="5. tétel kész">05</button><span class="ref">5. feladat</span></div>
+      <div class="body">
+        <h3>A nevek kezdőbetűi</h3>
+        <div class="chips"><span class="chip k">J3:J5</span><span class="chip w">szövegfüggvény</span></div>
+        <p class="t">A próbavizsga szervezőinek szükségük van a résztvevők <b>vezeték- és utónevének első karakterére</b>. A <b>J3:J5</b> tartomány celláiban <b>képlettel</b> add meg az <b>I3:I5</b> tartomány celláiban található nevekre ezeket a betűket! Minden diáknak egy vezetékneve és egy utóneve van, egy szóközzel elválasztva.</p>
+        <p class="t">A vezetéknév kezdőbetűje könnyű. Az utónévé azért nehezebb, mert a nevek nem egyforma hosszúak: előbb meg kell keresni, <b>hányadik karakter a szóköz</b>, és onnan számolni. A két betűt össze is kell fűzni.</p>
+        <div class="verify">
+          <span class="q">11. E mellett mi lesz a <b>J5</b> cellában?</span>
+          <span class="inp"><span class="t">J5</span><input type="text" data-a="BB" data-t="txt" aria-label="J5 tartalma"></span>
+          <button type="button" class="btn ck">Ellenőrzés</button><span class="say" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ IV. ============ -->
+  <div class="band b4"><span class="tag">IV. tétel</span><h2>Kiállítás</h2>
+    <div class="note">6. részfeladat három pontban · a 6/b a feladatsor igazi próbája</div></div>
+  <div class="items">
+
+    <article class="item" data-n="6">
+      <div class="num"><button type="button" class="disc" data-n="6" aria-pressed="false" aria-label="6/a tétel kész">06</button><span class="ref">6/a feladat</span></div>
+      <div class="body">
+        <h3>Világosszürke kitöltés</h3>
+        <div class="chips"><span class="chip k">E2:F6</span><span class="chip k">H3:J5</span></div>
+        <p class="t">Az <b>E2:F6</b> és a <b>H3:J5</b> tartomány celláira állíts be <b>világosszürke kitöltést</b>!</p>
+        <p class="t">A két tartomány nem érintkezik, de egyszerre is kijelölhető — így biztosan ugyanazt az árnyalatot kapják.</p>
+        <div class="selfcheck">
+          <div class="h">Önellenőrzés</div>
+          <label><input type="checkbox" data-c="6a"><span class="sq"></span><span>Az E2:F6 mind a tíz cellája szürke, a fejléc (E1:F1) viszont nem.</span></label>
+          <label><input type="checkbox" data-c="6b"><span class="sq"></span><span>A H3:J5 mind a kilenc cellája szürke, az I1 és I2 viszont nem.</span></label>
+          <label><input type="checkbox" data-c="6c"><span class="sq"></span><span>A két tartomány árnyalata azonos.</span></label>
+        </div>
+      </div>
+    </article>
+
+    <article class="item" data-n="7">
+      <div class="num"><button type="button" class="disc" data-n="7" aria-pressed="false" aria-label="6/b tétel kész">07</button><span class="ref">6/b feladat</span></div>
+      <div class="body">
+        <h3>Automatikus zöld kitöltés</h3>
+        <div class="chips"><span class="chip k">A2:B38</span><span class="chip w">automatikusan</span><span class="chip w">az I2-höz igazodik</span></div>
+        <p class="t">Az <b>A2:B38</b> tartomány cellái közül azoknak a <b>név-osztály párosoknak</b> a cellái kapjanak <b>automatikusan zöld kitöltést</b>, amelyeknél az osztály jele az <b>I2</b>-es cellában található osztály jelével megegyezik!</p>
+        <p class="t">Az „automatikusan” szó a feladat lelke: nem kijelölgetni kell a sorokat, hanem olyan szabályt adni, ami magától átáll, ha az I2-t átírod. A szabály képletében gondold végig, mi az, aminek sorról sorra lépnie kell, és mi az, aminek mindig ugyanoda kell mutatnia — <b>oszlopra és sorra külön</b> is lehet rögzíteni.</p>
+        <div class="verify">
+          <span class="q">Hány cella lesz zöld <b>11. B</b>, illetve <b>11. A</b> esetén?</span>
+          <span class="inp"><span class="t">11. B</span><input type="text" inputmode="numeric" data-a="12" data-t="num" aria-label="zöld cellák 11. B esetén"></span>
+          <span class="inp"><span class="t">11. A</span><input type="text" inputmode="numeric" data-a="18" data-t="num" aria-label="zöld cellák 11. A esetén"></span>
+          <button type="button" class="btn ck">Ellenőrzés</button><span class="say" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>
+
+    <article class="item" data-n="8">
+      <div class="num"><button type="button" class="disc" data-n="8" aria-pressed="false" aria-label="6/c tétel kész">08</button><span class="ref">6/c feladat</span></div>
+      <div class="body">
+        <h3>Oszlopszélesség és igazítás</h3>
+        <div class="chips"><span class="chip k">A = I szélesség</span><span class="chip k">I1:I2 középre</span></div>
+        <p class="t">Úgy állítsd be az oszlopszélességeket, hogy <b>minden adat olvasható legyen</b>, az <b>A</b> és az <b>I</b> oszlop szélessége <b>egyezzen meg</b>, továbbá az <b>I1</b>-es és <b>I2</b>-es cellák tartalmát igazítsd <b>vízszintesen középre</b>!</p>
+        <p class="t">Az A és az I oszlopban is hosszú nevek állnak, tehát a szélesebbhez kell igazodni. A két oszlop fejlécét <kbd>Ctrl</kbd>-lal együtt kijelölve egyszerre is beállíthatod ugyanazt az értéket.</p>
+        <div class="selfcheck">
+          <div class="h">Önellenőrzés</div>
+          <label><input type="checkbox" data-c="8a"><span class="sq"></span><span>Sehol nincs levágott szöveg vagy <span style="font-family:var(--mono)">####</span>.</span></label>
+          <label><input type="checkbox" data-c="8b"><span class="sq"></span><span>Az A és az I oszlop szélessége számszerűen azonos (nem csak ránézésre).</span></label>
+          <label><input type="checkbox" data-c="8c"><span class="sq"></span><span>Az I1 és I2 tartalma vízszintesen középen áll.</span></label>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- ============ JELKULCS ============ -->
+  <div class="key">
+    <span><span class="sw" style="background:var(--c1)"></span>I. iktatás</span>
+    <span><span class="sw" style="background:var(--c2)"></span>II. létszám</span>
+    <span><span class="sw" style="background:var(--c3)"></span>III. sorszámozás</span>
+    <span><span class="sw" style="background:var(--c4)"></span>IV. kiállítás</span>
+    <span>a sorszámkörre kattintva is elintézheted a tételt</span>
+  </div>
+
+  <div class="colophon">
+    <span>Próbavizsga · 2. feladat</span>
+    <span>forrás: emelt szintű informatika gyakorlati vizsga, 2023. október 25. · 2313</span>
+    <span>a haladás a böngészőben marad meg</span>
+  </div>
+
+</div>
+</div>
+
+<script type="text/plain" id="rawdata">
+Név	Osztály
+Morgó Olívia	11. C
+Didergő Dorka	11. C
+Mókus Marci	11. E
+Esztergom Eszter	11. B
+Csoda Csillag	11. D
+Piros Borostyán	11. A
+Balatoni Tündér	11. B
+Fagymanó Flóra	11. E
+Rókica Rea	11. A
+Biológus Boglárka	11. E
+Kandúr József	11. D
+Denes András	11. C
+Bábel Lajos	11. D
+Mester Márton	11. D
+Kakas Kázmér	11. A
+Hajdú Imre	11. E
+Tiszai Mica	11. B
+Acsai János	11. A
+Mátraházi Miklós	11. C
+Fischer Ildikó	11. C
+Kenderesi Kázmér	11. D
+Zöld Piroska	11. A
+Dózsa György	11. A
+Szaller Tibor	11. A
+Zápor József	11. E
+Elekes Elek	11. E
+Macskássy Timót	11. B
+Monty Péter	11. B
+Ladányi Hedvig	11. C
+Balázsi Gábor	11. C
+Szarka Imre	11. E
+Gerleházi Levente	11. D
+Cseh Miklós	11. A
+Letkési Lajos	11. A
+Kiss Zoltán	11. C
+Bombás Ede	11. B
+Csuka Sándor	11. C
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var TOTAL = 8, KEY = 'probavizsga-v1';
+  var S = {done:{}, chk:{}, val:{}, view:0};
+  try{ var r = localStorage.getItem(KEY); if(r){ var o = JSON.parse(r); if(o && typeof o === 'object'){ S = Object.assign(S, o); } } }catch(e){}
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+  /* ---- sorszámjegyek ---- */
+  var bar = document.getElementById('tickets');
+  for(var i = 1; i <= TOTAL; i++){
+    var d = document.createElement('div');
+    d.className = 'tk'; d.textContent = (i < 10 ? '0' : '') + i;
+    bar.appendChild(d);
+  }
+  var tkNodes = Array.prototype.slice.call(bar.children);
+  var items = Array.prototype.slice.call(document.querySelectorAll('.item'));
+  var seal = document.getElementById('seal');
+  var wasAll = false;
+
+  function paint(){
+    var n = 0;
+    items.forEach(function(it){
+      var k = it.dataset.n, d = !!S.done[k];
+      it.classList.toggle('done', d);
+      var b = it.querySelector('.disc'); if(b){ b.setAttribute('aria-pressed', d ? 'true' : 'false'); }
+      if(d){ n++; }
+    });
+    tkNodes.forEach(function(t, ix){ t.classList.toggle('on', !!S.done[ix + 1]); });
+    document.getElementById('cnt').textContent = n;
+    bar.setAttribute('aria-valuenow', n);
+    var st = document.getElementById('state'), fo = document.getElementById('folio');
+    if(n === TOTAL){ fo.classList.add('ready'); st.textContent = 'lezárva'; }
+    else { fo.classList.remove('ready'); st.textContent = n === 0 ? 'folyamatban' : (n + '/' + TOTAL + ' tétel'); }
+    if(n === TOTAL && !wasAll){ wasAll = true; seal.classList.remove('go'); void seal.offsetWidth; seal.classList.add('go'); }
+    if(n < TOTAL){ wasAll = false; }
+    return n;
+  }
+  function setDone(k, v){ if(v){ S.done[k] = 1; } else { delete S.done[k]; } save(); paint(); }
+
+  items.forEach(function(it){
+    var b = it.querySelector('.disc');
+    if(b){ b.addEventListener('click', function(){ setDone(it.dataset.n, !S.done[it.dataset.n]); }); }
+  });
+
+  /* ---- önellenőrző listák ---- */
+  var checks = Array.prototype.slice.call(document.querySelectorAll('.selfcheck input[type=checkbox]'));
+  checks.forEach(function(b){
+    b.checked = !!S.chk[b.dataset.c];
+    b.addEventListener('change', function(){
+      if(b.checked){ S.chk[b.dataset.c] = 1; } else { delete S.chk[b.dataset.c]; }
+      save();
+      var it = b.closest('.item');
+      var all = Array.prototype.every.call(it.querySelectorAll('.selfcheck input[type=checkbox]'), function(x){ return x.checked; });
+      setDone(it.dataset.n, all);
+    });
+  });
+
+  /* ---- ellenőrzés ---- */
+  function norm(s){
+    s = (s || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
+    if(s.normalize){ s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+    return s;
+  }
+  function num(s){ return parseFloat((s || '').toString().replace(/[\s ]/g, '').replace(',', '.')); }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.verify'), function(row){
+    var ins = Array.prototype.slice.call(row.querySelectorAll('input[type=text]'));
+    var say = row.querySelector('.say');
+    var it = row.closest('.item');
+    ins.forEach(function(inp, ix){
+      var kk = it.dataset.n + ':' + ix;
+      if(S.val[kk]){ inp.value = S.val[kk]; }
+      inp.addEventListener('input', function(){ S.val[kk] = inp.value; save(); });
+      inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); row.querySelector('.ck').click(); } });
+    });
+    row.querySelector('.ck').addEventListener('click', function(){
+      if(ins.every(function(i){ return !i.value.trim(); })){
+        say.textContent = 'Írd be az eredményt.'; say.className = 'say no'; return;
+      }
+      var bad = ins.filter(function(i){
+        if(i.dataset.t === 'num'){ var v = num(i.value); return isNaN(v) || Math.abs(v - parseFloat(i.dataset.a)) > 0.0001; }
+        return norm(i.value) !== norm(i.dataset.a);
+      });
+      if(!bad.length){
+        say.textContent = '✓ Rendben'; say.className = 'say ok'; setDone(it.dataset.n, true);
+      } else {
+        say.textContent = bad.length === ins.length
+          ? '✗ Még nem jó — a tartományt és a rögzítést is nézd át.'
+          : '✗ Az egyik érték még nem jó.';
+        say.className = 'say no';
+      }
+    });
+  });
+
+  /* ---- forrásállomány ---- */
+  var TSV = (document.getElementById('rawdata').textContent || '').replace(/^\n+/, '').replace(/\s+$/, '') + '\n';
+  function flash(b, t){ var o = b.textContent; b.textContent = t; setTimeout(function(){ b.textContent = o; }, 1600); }
+  function fallback(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.getElementById('copy').addEventListener('click', function(){
+    var b = this;
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(TSV).then(function(){ flash(b, 'Másolva ✓'); }, function(){ fallback(TSV); flash(b, 'Másolva ✓'); });
+    } else { fallback(TSV); flash(b, 'Másolva ✓'); }
+  });
+  document.getElementById('down').addEventListener('click', function(){
+    var blob = new Blob(['﻿' + TSV], {type:'text/plain;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'jelentkez.txt';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  });
+
+  /* ---- minta: értékek ---- */
+  var sample = document.getElementById('sample'), rev = document.getElementById('reveal');
+  function setReveal(on){
+    sample.classList.toggle('open', !!on);
+    Array.prototype.forEach.call(sample.querySelectorAll('.msk'), function(s){
+      if(on){ if(!s.dataset.mask){ s.dataset.mask = s.textContent; } s.textContent = s.dataset.v; }
+      else if(s.dataset.mask){ s.textContent = s.dataset.mask; }
+    });
+    rev.textContent = on ? 'Értékek elrejtése' : 'Értékek mutatása';
+  }
+  rev.addEventListener('click', function(){ setReveal(!sample.classList.contains('open')); });
+  setReveal(false);
+
+  /* ---- nézet / nyomtatás / nullázás ---- */
+  var vb = document.getElementById('view');
+  function setView(v){
+    document.documentElement.setAttribute('data-view', v ? 'beam' : 'paper');
+    vb.textContent = v ? 'Papír' : 'Kivetítő';
+    S.view = v ? 1 : 0; save();
+  }
+  vb.addEventListener('click', function(){ setView(!S.view); });
+  setView(S.view);
+
+  document.getElementById('print').addEventListener('click', function(){ window.print(); });
+  document.getElementById('reset').addEventListener('click', function(){
+    if(!window.confirm('Törlöd az összes pipát, beírt értéket és a haladást?')){ return; }
+    S = {done:{}, chk:{}, val:{}, view:S.view}; save();
+    checks.forEach(function(b){ b.checked = false; });
+    Array.prototype.forEach.call(document.querySelectorAll('.verify input[type=text]'), function(i){ i.value = ''; });
+    Array.prototype.forEach.call(document.querySelectorAll('.say'), function(v){ v.textContent = ''; v.className = 'say'; });
+    wasAll = false; paint();
+  });
+
+  wasAll = (paint() === TOTAL);
+})();
+</script>
+</body>
+</html>
