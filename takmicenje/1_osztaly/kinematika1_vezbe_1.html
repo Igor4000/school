@@ -1,0 +1,2691 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fizika — Kinematika: interaktivne vežbe (sustizanje, zaustavni put, sretanje, čamac i reka, dvofazno kretanje, srednja brzina)</title>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjs@13/lib/browser/math.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:radial-gradient(1000px 480px at 88% -180px,#e1eaf9 0%,rgba(225,234,249,0) 62%),radial-gradient(900px 440px at -10% 320px,#e2f2ef 0%,rgba(226,242,239,0) 55%),#edf1f8;color:#1c2739;font:16px/1.62 system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+  .page{max-width:980px;margin:0 auto;padding:22px 18px 64px}
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  /* ---------- meni zadataka (taskbar) ---------- */
+  .taskbar{position:sticky;top:0;z-index:60;background:#0e1626;border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 3px 14px rgba(9,16,34,.32)}
+  .tb-inner{display:flex;align-items:center;gap:13px;padding-top:9px;padding-bottom:9px}
+  .tb-cap{flex:none;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8fa1c0}
+  .tb-tabs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#3a4a68 transparent;padding:2px}
+  .tb-tab{flex:none;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1.6px solid rgba(255,255,255,.16);border-radius:99px;padding:6px 13px 6px 7px;font:inherit;font-size:13.5px;font-weight:700;color:#c9d5e9;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
+  .tb-tab:hover{border-color:rgba(255,255,255,.45);color:#fff}
+  .tb-tab:focus-visible{outline:2.5px solid #9db7f0;outline-offset:2px}
+  .tb-num{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:rgba(255,255,255,.13);color:#e2e9f6;font-size:11px;font-weight:800}
+  .tb-tab.active{background:var(--tac,#2563eb);border-color:transparent;color:#fff;box-shadow:0 4px 12px -2px rgba(0,0,0,.45)}
+  .tb-tab.active .tb-num{background:rgba(255,255,255,.22);color:#fff}
+
+  /* ---------- akcenat zadatka ---------- */
+  .taskpanel{--ac:#2563eb;--ac-deep:#1e40af;--ac-soft:#e8effc;--ac-lighter:#f3f7fe;--ac-ring:#c3d4f6}
+  .taskpanel[data-accent="red"]{--ac:#dc2626;--ac-deep:#b91c1c;--ac-soft:#fdecec;--ac-lighter:#fef6f5;--ac-ring:#f2c4be}
+  .taskpanel[data-accent="teal"]{--ac:#0d9488;--ac-deep:#0f766e;--ac-soft:#e0f4f0;--ac-lighter:#f0faf8;--ac-ring:#b0ded6}
+  .taskpanel[data-accent="violet"]{--ac:#7c3aed;--ac-deep:#5b21b6;--ac-soft:#f1eafd;--ac-lighter:#f8f5fe;--ac-ring:#d6c6f8}
+  .taskpanel[data-accent="orange"]{--ac:#ea580c;--ac-deep:#c2410c;--ac-soft:#fdeee2;--ac-lighter:#fef7f0;--ac-ring:#f6c9a8}
+  .taskpanel[data-accent="rose"]{--ac:#e11d48;--ac-deep:#be123c;--ac-soft:#fce7ef;--ac-lighter:#fef2f6;--ac-ring:#f5b3c6}
+
+  /* ---------- zaglavlje zadatka (hero) ---------- */
+  .hero{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;background:linear-gradient(118deg,var(--ac-deep) 0%,var(--ac) 74%);color:#fff;border-radius:20px;padding:26px;margin:0 0 18px;box-shadow:0 14px 30px -16px rgba(23,37,84,.55),inset 0 1px 0 rgba(255,255,255,.16)}
+  .hero-main{min-width:0;flex:1 1 380px}
+  .hero .kicker{font-size:11.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,.8);margin:0 0 8px}
+  .hero h1{font-size:clamp(23px,3.8vw,33px);line-height:1.12;margin:0 0 9px;color:#fff}
+  .hero-sub{color:rgba(255,255,255,.88);font-size:14.5px;max-width:560px;margin:0}
+  .scorebox{background:#fff;border:1px solid var(--ac-ring);border-radius:16px;padding:13px 16px;min-width:238px;box-shadow:0 10px 24px -12px rgba(10,20,50,.5)}
+  .scorebox .sc{font-weight:800;font-size:17px;color:#14213a}
+  .progress{height:8px;background:#e6ecf5;border-radius:99px;margin-top:9px;overflow:hidden}
+  .progress>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac-deep),var(--ac));border-radius:99px;transition:width .4s}
+  .btn-reset{margin-top:11px}
+
+  /* ---------- kartice ---------- */
+  .card{background:#fff;border:1px solid #e2e8f2;border-radius:18px;box-shadow:0 6px 18px -12px rgba(20,33,58,.18);padding:20px 22px;margin:0 0 18px}
+  .card-title{font-size:12.5px;letter-spacing:.11em;text-transform:uppercase;color:#5b6b82;font-weight:800;margin:0 0 12px}
+
+  /* ---------- zadatak ---------- */
+  .problem-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:22px;align-items:start}
+  .problem-grid>*{min-width:0}
+  .stmt{font-family:Georgia,'Times New Roman',serif;font-size:16.5px;line-height:1.66}
+  .stmt p{margin:0 0 12px}
+  .qlist{margin:10px 0 0;padding:0;list-style:none}
+  .qlist li{margin:0 0 8px;padding-left:30px;position:relative}
+  .qlist li::before{content:attr(data-q);position:absolute;left:0;top:0;font-weight:700;color:var(--ac)}
+  .figwrap{overflow-x:auto;border:1px solid #e6ecf5;border-radius:12px;background:#fdfefe}
+  .figwrap svg{display:block;width:100%;height:auto;min-width:520px;max-width:none}
+  .figcaption{font-size:13px;color:#5b6b82;margin-top:9px;line-height:1.5}
+
+  /* ---------- pravila ---------- */
+  details.rules summary{cursor:pointer;font-weight:800;font-size:15.5px;color:#14213a;padding:2px 0}
+  details.rules ul{margin:12px 0 2px;padding-left:22px}
+  details.rules li{margin:0 0 8px;font-size:14.5px}
+  details.rules code,.fmt code,.feedback code{background:#eef2f9;border-radius:5px;padding:1px 6px;font-size:.92em}
+
+  /* ---------- koraci ---------- */
+  .step{background:#fff;border:1px solid #e2e8f2;border-left:5px solid #dbe3f0;border-radius:16px;box-shadow:0 6px 18px -12px rgba(20,33,58,.18);padding:18px 22px;margin:0 0 14px;transition:border-color .3s,box-shadow .3s}
+  .step.active{border-left-color:var(--ac);box-shadow:0 10px 24px -14px rgba(20,33,58,.3)}
+  .step.solved{border-left-color:#15803d}
+  .step.locked{opacity:.62}
+  .step-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+  .step-num{width:30px;height:30px;border-radius:50%;background:#94a3b8;color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px;flex:none}
+  .step.active .step-num{background:var(--ac)}
+  .step.solved .step-num{background:#15803d}
+  .step-head h3{font-size:16.5px;margin:0;flex:1 1 auto}
+  .pill{font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border-radius:8px;padding:3px 9px;border:1.5px solid;white-space:nowrap}
+  .pill-sym{color:#6d28d9;border-color:#c4b5fd;background:#f7f3ff}
+  .pill-num{color:#0f766e;border-color:#7ee0d2;background:#f0fdfa}
+  .pill-dis{color:#475569;border-color:#cbd5e1;background:#f8fafc}
+  .pill-pts{color:#92400e;border-color:#fcd34d;background:#fffbeb}
+  .step-status{font-size:12.5px;font-weight:700;color:#5b6b82;display:flex;align-items:center;gap:5px}
+  .step.solved .step-status{color:#15803d}
+  .lock-note{display:flex;gap:8px;align-items:center;color:#5b6b82;font-size:13.5px;padding:4px 2px}
+  .prompt{margin:8px 0 12px;font-size:15.5px}
+  .fmt{font-size:13px;color:#4a5a74;margin:0 0 13px;background:#f6f8fc;border-radius:8px;padding:7px 11px;display:inline-block;line-height:1.5}
+
+  .input-row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .input-row input{flex:1 1 210px;min-width:0;font:inherit;padding:10px 12px;border:1.6px solid #cdd8e6;border-radius:10px;background:#fff}
+  .input-row input:focus{outline:2px solid var(--ac-ring);border-color:var(--ac)}
+  .input-row input:disabled{background:#f6f8fc;color:#334155}
+  .unit{align-self:center;font-weight:800;color:#4a5a74;font-size:14px}
+  .btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 20px;font-weight:800;font-size:15px;cursor:pointer;transition:background .15s}
+  .btn:hover{background:var(--ac-deep)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn-ghost{background:transparent;border:1.6px solid #cdd8e6;color:#3d5170;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer}
+  .btn-ghost:hover{border-color:var(--ac);color:var(--ac)}
+  .btn-sol{background:transparent;border:1.6px solid #f0b6b1;color:#a3312b;padding:8px 14px;border-radius:10px;font-weight:700;font-size:13.5px;cursor:pointer}
+  .btn-sol:hover{border-color:#b3261e;color:#b3261e}
+
+  .feedback{margin-top:11px;border-radius:12px;padding:10px 13px;font-size:14.5px;display:none;line-height:1.55}
+  .feedback.show{display:block}
+  .feedback.ok{background:#e9f7ee;border:1px solid #9fdcb2;color:#14532d}
+  .feedback.err{background:#fdecec;border:1px solid #f3b8b4;color:#7f1d1d}
+  .feedback.syn{background:#fdf6e3;border:1px solid #f2d48f;color:#7c5405}
+  .hint-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:11px}
+  .hidden-init{display:none!important}
+  .hint{margin-top:9px;background:#fffbeb;border:1px solid #f2d48f;border-radius:10px;padding:9px 12px;font-size:14px;color:#664d03;line-height:1.5}
+  .solution{margin-top:13px;background:var(--ac-lighter);border:1px solid var(--ac-ring);border-radius:12px;padding:12px 16px;font-size:14.5px}
+  .solution .sol-title{font-weight:800;color:var(--ac-deep);margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  .solution p{margin:0 0 7px}
+  .solution p:last-child{margin-bottom:0}
+
+  .disc{width:100%;min-height:130px;font:inherit;padding:11px 12px;border:1.6px solid #cdd8e6;border-radius:10px;background:#fff;resize:vertical}
+  .disc:focus{outline:2px solid var(--ac-ring);border-color:var(--ac)}
+  .model{margin-top:13px;background:#f7f3ff;border:1px solid #ddd0f8;border-radius:12px;padding:14px 16px;font-size:14.5px}
+  .model h4{margin:12px 0 8px;color:#5b21b6;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  .model h4:first-child{margin-top:0}
+  .model p{margin:0 0 9px}
+  .model .figwrap svg{min-width:480px}
+  .selfgrade{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .sg-label{align-self:center;font-size:13.5px;color:#4a5a74;font-weight:700}
+
+  .finish{display:none;text-align:center;padding:34px 24px;border-radius:18px;background:linear-gradient(118deg,var(--ac-deep) 0%,var(--ac) 74%);color:#fff;box-shadow:0 14px 30px -16px rgba(23,37,84,.55);margin:0 0 18px}
+  .finish .big{font-size:clamp(26px,4vw,38px);font-weight:800;color:#fff;margin:0 0 6px}
+  .finish .fintext{font-size:16.5px;margin:0 0 4px}
+  .finish .finsub{color:rgba(255,255,255,.85);font-size:13.5px;margin:0}
+  footer.note{color:#7b8aa3;font-size:12.5px;text-align:center;margin-top:28px;line-height:1.6}
+
+  /* ---------- SVG dijagrami ---------- */
+  .fnote{font:italic 13px system-ui,sans-serif;fill:#5b6b82}
+  .qlab{font:700 15px system-ui,sans-serif;text-anchor:middle}
+  .qlab.b{fill:#1e56c8}
+  .qlab.o{fill:#c2410c}
+  .qlab.r{fill:#b91c1c}
+  .qlab.t{fill:#0f766e}
+  .qlab.v{fill:#6d28d9}
+  .pt{font:800 16.5px system-ui,sans-serif;fill:#1c2739;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+  .vlab{font:12px system-ui,sans-serif;fill:#5b6b82;text-anchor:middle}
+  .dlab{font:700 14.5px system-ui,sans-serif;fill:#334155;text-anchor:middle}
+  .axlab{font:italic 13.5px system-ui,sans-serif;fill:#334155;text-anchor:middle}
+  .axname{font:italic 800 16px system-ui,sans-serif;fill:#1c2739}
+  .gax{font:italic 600 13.5px system-ui,sans-serif;fill:#334155}
+  .gt{font:12.5px system-ui,sans-serif;fill:#334155}
+  .glab{font:700 13px system-ui,sans-serif}
+  .garea{font:700 12.5px system-ui,sans-serif;text-anchor:middle}
+  .gnote{font:italic 12px system-ui,sans-serif;fill:#475569}
+  .gdash{stroke:#94a3b8;stroke-width:1.2;stroke-dasharray:5 4}
+  .ssub{font-size:11px}
+
+  @media (max-width:760px){
+    .hero{padding:20px 18px}
+    .problem-grid{grid-template-columns:1fr}
+    .card{padding:16px 15px}
+    .step{padding:15px 14px}
+    .stmt{font-size:15.5px}
+    .input-row input{flex:1 1 150px}
+    .tb-cap{display:none}
+  }
+</style>
+</head>
+<body>
+<nav class="taskbar" id="taskbar" aria-label="Zadaci — izbor vežbe">
+  <div class="page tb-inner">
+    <span class="tb-cap" aria-hidden="true">Zadaci</span>
+    <div class="tb-tabs" id="taskTabs"></div>
+  </div>
+</nav>
+<div class="page">
+
+  <div class="taskpanel" id="taskPanel-sustizanje" data-accent="blue" hidden>
+
+  <header class="hero">
+    <div class="hero-main">
+      <p class="kicker">Zadatak 1 · Priprema za takmičenje iz fizike</p>
+      <h1>Sustizanje na pravcu</h1>
+      <p class="hero-sub">Automobil i motocikl — 9 koraka koji vode od jednačina kretanja do diskusije rešenja. Tema: pravolinijsko i ravnomerno ubrzano kretanje (skripta „Kinematika — Deo I“, poglavlje 7).</p>
+    </div>
+    <div class="scorebox">
+      <div class="sc"><span id="score-sustizanje">0</span> / 100 poena · <span id="solvedn-sustizanje">0</span>/<span id="totaln-sustizanje">8</span> koraka</div>
+      <div class="progress"><span id="bar-sustizanje"></span></div>
+      <button class="btn-ghost btn-reset" id="reset-sustizanje" type="button">Počni ispočetka</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 class="card-title">Zadatak i dijagram</h2>
+    <div class="problem-grid">
+      <div class="stmt">
+        <p><strong>Zadatak (sustizanje).</strong> Automobil polazi iz mirovanja iz tačke <em>A</em> i kreće se pravolinijski, duž x-ose usmerene u smeru kretanja, stalnim ubrza&shy;njem <em>a</em> = 1,5 m/s². U istom trenutku kada automobil polazi, motocikl prolazi kroz tačku <em>B</em> — koja se nalazi ispred tačke <em>A</em>, na rastojanju <em>d</em> = 225 m — i od tada se kreće istim pravcem i u istom smeru, stalnom brzinom <em>v</em> = 54 km/h. Vozila posmatramo kao materijalne tačke, a vreme merimo od trenutka polaska.</p>
+        <ul class="qlist">
+          <li data-q="(a)">Postavi jednačine kretanja za oba vozila (položaje u funkciji vremena).</li>
+          <li data-q="(b)">Odredi trenutak u kome je rastojanje između vozila najveće i izračunaj to rastojanje.</li>
+          <li data-q="(c)">Odredi trenutak u kome automobil sustiže motocikl.</li>
+          <li data-q="(d)">Na kom rastojanju od tačke A dolazi do sustizanja?</li>
+          <li data-q="(e)">Kolika je brzina automobila u trenutku sustizanja? Objasni rešenje pomoću v–t dijagrama i diskutuj granični slučaj veoma velikog rastojanja d.</li>
+        </ul>
+      </div>
+      <figure class="figure" style="margin:0">
+        <div class="figwrap">
+          <svg viewBox="0 0 780 310" role="img" aria-label="Dijagram početnog stanja: tačka A na x-osi, tačka B na rastojanju d = 225 m desno od nje, automobil u A sa ubrzanjem a, motocikl u B sa brzinom v" focusable="false">
+            <defs>
+              <marker id="arB" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1e56c8"/></marker>
+              <marker id="arO" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#c2410c"/></marker>
+              <marker id="arI" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1c2739"/></marker>
+              <marker id="arG" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#475569"/></marker>
+            </defs>
+
+            <text x="48" y="34" class="fnote">Početno stanje, t = 0</text>
+
+            <!-- vektor ubrzanja a (automobil polazi iz mirovanja) -->
+            <line x1="120" y1="110" x2="212" y2="110" stroke="#1e56c8" stroke-width="2.4" marker-end="url(#arB)"/>
+            <text x="166" y="97" class="qlab b">a = 1,5 m/s²</text>
+
+            <!-- vektor brzine v (motocikl) -->
+            <line x1="570" y1="110" x2="662" y2="110" stroke="#c2410c" stroke-width="2.4" marker-end="url(#arO)"/>
+            <text x="616" y="97" class="qlab o">v = 54 km/h</text>
+
+            <!-- put -->
+            <line x1="48" y1="173" x2="736" y2="173" stroke="#94a3b8" stroke-width="1.8"/>
+            <line x1="48" y1="197" x2="736" y2="197" stroke="#94a3b8" stroke-width="1.8"/>
+            <line x1="48" y1="185" x2="736" y2="185" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="14 11"/>
+
+            <!-- automobil (plavi) -->
+            <g stroke="#1e56c8" stroke-width="2" fill="#e8effc">
+              <path d="M104,148 L110,137 L131,137 L138,148 Z"/>
+              <rect x="96" y="148" width="50" height="13" rx="4"/>
+            </g>
+            <g stroke="#1e56c8" stroke-width="2" fill="#fff">
+              <circle cx="108" cy="166" r="7"/><circle cx="134" cy="166" r="7"/>
+            </g>
+            <circle cx="108" cy="166" r="2.4" fill="#1e56c8"/><circle cx="134" cy="166" r="2.4" fill="#1e56c8"/>
+
+            <!-- motocikl (narandžasti) -->
+            <g stroke="#c2410c" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M553,161 C560,146 576,144 588,159" stroke-width="2.4"/>
+              <path d="M577,146 L586,138" stroke-width="2"/>
+            </g>
+            <g stroke="#c2410c" stroke-width="2" fill="#fff">
+              <circle cx="556" cy="167" r="6.5"/><circle cx="586" cy="167" r="6.5"/>
+            </g>
+            <circle cx="556" cy="167" r="2.1" fill="#c2410c"/><circle cx="586" cy="167" r="2.1" fill="#c2410c"/>
+
+            <!-- tačke A i B -->
+            <circle cx="120" cy="185" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>
+            <circle cx="570" cy="185" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>
+            <text x="120" y="209" class="pt">A</text>
+            <text x="570" y="209" class="pt">B</text>
+            <text x="120" y="221" class="vlab">automobil (polazi iz mirovanja)</text>
+            <text x="570" y="221" class="vlab">motocikl</text>
+
+            <!-- kotno rastojanje d -->
+            <line x1="120" y1="226" x2="120" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="570" y1="226" x2="570" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="120" y1="242" x2="570" y2="242" stroke="#475569" stroke-width="1.6" marker-start="url(#arG)" marker-end="url(#arG)"/>
+            <text x="345" y="234" class="dlab">d = 225 m</text>
+
+            <!-- x-osa sa početkom u tački A -->
+            <line x1="120" y1="274" x2="718" y2="274" stroke="#1c2739" stroke-width="1.8" marker-end="url(#arI)"/>
+            <line x1="120" y1="269" x2="120" y2="279" stroke="#1c2739" stroke-width="1.6"/>
+            <line x1="570" y1="269" x2="570" y2="279" stroke="#1c2739" stroke-width="1.6"/>
+            <text x="120" y="296" class="axlab">0</text>
+            <text x="570" y="296" class="axlab">d</text>
+            <text x="726" y="279" class="axname">x</text>
+          </svg>
+        </div>
+        <figcaption><strong>Slika 1.</strong> Početno stanje (t = 0): automobil polazi iz mirovanja iz tačke A (ubrzanje a), a motocikl u istom trenutku prolazi kroz tačku B, na rastojanju d = 225 m, stalnom brzinom v. Rastojanje A–B nacrtano je u razmeri zadatka (225 m); obe tačke leže na x-osi čiji je početak u tački A.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <h2 class="sr-only">Koraci rešenja — Zadatak 1</h2>
+  <section id="steps-sustizanje" class="steps" aria-label="Koraci rešenja — Zadatak 1"></section>
+
+  <section class="finish" id="finish-sustizanje">
+    <p class="big"><span id="finscore-sustizanje">0 / 100</span> poena</p>
+    <p class="fintext" id="finmsg-sustizanje"></p>
+    <p class="finsub">Ako želiš da vežbu rešiš ponovo, klikni „Počni ispočetka“ gore desno — ili pređi na drugi zadatak u meniju na vrhu.</p>
+  </section>
+
+  </div>
+  <div class="taskpanel" id="taskPanel-zaustavni" data-accent="red" hidden>
+
+  <header class="hero">
+    <div class="hero-main">
+      <p class="kicker">Zadatak 2 · Priprema za takmičenje iz fizike</p>
+      <h1>Zaustavni put</h1>
+      <p class="hero-sub">Od ugledanja prepreke do zaustavljanja — 8 koraka o putu reakcije, putu kočenja i zavisnosti zaustavnog puta od brzine. Tema: ravnomerno i ravnomerno usporeno kretanje (skripta „Kinematika — Deo I“, poglavlje 7).</p>
+    </div>
+    <div class="scorebox">
+      <div class="sc"><span id="score-zaustavni">0</span> / 100 poena · <span id="solvedn-zaustavni">0</span>/<span id="totaln-zaustavni">8</span> koraka</div>
+      <div class="progress"><span id="bar-zaustavni"></span></div>
+      <button class="btn-ghost btn-reset" id="reset-zaustavni" type="button">Počni ispočetka</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 class="card-title">Zadatak i dijagram</h2>
+    <div class="problem-grid">
+      <div class="stmt">
+        <p><strong>Zadatak (zaustavni put).</strong> Automobil se kreće pravolinijski stalnom brzinom <em>v</em> = 72 km/h. U trenutku <em>t</em> = 0 vozač ugleda prepreku na kolovozu, na rastojanju <em>D</em> = 60 m ispred automobila. Vozač počinje da koči tek posle vremena reagovanja <em>t</em><sub>r</sub> = 0,75 s; od tog trenutka automobil se kreće ravnomerno usporeno, stalnim usporenjem <em>a</em> = 5 m/s², sve dok se ne zaustavi. Automobil posmatramo kao materijalnu tačku, a vreme merimo od trenutka kada je vozač ugledao prepreku.</p>
+        <ul class="qlist">
+          <li data-q="(a)">Postavi izraz za put reakcije — put koji automobil pređe dok vozač reaguje, pre nego što počne da koči.</li>
+          <li data-q="(b)">Odredi vreme kočenja, od početka kočenja do zaustavljanja.</li>
+          <li data-q="(c)">Izvedi opšti izraz za put kočenja.</li>
+          <li data-q="(d)">Odredi zaustavni put — ukupan put od trenutka ugledanja prepreke do zaustavljanja — i proveri da li se automobil zaustavlja pre prepreke.</li>
+          <li data-q="(e)">Koliko traje ukupno vreme od ugledanja prepreke do zaustavljanja? Šta se dešava sa zaustavnim putem kada se brzina udvostruči (v = 144 km/h)? Objasni zavisnost zaustavnog puta od brzine pomoću v–t dijagrama.</li>
+        </ul>
+      </div>
+      <figure class="figure" style="margin:0">
+        <div class="figwrap">
+          <svg viewBox="0 0 780 310" role="img" aria-label="Šema zaustavnog puta: automobil vozi stalnom brzinom v, posle vremena reagovanja tr počinje da koči usporenjem a do zaustavljanja u tački P, a prepreka je na rastojanju D" focusable="false">
+            <defs>
+              <marker id="arR" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#b91c1c"/></marker>
+              <marker id="arI2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1c2739"/></marker>
+              <marker id="arG2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#475569"/></marker>
+            </defs>
+
+            <text x="48" y="34" class="fnote">Šema bez razmere — faze zaustavnog puta</text>
+
+            <!-- vektor brzine v (automobil i dalje vozi stalnom brzinom) -->
+            <line x1="120" y1="108" x2="212" y2="108" stroke="#b91c1c" stroke-width="2.4" marker-end="url(#arR)"/>
+            <text x="166" y="95" class="qlab r">v = 72 km/h</text>
+
+            <!-- vektor usporenja a (suprotan smeru kretanja) -->
+            <line x1="438" y1="132" x2="350" y2="132" stroke="#b91c1c" stroke-width="2.4" marker-end="url(#arR)"/>
+            <text x="394" y="120" class="qlab r">a = 5 m/s² (usporenje)</text>
+
+            <!-- put -->
+            <line x1="48" y1="173" x2="736" y2="173" stroke="#94a3b8" stroke-width="1.8"/>
+            <line x1="48" y1="197" x2="736" y2="197" stroke="#94a3b8" stroke-width="1.8"/>
+            <line x1="48" y1="185" x2="736" y2="185" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="14 11"/>
+
+            <!-- automobil (crveni, na početku kočenja tek posle reakcije) -->
+            <g stroke="#b91c1c" stroke-width="2" fill="#fdecec">
+              <path d="M104,148 L110,137 L131,137 L138,148 Z"/>
+              <rect x="96" y="148" width="50" height="13" rx="4"/>
+            </g>
+            <g stroke="#b91c1c" stroke-width="2" fill="#fff">
+              <circle cx="108" cy="166" r="7"/><circle cx="134" cy="166" r="7"/>
+            </g>
+            <circle cx="108" cy="166" r="2.4" fill="#b91c1c"/><circle cx="134" cy="166" r="2.4" fill="#b91c1c"/>
+            <text x="121" y="221" class="vlab">automobil (vozi stalnom brzinom v)</text>
+
+            <!-- granica reakcija / kočenje -->
+            <line x1="330" y1="164" x2="330" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="330" y="160" class="vlab">vozač počinje da koči</text>
+
+            <!-- tačka zaustavljanja P (položaj se traži!) -->
+            <line x1="560" y1="164" x2="560" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="560" y="209" class="pt">P?</text>
+            <text x="560" y="221" class="vlab">zaustavljanje</text>
+
+            <!-- prepreka -->
+            <rect x="648" y="150" width="46" height="36" rx="6" fill="#fdf0e7" stroke="#9a3412" stroke-width="1.8"/>
+            <path d="M652,184 L672,152 M662,184 L682,152 M672,184 L692,152" stroke="#d6a190" stroke-width="1.6"/>
+            <text x="671" y="205" class="vlab">prepreka</text>
+
+            <!-- kote: put reakcije i put kočenja -->
+            <line x1="146" y1="226" x2="146" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="146" y1="242" x2="330" y2="242" stroke="#475569" stroke-width="1.6" marker-start="url(#arG2)" marker-end="url(#arG2)"/>
+            <text x="238" y="234" class="dlab">s<tspan class="ssub" dy="3">r</tspan><tspan dy="-3"> — reakcija (v stalno)</tspan></text>
+            <line x1="330" y1="242" x2="560" y2="242" stroke="#475569" stroke-width="1.6" marker-start="url(#arG2)" marker-end="url(#arG2)"/>
+            <text x="445" y="234" class="dlab">s<tspan class="ssub" dy="3">k</tspan><tspan dy="-3"> — kočenje (a)</tspan></text>
+
+            <!-- kota D: rastojanje do prepreke u trenutku ugledanja -->
+            <line x1="146" y1="250" x2="146" y2="274" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="648" y1="250" x2="648" y2="274" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="146" y1="266" x2="648" y2="266" stroke="#475569" stroke-width="1.6" marker-start="url(#arG2)" marker-end="url(#arG2)"/>
+            <text x="397" y="258" class="dlab">D = 60 m</text>
+          </svg>
+        </div>
+        <figcaption><strong>Slika 1.</strong> Faze zaustavnog puta (shematski, bez razmere): od trenutka kada vozač ugleda prepreku (t = 0) do pritiska kočnice protiče vreme reagovanja t<sub>r</sub> — za to vreme automobil prelazi put reakcije s<sub>r</sub> stalnom brzinom — a zatim koči usporenjem a sve do zaustavljanja u tački P (put kočenja s<sub>k</sub>). Zaustavni put je s<sub>z</sub> = s<sub>r</sub> + s<sub>k</sub>, a D je rastojanje do prepreke u trenutku ugledanja. Položaj tačke P u odnosu na prepreku na šemi je samo ilustrativan — upravo se proverava u zadatku.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <h2 class="sr-only">Koraci rešenja — Zadatak 2</h2>
+  <section id="steps-zaustavni" class="steps" aria-label="Koraci rešenja — Zadatak 2"></section>
+
+  <section class="finish" id="finish-zaustavni">
+    <p class="big"><span id="finscore-zaustavni">0 / 100</span> poena</p>
+    <p class="fintext" id="finmsg-zaustavni"></p>
+    <p class="finsub">Ako želiš da vežbu rešiš ponovo, klikni „Počni ispočetka“ gore desno — ili pređi na drugi zadatak u meniju na vrhu.</p>
+  </section>
+
+  </div>
+  <div class="taskpanel" id="taskPanel-sretanje" data-accent="teal" hidden>
+
+  <header class="hero">
+    <div class="hero-main">
+      <p class="kicker">Zadatak 3 · Priprema za takmičenje iz fizike</p>
+      <h1>Sretanje na pravcu</h1>
+      <p class="hero-sub">Dva automobila u susret — 8 koraka od jednačina kretanja, preko zbira pređenih puteva, do diskusije na v–t dijagramu. Tema: ravnomerno ubrzano kretanje i sretanje tela (skripta „Kinematika — Deo I“, poglavlje 7).</p>
+    </div>
+    <div class="scorebox">
+      <div class="sc"><span id="score-sretanje">0</span> / 100 poena · <span id="solvedn-sretanje">0</span>/<span id="totaln-sretanje">8</span> koraka</div>
+      <div class="progress"><span id="bar-sretanje"></span></div>
+      <button class="btn-ghost btn-reset" id="reset-sretanje" type="button">Počni ispočetka</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 class="card-title">Zadatak i dijagram</h2>
+    <div class="problem-grid">
+      <div class="stmt">
+        <p><strong>Zadatak (sretanje).</strong> Dva automobila nalaze se na pravom putu u tačkama <em>A</em> i <em>B</em>, koje su na rastojanju <em>s</em> = 450 m. U isto vreme oba polaze iz mirovanja i kreću se pravolinijski u susret jedan drugome, svaki svojom trakom: prvi iz tačke <em>A</em> stalnim ubrzanjem <em>a</em><sub>1</sub> = 0,4 m/s², a drugi iz tačke <em>B</em> stalnim ubrzanjem <em>a</em><sub>2</sub> = 0,6 m/s². Vozila posmatramo kao materijalne tačke, a vreme merimo od zajedničkog polaska.</p>
+        <ul class="qlist">
+          <li data-q="(a)">Postavi jednačine kretanja oba automobila — položaje u funkciji vremena u zajedničkom koordinatnom sistemu, sa početkom u tački A i x-osom usmerenom od A ka B.</li>
+          <li data-q="(b)">Odredi trenutak sretanja — najpre opštim izrazom, pa brojčano.</li>
+          <li data-q="(c)">Na kom rastojanju od tačke A dolazi do sretanja?</li>
+          <li data-q="(d)">Kolike su brzine automobila u trenutku sretanja?</li>
+          <li data-q="(e)">Objasni rešenje pomoću v–t dijagrama (zbir pređenih puteva) i diskutuj slučaj jednakih ubrzanja i uticaj rastojanja s na vreme sretanja.</li>
+        </ul>
+      </div>
+      <figure class="figure" style="margin:0">
+        <div class="figwrap">
+          <svg viewBox="0 0 780 310" role="img" aria-label="Dijagram početnog stanja: tačka A na x-osi, tačka B na rastojanju s = 450 m desno od nje; automobil 1 u A sa ubrzanjem a1 ka B, automobil 2 u B sa ubrzanjem a2 ka A" focusable="false">
+            <defs>
+              <marker id="arT" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#0f766e"/></marker>
+              <marker id="arO3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#c2410c"/></marker>
+              <marker id="arI3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1c2739"/></marker>
+              <marker id="arG3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#475569"/></marker>
+            </defs>
+
+            <text x="48" y="34" class="fnote">Početno stanje, t = 0 — vozila polaze u susret jedan drugome</text>
+
+            <!-- vektor ubrzanja a1 (prvi automobil, iz mirovanja) -->
+            <line x1="120" y1="110" x2="212" y2="110" stroke="#0f766e" stroke-width="2.4" marker-end="url(#arT)"/>
+            <text x="166" y="97" class="qlab t">a<tspan class="ssub" dy="3">1</tspan><tspan dy="-3"> = 0,4 m/s²</tspan></text>
+
+            <!-- vektor ubrzanja a2 (drugi automobil, usmeren ka A) -->
+            <line x1="622" y1="110" x2="530" y2="110" stroke="#c2410c" stroke-width="2.4" marker-end="url(#arO3)"/>
+            <text x="576" y="97" class="qlab o">a<tspan class="ssub" dy="3">2</tspan><tspan dy="-3"> = 0,6 m/s²</tspan></text>
+
+            <!-- put -->
+            <line x1="48" y1="173" x2="736" y2="173" stroke="#94a3b8" stroke-width="1.8"/>
+            <line x1="48" y1="197" x2="736" y2="197" stroke="#94a3b8" stroke-width="1.8"/>
+            <line x1="48" y1="185" x2="736" y2="185" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="14 11"/>
+
+            <!-- automobil 1 (teal, u tački A) -->
+            <g stroke="#0f766e" stroke-width="2" fill="#e0f4f0">
+              <path d="M104,148 L110,137 L131,137 L138,148 Z"/>
+              <rect x="96" y="148" width="50" height="13" rx="4"/>
+            </g>
+            <g stroke="#0f766e" stroke-width="2" fill="#fff">
+              <circle cx="108" cy="166" r="7"/><circle cx="134" cy="166" r="7"/>
+            </g>
+            <circle cx="108" cy="166" r="2.4" fill="#0f766e"/><circle cx="134" cy="166" r="2.4" fill="#0f766e"/>
+
+            <!-- automobil 2 (narandžasti, u tački B, okrenut ka A) -->
+            <g transform="translate(706,0) scale(-1,1)">
+              <g stroke="#c2410c" stroke-width="2" fill="#fdf0e7">
+                <path d="M104,148 L110,137 L131,137 L138,148 Z"/>
+                <rect x="96" y="148" width="50" height="13" rx="4"/>
+              </g>
+              <g stroke="#c2410c" stroke-width="2" fill="#fff">
+                <circle cx="108" cy="166" r="7"/><circle cx="134" cy="166" r="7"/>
+              </g>
+              <circle cx="108" cy="166" r="2.4" fill="#c2410c"/><circle cx="134" cy="166" r="2.4" fill="#c2410c"/>
+            </g>
+
+            <!-- tačke A i B -->
+            <circle cx="120" cy="185" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>
+            <circle cx="570" cy="185" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>
+            <text x="120" y="209" class="pt">A</text>
+            <text x="570" y="209" class="pt">B</text>
+            <text x="120" y="221" class="vlab">automobil 1 (polazi iz mirovanja)</text>
+            <text x="570" y="221" class="vlab">automobil 2 (polazi iz mirovanja)</text>
+
+            <!-- kotno rastojanje s -->
+            <line x1="120" y1="226" x2="120" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="570" y1="226" x2="570" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="120" y1="242" x2="570" y2="242" stroke="#475569" stroke-width="1.6" marker-start="url(#arG3)" marker-end="url(#arG3)"/>
+            <text x="345" y="234" class="dlab">s = 450 m</text>
+
+            <!-- x-osa sa početkom u tački A -->
+            <line x1="120" y1="274" x2="718" y2="274" stroke="#1c2739" stroke-width="1.8" marker-end="url(#arI3)"/>
+            <line x1="120" y1="269" x2="120" y2="279" stroke="#1c2739" stroke-width="1.6"/>
+            <line x1="570" y1="269" x2="570" y2="279" stroke="#1c2739" stroke-width="1.6"/>
+            <text x="120" y="296" class="axlab">0</text>
+            <text x="570" y="296" class="axlab">s</text>
+            <text x="726" y="279" class="axname">x</text>
+          </svg>
+        </div>
+        <figcaption><strong>Slika 1.</strong> Početno stanje (t = 0): automobil 1 polazi iz mirovanja iz tačke A (ubrzanje a<sub>1</sub> ka B), a automobil 2 iz mirovanja iz tačke B (ubrzanje a<sub>2</sub> ka A); rastojanje s = 450 m nacrtano je u razmeri zadatka. Vozila se kreću u susret jedan drugome, svaki svojom trakom, a x-osa ima početak u tački A.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <h2 class="sr-only">Koraci rešenja — Zadatak 3</h2>
+  <section id="steps-sretanje" class="steps" aria-label="Koraci rešenja — Zadatak 3"></section>
+
+  <section class="finish" id="finish-sretanje">
+    <p class="big"><span id="finscore-sretanje">0 / 100</span> poena</p>
+    <p class="fintext" id="finmsg-sretanje"></p>
+    <p class="finsub">Ako želiš da vežbu rešiš ponovo, klikni „Počni ispočetka“ gore desno — ili pređi na drugi zadatak u meniju na vrhu.</p>
+  </section>
+
+  </div>
+  <div class="taskpanel" id="taskPanel-camac" data-accent="violet" hidden>
+
+  <header class="hero">
+    <div class="hero-main">
+      <p class="kicker">Zadatak 4 · Priprema za takmičenje iz fizike</p>
+      <h1>Čamac i reka</h1>
+      <p class="hero-sub">Najbrži ili najkraći prelaz reke — 8 koraka od vektorskog zbira brzina do izbora pravca kojim se čamac usmerava. Tema: klasični zakon sabiranja brzina (skripta „Kinematika — Deo I“, poglavlje 5).</p>
+    </div>
+    <div class="scorebox">
+      <div class="sc"><span id="score-camac">0</span> / 100 poena · <span id="solvedn-camac">0</span>/<span id="totaln-camac">8</span> koraka</div>
+      <div class="progress"><span id="bar-camac"></span></div>
+      <button class="btn-ghost btn-reset" id="reset-camac" type="button">Počni ispočetka</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 class="card-title">Zadatak i dijagram</h2>
+    <div class="problem-grid">
+      <div class="stmt">
+        <p><strong>Zadatak (čamac i reka).</strong> Čamac se u odnosu na vodu može kretati brzinom <em>v</em> = 2,5 m/s. Reka teče brzinom <em>u</em> = 1,5 m/s, upravno na pravac od obale do obale. Čamac polazi iz tačke <em>A</em> na jednoj obali, a treba da stigne do tačke <em>B</em> na drugoj obali, tačno preko reke; širina reke je <em>d</em> = 300 m. Brzine su stalne, a čamac posmatramo kao materijalnu tačku.</p>
+        <ul class="qlist">
+          <li data-q="(a)">Ako je čamac usmeren pravo preko reke, kolika je njegova brzina u odnosu na obalu (intenzitet)?</li>
+          <li data-q="(b)">Koliko tada traje prelaz reke i koliko daleko nizvod od tačke B čamac izlazi na obalu?</li>
+          <li data-q="(c)">Ako čamac treba da stigne tačno u tačku B — najkraćim putem — kolika je tada njegova brzina preko reke, u odnosu na obalu?</li>
+          <li data-q="(d)">Koliko traje taj najkraći prelaz i pod kojim uglom, u odnosu na pravac preko reke, čamac mora biti usmeren?</li>
+          <li data-q="(e)">Uporedi najbrži i najkraći prelaz i objasni razliku pomoću vektorskog zbira brzina. Šta bi bilo da je brzina reke jednaka brzini čamca?</li>
+        </ul>
+      </div>
+      <figure class="figure" style="margin:0">
+        <div class="figwrap">
+          <svg viewBox="0 0 780 310" role="img" aria-label="Pogled odozgo: reka teče s leva na desno brzinom u; tačka B je tačno preko tačke A; najbrža putanja je kosa nizvod do tačke C, a najkraća putanja ide pravo iz A u B" focusable="false">
+            <defs>
+              <marker id="arB4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1e56c8"/></marker>
+              <marker id="arR4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#b91c1c"/></marker>
+              <marker id="arT4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#0f766e"/></marker>
+              <marker id="arG4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#475569"/></marker>
+            </defs>
+
+            <text x="48" y="34" class="fnote">Pogled odozgo — prelaz reke od tačke A ka tački B</text>
+
+            <!-- obale -->
+            <rect x="40" y="52" width="700" height="26" fill="#e3f0e7" stroke="#a3c7ad" stroke-width="1.4"/>
+            <rect x="40" y="246" width="700" height="26" fill="#e3f0e7" stroke="#a3c7ad" stroke-width="1.4"/>
+
+            <!-- struja reke -->
+            <line x1="560" y1="110" x2="648" y2="110" stroke="#1e56c8" stroke-width="2.2" marker-end="url(#arB4)"/>
+            <line x1="560" y1="158" x2="648" y2="158" stroke="#1e56c8" stroke-width="2.2" marker-end="url(#arB4)"/>
+            <line x1="560" y1="206" x2="648" y2="206" stroke="#1e56c8" stroke-width="2.2" marker-end="url(#arB4)"/>
+            <text x="604" y="98" class="qlab b">struja reke: u = 1,5 m/s</text>
+            <text x="604" y="228" class="vlab">smer reke: nizvod</text>
+            <text x="440" y="164" class="vlab">reka</text>
+
+            <!-- najbrži prelaz: pravo preko, odnesen do C -->
+            <line x1="150" y1="246" x2="310" y2="78" stroke="#b91c1c" stroke-width="2.6" marker-end="url(#arR4)"/>
+            <text x="336" y="102" class="qlab r" text-anchor="start">najbrže: čamac usmeren pravo preko</text>
+
+            <!-- najkraći prelaz: usmereno uzvodno, putanja pravo u B -->
+            <line x1="150" y1="246" x2="150" y2="78" stroke="#0f766e" stroke-width="2.6" marker-end="url(#arT4)"/>
+            <text x="195" y="236" class="qlab t" text-anchor="start">najkraće: čamac usmeren uzvodno, putanja pravo u B</text>
+
+            <!-- tačke A, B i C -->
+            <circle cx="150" cy="246" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>
+            <circle cx="150" cy="78" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>
+            <circle cx="310" cy="78" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>
+            <text x="150" y="268" class="pt">A</text>
+            <text x="150" y="46" class="pt">B</text>
+            <text x="310" y="46" class="pt">C</text>
+
+            <!-- pomeraj nizvod između B i C -->
+            <line x1="150" y1="82" x2="150" y2="104" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="310" y1="82" x2="310" y2="104" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="150" y1="100" x2="310" y2="100" stroke="#475569" stroke-width="1.6" marker-start="url(#arG4)" marker-end="url(#arG4)"/>
+            <text x="230" y="118" class="dlab">pomeraj nizvod</text>
+
+            <!-- čamci na cilju -->
+            <g stroke="#b91c1c" stroke-width="1.8" fill="#fdecec" transform="translate(310,92)">
+              <path d="M-16,6 L16,6 L11,-1 L-11,-1 Z"/><rect x="-6" y="-9" width="12" height="8" rx="1.5"/>
+            </g>
+            <g stroke="#0f766e" stroke-width="1.8" fill="#e0f4f0" transform="translate(150,92)">
+              <path d="M-16,6 L16,6 L11,-1 L-11,-1 Z"/><rect x="-6" y="-9" width="12" height="8" rx="1.5"/>
+            </g>
+
+            <!-- kota širine reke d -->
+            <line x1="64" y1="78" x2="64" y2="246" stroke="#475569" stroke-width="1.6" marker-start="url(#arG4)" marker-end="url(#arG4)"/>
+            <text x="54" y="162" class="dlab" transform="rotate(-90 54 162)">d = 300 m</text>
+          </svg>
+        </div>
+        <figcaption><strong>Slika 1.</strong> Prelaz reke — pogled odozgo (shematski, bez razmere): tačka B je tačno preko tačke A. Najbrži prelaz (crveno) ide pravo preko reke, ali ga struja odnosi nizvod, pa čamac izlazi na obalu u tački C, nizvod od B; najkraći prelaz (tirkizno) zahteva da čamac bude usmeren uzvodno, pa putanja vodi pravo u B. Širina reke je d = 300 m, a brzina reke u.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <h2 class="sr-only">Koraci rešenja — Zadatak 4</h2>
+  <section id="steps-camac" class="steps" aria-label="Koraci rešenja — Zadatak 4"></section>
+
+  <section class="finish" id="finish-camac">
+    <p class="big"><span id="finscore-camac">0 / 100</span> poena</p>
+    <p class="fintext" id="finmsg-camac"></p>
+    <p class="finsub">Ako želiš da vežbu rešiš ponovo, klikni „Počni ispočetka“ gore desno — ili pređi na drugi zadatak u meniju na vrhu.</p>
+  </section>
+
+  </div>
+  <div class="taskpanel" id="taskPanel-dvofazno" data-accent="orange" hidden>
+
+  <header class="hero">
+    <div class="hero-main">
+      <p class="kicker">Zadatak 5 · Priprema za takmičenje iz fizike</p>
+      <h1>Dvofazno kretanje</h1>
+      <p class="hero-sub">Ubrzanje pa kočenje — 8 koraka od faza kretanja do srednje brzine na v–t dijagramu. Tema: ravnomerno ubrzano pravolinijsko kretanje (skripta „Kinematika — Deo I“, poglavlje 7).</p>
+    </div>
+    <div class="scorebox">
+      <div class="sc"><span id="score-dvofazno">0</span> / 100 poena · <span id="solvedn-dvofazno">0</span>/<span id="totaln-dvofazno">8</span> koraka</div>
+      <div class="progress"><span id="bar-dvofazno"></span></div>
+      <button class="btn-ghost btn-reset" id="reset-dvofazno" type="button">Počni ispočetka</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 class="card-title">Zadatak i dijagram</h2>
+    <div class="problem-grid">
+      <div class="stmt">
+        <p><strong>Zadatak (dvofazno kretanje).</strong> Tramvaj polazi iz mirovanja iz stanice <em>A</em> i kreće se pravolinijski stalnim ubrzanjem <em>a</em><sub>1</sub> = 1 m/s². Kada dostigne izvesnu brzinu, vozač počinje da koči, pa se tramvaj kreće stalnim usporenjem <em>a</em><sub>2</sub> = 2 m/s² sve dok se ne zaustavi tačno u stanici <em>B</em>. Stanice su na rastojanju <em>s</em> = 300 m. Tramvaj posmatramo kao materijalnu tačku, a vreme merimo od polaska iz stanice A.</p>
+        <ul class="qlist">
+          <li data-q="(a)">Odredi maksimalnu brzinu koju tramvaj dostiže — najpre opštim izrazom, pa brojčano.</li>
+          <li data-q="(b)">Koliko traje ubrzavanje, a koliko kočenje?</li>
+          <li data-q="(c)">Koliko ukupno traje vožnja od stanice do stanice?</li>
+          <li data-q="(d)">Kolika je srednja brzina tramvaja na celom putu?</li>
+          <li data-q="(e)">Objasni rešenje pomoću v–t dijagrama (površina trougla) i diskutuj zašto je srednja brzina jednaka polovini maksimalne, kao i šta bi bilo da ubrzanja imaju isti intenzitet.</li>
+        </ul>
+      </div>
+      <figure class="figure" style="margin:0">
+        <div class="figwrap">
+          <svg viewBox="0 0 780 310" role="img" aria-label="Šema pruge: stanica A levo, stanica B desno, na rastojanju s = 300 m; tramvaj polazi iz stanice A, prvo ide faza ubrzanja a1, pa faza kočenja a2 do stanice B" focusable="false">
+            <defs>
+              <marker id="arO5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#c2410c"/></marker>
+              <marker id="arR5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#b91c1c"/></marker>
+              <marker id="arI5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1c2739"/></marker>
+              <marker id="arG5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#475569"/></marker>
+            </defs>
+
+            <text x="48" y="34" class="fnote">Tramvaj između stanica — ubrzanje pa kočenje</text>
+
+            <!-- šine -->
+            <line x1="126" y1="173" x2="654" y2="173" stroke="#94a3b8" stroke-width="1.8"/>
+            <line x1="126" y1="197" x2="654" y2="197" stroke="#94a3b8" stroke-width="1.8"/>
+            <line x1="126" y1="185" x2="654" y2="185" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="14 11"/>
+
+            <!-- stanica A -->
+            <g stroke="#475569" stroke-width="1.8" fill="#eef2f9">
+              <rect x="56" y="142" width="70" height="44" rx="4"/>
+              <rect x="70" y="152" width="14" height="12" fill="#fff"/>
+              <rect x="94" y="152" width="14" height="12" fill="#fff"/>
+              <rect x="82" y="170" width="16" height="16" fill="#fff"/>
+            </g>
+
+            <!-- stanica B -->
+            <g stroke="#475569" stroke-width="1.8" fill="#eef2f9">
+              <rect x="654" y="142" width="70" height="44" rx="4"/>
+              <rect x="668" y="152" width="14" height="12" fill="#fff"/>
+              <rect x="692" y="152" width="14" height="12" fill="#fff"/>
+              <rect x="682" y="170" width="16" height="16" fill="#fff"/>
+            </g>
+
+            <!-- tramvaj u stanici A -->
+            <g stroke="#c2410c" stroke-width="2" fill="#fdf0e7">
+              <rect x="140" y="147" width="64" height="19" rx="5"/>
+              <rect x="148" y="151" width="11" height="10" fill="#fff" stroke-width="1.4"/>
+              <rect x="166" y="151" width="11" height="10" fill="#fff" stroke-width="1.4"/>
+              <rect x="184" y="151" width="11" height="10" fill="#fff" stroke-width="1.4"/>
+            </g>
+            <g stroke="#c2410c" stroke-width="2" fill="#fff">
+              <circle cx="155" cy="169" r="5.5"/><circle cx="189" cy="169" r="5.5"/>
+            </g>
+            <path d="M166,136 L172,147 L178,136" fill="none" stroke="#c2410c" stroke-width="1.6"/>
+            <text x="91" y="209" class="pt">A</text>
+            <text x="689" y="209" class="pt">B</text>
+            <text x="91" y="221" class="vlab">stanica A</text>
+            <text x="689" y="221" class="vlab">stanica B</text>
+            <text x="205" y="221" class="vlab">tramvaj polazi iz mirovanja</text>
+
+            <!-- faze kretanja -->
+            <line x1="200" y1="132" x2="292" y2="132" stroke="#c2410c" stroke-width="2.4" marker-end="url(#arO5)"/>
+            <text x="246" y="120" class="qlab o">a<tspan class="ssub" dy="3">1</tspan><tspan dy="-3"> = 1 m/s² (ubrzanje)</tspan></text>
+            <line x1="600" y1="132" x2="508" y2="132" stroke="#b91c1c" stroke-width="2.4" marker-end="url(#arR5)"/>
+            <text x="554" y="120" class="qlab r">a<tspan class="ssub" dy="3">2</tspan><tspan dy="-3"> = 2 m/s² (kočenje)</tspan></text>
+
+            <!-- kota rastojanja s -->
+            <line x1="126" y1="226" x2="126" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="654" y1="226" x2="654" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="126" y1="242" x2="654" y2="242" stroke="#475569" stroke-width="1.6" marker-start="url(#arG5)" marker-end="url(#arG5)"/>
+            <text x="390" y="234" class="dlab">s = 300 m</text>
+
+            <!-- x-osa sa početkom u stanici A -->
+            <line x1="126" y1="274" x2="718" y2="274" stroke="#1c2739" stroke-width="1.8" marker-end="url(#arI5)"/>
+            <line x1="126" y1="269" x2="126" y2="279" stroke="#1c2739" stroke-width="1.6"/>
+            <line x1="654" y1="269" x2="654" y2="279" stroke="#1c2739" stroke-width="1.6"/>
+            <text x="126" y="296" class="axlab">0</text>
+            <text x="654" y="296" class="axlab">s</text>
+            <text x="726" y="279" class="axname">x</text>
+          </svg>
+        </div>
+        <figcaption><strong>Slika 1.</strong> Početno stanje (t = 0): tramvaj polazi iz mirovanja iz stanice A, kreće se prvo fazom ubrzanja a<sub>1</sub>, a zatim fazom kočenja a<sub>2</sub>, i zaustavlja se tačno u stanici B, na rastojanju s = 300 m. Šema nije u razmeri; x-osa ima početak u stanici A, a vreme se meri od polaska.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <h2 class="sr-only">Koraci rešenja — Zadatak 5</h2>
+  <section id="steps-dvofazno" class="steps" aria-label="Koraci rešenja — Zadatak 5"></section>
+
+  <section class="finish" id="finish-dvofazno">
+    <p class="big"><span id="finscore-dvofazno">0 / 100</span> poena</p>
+    <p class="fintext" id="finmsg-dvofazno"></p>
+    <p class="finsub">Ako želiš da vežbu rešiš ponovo, klikni „Počni ispočetka“ gore desno — ili pređi na drugi zadatak u meniju na vrhu.</p>
+  </section>
+
+  </div>
+  <div class="taskpanel" id="taskPanel-srednja" data-accent="rose" hidden>
+
+  <header class="hero">
+    <div class="hero-main">
+      <p class="kicker">Zadatak 6 · Priprema za takmičenje iz fizike</p>
+      <h1>Srednja brzina</h1>
+      <p class="hero-sub">Zamka prostog proseka — 8 koraka o srednjoj brzini pri podeli puta na polovine. Tema: brzina — srednja i trenutna (skripta „Kinematika — Deo I“, poglavlje 4).</p>
+    </div>
+    <div class="scorebox">
+      <div class="sc"><span id="score-srednja">0</span> / 100 poena · <span id="solvedn-srednja">0</span>/<span id="totaln-srednja">8</span> koraka</div>
+      <div class="progress"><span id="bar-srednja"></span></div>
+      <button class="btn-ghost btn-reset" id="reset-srednja" type="button">Počni ispočetka</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2 class="card-title">Zadatak i dijagram</h2>
+    <div class="problem-grid">
+      <div class="stmt">
+        <p><strong>Zadatak (srednja brzina).</strong> Automobil prelazi put od tačke <em>A</em> do tačke <em>B</em> ukupne dužine <em>s</em> = 120 km. Prvu polovinu puta vozi stalnom brzinom <em>v</em><sub>1</sub> = 30 km/h (kroz naselje), a drugu polovinu puta stalnom brzinom <em>v</em><sub>2</sub> = 60 km/h (državni put). Automobil posmatramo kao materijalnu tačku.</p>
+        <ul class="qlist">
+          <li data-q="(a)">Odredi vreme potrebno za prvu i za drugu polovinu puta.</li>
+          <li data-q="(b)">Odredi srednju brzinu na celom putu — najpre opštim izrazom, pa brojčano.</li>
+          <li data-q="(c)">Koliko ukupno traje putovanje?</li>
+          <li data-q="(d)">Zašto srednja brzina nije prost prosek (v<sub>1</sub> + v<sub>2</sub>)/2? Dokaži uopšteno.</li>
+          <li data-q="(e)">Kolika bi bila srednja brzina da je podela bila po pola vremena? Objasni razliku između te dve podele pomoću v–t dijagrama.</li>
+        </ul>
+      </div>
+      <figure class="figure" style="margin:0">
+        <div class="figwrap">
+          <svg viewBox="0 0 780 310" role="img" aria-label="Šema puta: tačka A levo, tačka M na pola puta i tačka B desno; prva polovina puta vozi se brzinom v1 = 30 km/h, a druga polovina brzinom v2 = 60 km/h" focusable="false">
+            <defs>
+              <marker id="arB6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1e56c8"/></marker>
+              <marker id="arO6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#c2410c"/></marker>
+              <marker id="arG6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#475569"/></marker>
+            </defs>
+
+            <text x="48" y="34" class="fnote">Put od A do B — prva polovina sporije, druga dvostruko brže</text>
+
+            <!-- brzine po deonicama -->
+            <line x1="200" y1="110" x2="292" y2="110" stroke="#1e56c8" stroke-width="2.4" marker-end="url(#arB6)"/>
+            <text x="246" y="97" class="qlab b">v<tspan class="ssub" dy="3">1</tspan><tspan dy="-3"> = 30 km/h</tspan></text>
+            <text x="246" y="130" class="vlab">kroz naselje</text>
+            <line x1="478" y1="110" x2="570" y2="110" stroke="#c2410c" stroke-width="2.4" marker-end="url(#arO6)"/>
+            <text x="524" y="97" class="qlab o">v<tspan class="ssub" dy="3">2</tspan><tspan dy="-3"> = 60 km/h</tspan></text>
+            <text x="524" y="130" class="vlab">državni put</text>
+
+            <!-- put -->
+            <line x1="48" y1="173" x2="736" y2="173" stroke="#94a3b8" stroke-width="1.8"/>
+            <line x1="48" y1="197" x2="736" y2="197" stroke="#94a3b8" stroke-width="1.8"/>
+            <line x1="48" y1="185" x2="736" y2="185" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="14 11"/>
+
+            <!-- automobil -->
+            <g stroke="#1e56c8" stroke-width="2" fill="#e8effc">
+              <path d="M104,148 L110,137 L131,137 L138,148 Z"/>
+              <rect x="96" y="148" width="50" height="13" rx="4"/>
+            </g>
+            <g stroke="#1e56c8" stroke-width="2" fill="#fff">
+              <circle cx="108" cy="166" r="7"/><circle cx="134" cy="166" r="7"/>
+            </g>
+            <circle cx="108" cy="166" r="2.4" fill="#1e56c8"/><circle cx="134" cy="166" r="2.4" fill="#1e56c8"/>
+
+            <!-- tačke A, M i B -->
+            <circle cx="120" cy="185" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>
+            <circle cx="390" cy="185" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>
+            <circle cx="660" cy="185" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>
+            <text x="120" y="209" class="pt">A</text>
+            <text x="390" y="209" class="pt">M</text>
+            <text x="660" y="209" class="pt">B</text>
+            <text x="120" y="221" class="vlab">polazak</text>
+            <text x="390" y="221" class="vlab">M — pola puta</text>
+            <text x="660" y="221" class="vlab">cilj</text>
+
+            <!-- kote: dve polovine puta -->
+            <line x1="120" y1="226" x2="120" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="390" y1="226" x2="390" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="660" y1="226" x2="660" y2="250" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="120" y1="242" x2="390" y2="242" stroke="#475569" stroke-width="1.6" marker-start="url(#arG6)" marker-end="url(#arG6)"/>
+            <text x="255" y="234" class="dlab">60 km</text>
+            <line x1="390" y1="242" x2="660" y2="242" stroke="#475569" stroke-width="1.6" marker-start="url(#arG6)" marker-end="url(#arG6)"/>
+            <text x="525" y="234" class="dlab">60 km</text>
+
+            <!-- kota: ukupan put -->
+            <line x1="120" y1="250" x2="120" y2="274" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="660" y1="250" x2="660" y2="274" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="120" y1="266" x2="660" y2="266" stroke="#475569" stroke-width="1.6" marker-start="url(#arG6)" marker-end="url(#arG6)"/>
+            <text x="390" y="258" class="dlab">s = 120 km</text>
+          </svg>
+        </div>
+        <figcaption><strong>Slika 1.</strong> Put od tačke A do tačke B: prva polovina puta (od A do tačke M) vozi se brzinom v<sub>1</sub> = 30 km/h kroz naselje, a druga polovina (od M do B) brzinom v<sub>2</sub> = 60 km/h po državnom putu. Polovine puta su jednake (60 km + 60 km) — ali vremena za njih nisu; ukupan put je s = 120 km.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <h2 class="sr-only">Koraci rešenja — Zadatak 6</h2>
+  <section id="steps-srednja" class="steps" aria-label="Koraci rešenja — Zadatak 6"></section>
+
+  <section class="finish" id="finish-srednja">
+    <p class="big"><span id="finscore-srednja">0 / 100</span> poena</p>
+    <p class="fintext" id="finmsg-srednja"></p>
+    <p class="finsub">Ako želiš da vežbu rešiš ponovo, klikni „Počni ispočetka“ gore desno — ili se vrati na prvi zadatak u meniju na vrhu.</p>
+  </section>
+
+  </div>
+
+  <details class="rules card" open>
+    <summary>Kako vežbe rade — pravila i bodovanje</summary>
+    <ul>
+      <li>Zadatak biraš u <strong>meniju na vrhu strane</strong> — svih šest zadataka serije je dostupno, a napredak svakoga se čuva posebno. Možeš ih raditi bilo kojim redom; ako neki korak spominje drugi zadatak, to je samo podsećanje.</li>
+      <li>Svaka vežba ima <strong>8 ili 9 koraka</strong> koji se rešavaju <strong>redom</strong> — sledeći korak se otključava tek kad prethodni rešiš tačno. Cilj nije samo krajnji broj, nego <strong>redosled razmišljanja</strong> kojim se takmičarski zadatak rešava.</li>
+      <li>Svaki korak je jednog od tri tipa: <strong>simbolički</strong> (upisuješ izraz), <strong>numerički</strong> (upisuješ broj) ili <strong>diskusija</strong> (slobodan tekst koji sam upoređuješ sa model-odgovorom).</li>
+      <li>Simbolički odgovor se ne poredi „po izgledu“: računar ga izračunava za <strong>6 različitih skupova vrednosti simbola</strong> i upoređuje sa tačnim rezultatom — svaki <strong>algebarski ekvivalentan oblik</strong> (npr. <code>x^2/2</code> umesto <code>0.5*x^2</code>) se prihvata.</li>
+      <li>U simboličkim koracima množenje pišeš <code>*</code>, stepen <code>^</code>, koren <code>sqrt( )</code>; dozvoljeni simboli su navedeni uz svaki korak (indeksi se pišu obično: <code>a1</code> za a₁, <code>t_r</code> za t<sub>r</sub>).</li>
+      <li>U numeričkim koracima decimalni separator može biti i tačka i zarez (<code>12.5</code> ili <code>12,5</code>); tolerancija je ±2 %.</li>
+      <li><strong>Sintaksna greška</strong> (nerazumljiv izraz) <em>ne troši pokušaj</em> ni poene — jasno se razlikuje od <strong>pojmovne greške</strong> (razumljiv, ali netačan izraz).</li>
+      <li>Bodovanje: svaka vežba donosi ukupno <strong>100 poena</strong>. Svaka otkrivena <strong>pomoć oduzima 20 %</strong> (osim u diskusijama, gde ocenjuješ sam sebe), a svaki pogrešan pokušaj <strong>5 %</strong> poena toga koraka; najmanje 20 % poena koraka možeš osvojiti rešavajući sam. Posle 6 pogrešnih pokušaja možeš tražiti prikaz rešenja (0 poena za taj korak).</li>
+      <li>Napredak svake vežbe automatski se čuva u pregledaču; dugme „Počni ispočetka“ briše napredak te vežbe.</li>
+    </ul>
+  </details>
+
+  <footer class="note">
+    Vežbe u ovoj seriji prate skriptu „Kinematika — Deo I“ (Igor Marković, prof.): zadaci 1, 2, 3 i 5 — poglavlje 7 (ravnomerno ubrzano pravolinijsko kretanje), zadatak 4 — poglavlje 5 (zakon sabiranja brzina), zadatak 6 — poglavlje 4 (srednja i trenutna brzina).<br>
+    Vežbe služe za samostalno učenje: odgovori i napredak čuvaju se u pregledaču, pa nisu pogodni za ocenjivanje.<br>
+    <span id="enginenote" hidden>ℹ Biblioteka mathjs nije učitana (offline?) — provera izraza radi preko ugrađenog parsera, sva funkcionalnost je dostupna.</span>
+  </footer>
+</div>
+
+<noscript><div class="page"><p>Za ove vežbe je potreban JavaScript — uključi ga u pregledaču.</p></div></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= meni: svi zadaci u seriji ================= */
+  var TASKS = [
+    { id: 'sustizanje', label: 'Sustizanje', ac: '#2563eb' },
+    { id: 'zaustavni', label: 'Zaustavni put', ac: '#dc2626' },
+    { id: 'sretanje', label: 'Sretanje', ac: '#0d9488' },
+    { id: 'camac', label: 'Čamac i reka', ac: '#7c3aed' },
+    { id: 'dvofazno', label: 'Dvofazno kretanje', ac: '#ea580c' },
+    { id: 'srednja', label: 'Srednja brzina', ac: '#e11d48' }
+  ];
+  TASKS.forEach(function (t, i) { t.num = i + 1; });
+
+  /* ================= pomoćni v–t dijagrami (korak 8) ================= */
+  var GRAPH_SVG = '<svg viewBox="0 0 520 312" role="img" aria-label="v–t dijagram: prava motocikla v = 15 m/s i prava automobila v = 1,5·t se seku u t = 10 s; u t = 30 s površina trougla ispod prave automobila jednaka je pravougaoniku ispod prave motocikla plus rastojanje d" focusable="false">'
+    + '<defs><marker id="grI" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1c2739"/></marker></defs>'
+    + '<polygon points="70,252 460,252 460,49.5" fill="#e8effc"/>'
+    + '<polygon points="200,184.5 460,184.5 460,49.5" fill="#c9d8f6"/>'
+    + '<rect x="70" y="184.5" width="390" height="67.5" fill="#f7c9a6" fill-opacity="0.45"/>'
+    + '<line x1="70" y1="252" x2="494" y2="252" stroke="#1c2739" stroke-width="1.8" marker-end="url(#grI)"/>'
+    + '<line x1="70" y1="252" x2="70" y2="34" stroke="#1c2739" stroke-width="1.8" marker-end="url(#grI)"/>'
+    + '<text x="494" y="276" class="gax" text-anchor="end">t (s)</text>'
+    + '<text x="76" y="28" class="gax">v (m/s)</text>'
+    + '<line x1="200" y1="248" x2="200" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="330" y1="248" x2="330" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="460" y1="248" x2="460" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="70" y="271" class="gt" text-anchor="middle">0</text>'
+    + '<text x="200" y="271" class="gt" text-anchor="middle">10</text>'
+    + '<text x="330" y="271" class="gt" text-anchor="middle">20</text>'
+    + '<text x="460" y="271" class="gt" text-anchor="middle">30</text>'
+    + '<line x1="66" y1="184.5" x2="74" y2="184.5" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="66" y1="117" x2="74" y2="117" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="66" y1="49.5" x2="74" y2="49.5" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="61" y="189" class="gt" text-anchor="end">15</text>'
+    + '<text x="61" y="121.5" class="gt" text-anchor="end">30</text>'
+    + '<text x="61" y="54" class="gt" text-anchor="end">45</text>'
+    + '<line x1="200" y1="252" x2="200" y2="184.5" class="gdash"/>'
+    + '<line x1="460" y1="252" x2="460" y2="49.5" class="gdash"/>'
+    + '<line x1="70" y1="49.5" x2="460" y2="49.5" class="gdash"/>'
+    + '<line x1="70" y1="184.5" x2="486" y2="184.5" stroke="#c2410c" stroke-width="2.6"/>'
+    + '<line x1="70" y1="252" x2="486" y2="36" stroke="#1e56c8" stroke-width="2.6"/>'
+    + '<circle cx="200" cy="184.5" r="4.4" fill="#fff" stroke="#1c2739" stroke-width="2"/>'
+    + '<text x="480" y="30" class="glab" text-anchor="end" fill="#1e56c8">v<tspan class="ssub" dy="3">a</tspan><tspan dy="-3">(t) = 1,5·t</tspan></text>'
+    + '<text x="480" y="176" class="glab" text-anchor="end" fill="#c2410c">v = 15</text>'
+    + '<text x="265" y="224" class="garea" fill="#9a3412">P<tspan class="ssub" dy="3">m</tspan><tspan dy="-3"> = v·t</tspan><tspan class="ssub" dy="3">s</tspan><tspan dy="-3"> = 450 m</tspan></text>'
+    + '<text x="360" y="166" class="garea" fill="#1e40af">P<tspan class="ssub" dy="3">a</tspan><tspan dy="-3"> − P</tspan><tspan class="ssub" dy="3">m</tspan><tspan dy="-3"> = d = 225 m</tspan></text>'
+    + '<text x="206" y="202" class="gnote">t<tspan class="ssub" dy="3">max</tspan><tspan dy="-3"> = 10 s (brzine izjednačene)</tspan></text>'
+    + '<text x="467" y="244" class="gnote" fill="#1e40af">t<tspan class="ssub" dy="3">s</tspan></text>'
+    + '</svg>';
+
+  var ZAUSTAVNI_VT = '<svg viewBox="0 0 520 312" role="img" aria-label="v–t dijagram zaustavljanja: brzina je stalna v = 20 m/s tokom vremena reagovanja t_r = 0,75 s, a zatim opada do nule za vreme kočenja t_k = 4 s; površina pravougaonika je put reakcije 15 m, površina trougla je put kočenja 40 m" focusable="false">'
+    + '<defs><marker id="zrI" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1c2739"/></marker></defs>'
+    + '<rect x="70" y="52" width="63" height="200" fill="#fdecec"/>'
+    + '<polygon points="133,252 469,252 133,52" fill="#f8d9d4"/>'
+    + '<line x1="70" y1="252" x2="494" y2="252" stroke="#1c2739" stroke-width="1.8" marker-end="url(#zrI)"/>'
+    + '<line x1="70" y1="252" x2="70" y2="34" stroke="#1c2739" stroke-width="1.8" marker-end="url(#zrI)"/>'
+    + '<text x="494" y="276" class="gax" text-anchor="end">t (s)</text>'
+    + '<text x="76" y="28" class="gax">v (m/s)</text>'
+    + '<line x1="154" y1="248" x2="154" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="238" y1="248" x2="238" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="322" y1="248" x2="322" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="406" y1="248" x2="406" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="490" y1="248" x2="490" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="70" y="271" class="gt" text-anchor="middle">0</text>'
+    + '<text x="154" y="271" class="gt" text-anchor="middle">1</text>'
+    + '<text x="238" y="271" class="gt" text-anchor="middle">2</text>'
+    + '<text x="322" y="271" class="gt" text-anchor="middle">3</text>'
+    + '<text x="406" y="271" class="gt" text-anchor="middle">4</text>'
+    + '<text x="490" y="271" class="gt" text-anchor="middle">5</text>'
+    + '<line x1="66" y1="152" x2="74" y2="152" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="66" y1="52" x2="74" y2="52" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="61" y="156" class="gt" text-anchor="end">10</text>'
+    + '<text x="61" y="56" class="gt" text-anchor="end">20</text>'
+    + '<line x1="133" y1="52" x2="133" y2="252" class="gdash"/>'
+    + '<line x1="70" y1="52" x2="469" y2="52" class="gdash"/>'
+    + '<line x1="70" y1="52" x2="133" y2="52" stroke="#b91c1c" stroke-width="2.6"/>'
+    + '<line x1="133" y1="52" x2="469" y2="252" stroke="#b91c1c" stroke-width="2.6"/>'
+    + '<circle cx="133" cy="52" r="4.4" fill="#fff" stroke="#1c2739" stroke-width="2"/>'
+    + '<text x="486" y="48" class="glab" text-anchor="end" fill="#b91c1c">v = 20 m/s</text>'
+    + '<text x="101" y="156" class="garea" fill="#9a3412">s<tspan class="ssub" dy="3">r</tspan><tspan dy="-3"> = 15 m</tspan></text>'
+    + '<text x="300" y="190" class="garea" fill="#b91c1c">s<tspan class="ssub" dy="3">k</tspan><tspan dy="-3"> = 40 m</tspan></text>'
+    + '<text x="330" y="84" class="gnote">tokom kočenja brzina opada za a svake sekunde</text>'
+    + '<text x="139" y="246" class="gnote">t<tspan class="ssub" dy="3">r</tspan><tspan dy="-3"> = 0,75 s</tspan></text>'
+    + '<text x="463" y="246" class="gnote" text-anchor="end">t<tspan class="ssub" dy="3">z</tspan><tspan dy="-3"> = 4,75 s</tspan></text>'
+    + '</svg>';
+
+  var SRETANJE_VT = '<svg viewBox="0 0 560 300" role="img" aria-label="dva v–t dijagrama: brzina prvog automobila raste do 12 m/s, a drugog do 18 m/s u t = 30 s; površine trougla ispod pravih su pređeni putevi 180 m i 270 m, a njihov zbir je rastojanje s = 450 m" focusable="false">'
+    + '<defs><marker id="srI" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1c2739"/></marker></defs>'
+    + '<text x="152" y="36" class="glab" fill="#0f766e">Prvi automobil (iz tačke A)</text>'
+    + '<polygon points="62,242 242,242 242,122" fill="#dff3ef"/>'
+    + '<line x1="62" y1="242" x2="252" y2="242" stroke="#1c2739" stroke-width="1.8" marker-end="url(#srI)"/>'
+    + '<line x1="62" y1="242" x2="62" y2="58" stroke="#1c2739" stroke-width="1.8" marker-end="url(#srI)"/>'
+    + '<text x="256" y="246" class="gax">t (s)</text>'
+    + '<text x="68" y="52" class="gax">v (m/s)</text>'
+    + '<line x1="122" y1="238" x2="122" y2="246" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="182" y1="238" x2="182" y2="246" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="242" y1="238" x2="242" y2="246" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="62" y="258" class="gt" text-anchor="middle">0</text>'
+    + '<text x="122" y="258" class="gt" text-anchor="middle">10</text>'
+    + '<text x="182" y="258" class="gt" text-anchor="middle">20</text>'
+    + '<text x="242" y="258" class="gt" text-anchor="middle">30</text>'
+    + '<line x1="58" y1="182" x2="66" y2="182" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="58" y1="122" x2="66" y2="122" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="54" y="186" class="gt" text-anchor="end">6</text>'
+    + '<text x="54" y="126" class="gt" text-anchor="end">12</text>'
+    + '<line x1="62" y1="242" x2="242" y2="122" stroke="#0f766e" stroke-width="2.6"/>'
+    + '<text x="236" y="116" class="glab" text-anchor="end" fill="#0f766e">v<tspan class="ssub" dy="3">1</tspan><tspan dy="-3"> = a</tspan><tspan class="ssub" dy="3">1</tspan><tspan dy="-3">·t</tspan></text>'
+    + '<text x="152" y="215" class="garea" fill="#115e59">p<tspan class="ssub" dy="3">1</tspan><tspan dy="-3"> = 180 m</tspan></text>'
+    + '<text x="394" y="36" class="glab" fill="#c2410c">Drugi automobil (iz tačke B)</text>'
+    + '<polygon points="322,242 502,242 502,62" fill="#fdf0e7"/>'
+    + '<line x1="322" y1="242" x2="512" y2="242" stroke="#1c2739" stroke-width="1.8" marker-end="url(#srI)"/>'
+    + '<line x1="322" y1="242" x2="322" y2="58" stroke="#1c2739" stroke-width="1.8" marker-end="url(#srI)"/>'
+    + '<text x="516" y="246" class="gax">t (s)</text>'
+    + '<text x="328" y="52" class="gax">v (m/s)</text>'
+    + '<line x1="382" y1="238" x2="382" y2="246" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="442" y1="238" x2="442" y2="246" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="502" y1="238" x2="502" y2="246" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="322" y="258" class="gt" text-anchor="middle">0</text>'
+    + '<text x="382" y="258" class="gt" text-anchor="middle">10</text>'
+    + '<text x="442" y="258" class="gt" text-anchor="middle">20</text>'
+    + '<text x="502" y="258" class="gt" text-anchor="middle">30</text>'
+    + '<line x1="318" y1="152" x2="326" y2="152" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="318" y1="62" x2="326" y2="62" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="314" y="156" class="gt" text-anchor="end">9</text>'
+    + '<text x="314" y="66" class="gt" text-anchor="end">18</text>'
+    + '<line x1="322" y1="242" x2="502" y2="62" stroke="#c2410c" stroke-width="2.6"/>'
+    + '<text x="496" y="54" class="glab" text-anchor="end" fill="#c2410c">v<tspan class="ssub" dy="3">2</tspan><tspan dy="-3"> = a</tspan><tspan class="ssub" dy="3">2</tspan><tspan dy="-3">·t</tspan></text>'
+    + '<text x="412" y="215" class="garea" fill="#9a3412">p<tspan class="ssub" dy="3">2</tspan><tspan dy="-3"> = 270 m</tspan></text>'
+    + '<text x="282" y="286" class="gnote" text-anchor="middle">p<tspan class="ssub" dy="3">1</tspan><tspan dy="-3"> + p</tspan><tspan class="ssub" dy="3">2</tspan><tspan dy="-3"> = s = 450 m</tspan></text>'
+    + '</svg>';
+
+  var CAMAC_VEKT = '<svg viewBox="0 0 560 300" role="img" aria-label="Dve vektorske konstrukcije: levo čamac usmeren pravo preko reke pa je zbir brzina v i u kos nizvod; desno čamac usmeren uzvodno pod uglom alfa pa nizvodne komponente ponište i zbir ide pravo preko" focusable="false">'
+    + '<defs><marker id="cvV" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#6d28d9"/></marker>'
+    + '<marker id="cvU" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1e56c8"/></marker>'
+    + '<marker id="cvR" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#b91c1c"/></marker>'
+    + '<marker id="cvT" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#0f766e"/></marker></defs>'
+    + '<text x="150" y="40" class="glab" fill="#b91c1c">Najbrži prelaz (pravo preko)</text>'
+    + '<circle cx="95" cy="240" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>'
+    + '<line x1="95" y1="240" x2="95" y2="130" stroke="#6d28d9" stroke-width="2.4" marker-end="url(#cvV)"/>'
+    + '<line x1="95" y1="130" x2="161" y2="130" stroke="#1e56c8" stroke-width="2.4" marker-end="url(#cvU)"/>'
+    + '<line x1="95" y1="240" x2="161" y2="130" stroke="#b91c1c" stroke-width="2.6" marker-end="url(#cvR)"/>'
+    + '<path d="M95,142 L107,142 L107,130" fill="none" stroke="#94a3b8" stroke-width="1.2"/>'
+    + '<text x="80" y="188" class="qlab v">v</text>'
+    + '<text x="128" y="122" class="qlab b">u</text>'
+    + '<text x="124" y="214" class="glab" fill="#b91c1c">v<tspan class="ssub" dy="3">b</tspan><tspan dy="-3"> = v + u</tspan></text>'
+    + '<text x="95" y="258" class="pt">A</text>'
+    + '<text x="150" y="268" class="gnote" text-anchor="middle">putanja: koso nizvod, do tačke C</text>'
+    + '<text x="410" y="40" class="glab" fill="#0f766e">Najkraći prelaz (uzvodno)</text>'
+    + '<circle cx="385" cy="240" r="3.6" fill="#fff" stroke="#1c2739" stroke-width="2"/>'
+    + '<line x1="385" y1="240" x2="310" y2="140" stroke="#6d28d9" stroke-width="2.4" marker-end="url(#cvV)"/>'
+    + '<line x1="310" y1="140" x2="385" y2="140" stroke="#1e56c8" stroke-width="2.4" marker-end="url(#cvU)"/>'
+    + '<line x1="385" y1="240" x2="385" y2="140" stroke="#0f766e" stroke-width="2.6" marker-end="url(#cvT)"/>'
+    + '<path d="M310,152 L322,152 L322,140" fill="none" stroke="#94a3b8" stroke-width="1.2"/>'
+    + '<path d="M383,200 Q373,197 363,206" fill="none" stroke="#475569" stroke-width="1.2"/>'
+    + '<text x="322" y="170" class="qlab v">v</text>'
+    + '<text x="347" y="132" class="qlab b">u</text>'
+    + '<text x="371" y="215" class="axlab">α</text>'
+    + '<text x="393" y="200" class="glab" fill="#0f766e">√(v² − u²)</text>'
+    + '<text x="385" y="258" class="pt">A</text>'
+    + '<text x="410" y="268" class="gnote" text-anchor="middle">putanja: pravo preko, do tačke B</text>'
+    + '<text x="280" y="292" class="gnote" text-anchor="middle">u oba slučaja: brzina u odnosu na obalu = u + v (vektorski zbir, poglavlje 5 skripte)</text>'
+    + '</svg>';
+
+  var DVOFAZNO_VT = '<svg viewBox="0 0 520 312" role="img" aria-label="v–t dijagram dvofaznog kretanja: brzina raste od nule do 20 m/s tokom 20 s, pa opada do nule do 30 s; površina trougla je ukupan put 300 m" focusable="false">'
+    + '<defs><marker id="dvI" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1c2739"/></marker></defs>'
+    + '<polygon points="70,252 350,52 490,252" fill="#fdeee2"/>'
+    + '<line x1="70" y1="252" x2="494" y2="252" stroke="#1c2739" stroke-width="1.8" marker-end="url(#dvI)"/>'
+    + '<line x1="70" y1="252" x2="70" y2="34" stroke="#1c2739" stroke-width="1.8" marker-end="url(#dvI)"/>'
+    + '<text x="494" y="276" class="gax" text-anchor="end">t (s)</text>'
+    + '<text x="76" y="28" class="gax">v (m/s)</text>'
+    + '<line x1="210" y1="248" x2="210" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="350" y1="248" x2="350" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="490" y1="248" x2="490" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="70" y="271" class="gt" text-anchor="middle">0</text>'
+    + '<text x="210" y="271" class="gt" text-anchor="middle">10</text>'
+    + '<text x="350" y="271" class="gt" text-anchor="middle">20</text>'
+    + '<text x="490" y="271" class="gt" text-anchor="middle">30</text>'
+    + '<line x1="66" y1="152" x2="74" y2="152" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="66" y1="52" x2="74" y2="52" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="61" y="156" class="gt" text-anchor="end">10</text>'
+    + '<text x="61" y="56" class="gt" text-anchor="end">20</text>'
+    + '<line x1="350" y1="52" x2="350" y2="252" class="gdash"/>'
+    + '<line x1="70" y1="252" x2="350" y2="52" stroke="#c2410c" stroke-width="2.6"/>'
+    + '<line x1="350" y1="52" x2="490" y2="252" stroke="#b91c1c" stroke-width="2.6"/>'
+    + '<circle cx="350" cy="52" r="4.4" fill="#fff" stroke="#1c2739" stroke-width="2"/>'
+    + '<text x="360" y="46" class="glab" fill="#1c2739">v<tspan class="ssub" dy="3">max</tspan><tspan dy="-3"> = 20 m/s</tspan></text>'
+    + '<text x="190" y="96" class="glab" fill="#c2410c">ubrzanje</text>'
+    + '<text x="448" y="92" class="glab" fill="#b91c1c" text-anchor="middle">kočenje</text>'
+    + '<text x="215" y="230" class="garea" fill="#9a3412">s<tspan class="ssub" dy="3">1</tspan><tspan dy="-3"> = 200 m</tspan></text>'
+    + '<text x="415" y="230" class="garea" fill="#7f1d1d">s<tspan class="ssub" dy="3">2</tspan><tspan dy="-3"> = 100 m</tspan></text>'
+    + '<text x="342" y="246" class="gnote" text-anchor="end">kraj ubrzavanja (t<tspan class="ssub" dy="3">1</tspan><tspan dy="-3"> = 20 s)</tspan></text>'
+    + '<text x="280" y="292" class="gnote" text-anchor="middle">nagibi pravih: +a₁ = 1 m/s², pa −a₂ = 2 m/s²; površina trougla = 300 m</text>'
+    + '</svg>';
+
+  var SREDNJA_VT = '<svg viewBox="0 0 520 312" role="img" aria-label="v–t dijagram: prvi deo puta je pravougaonik visine 30 km/h i širine 2 sata, drugi deo pravougaonik visine 60 km/h i širine 1 sat; površine su obe 60 km, a isprekidana linija na 40 km/h je srednja brzina" focusable="false">'
+    + '<defs><marker id="sdI" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0.6 L9.5,5 L0,9.4 Z" fill="#1c2739"/></marker></defs>'
+    + '<rect x="70" y="177" width="280" height="75" fill="#e8effc"/>'
+    + '<rect x="350" y="102" width="140" height="150" fill="#fdf0e7"/>'
+    + '<line x1="70" y1="252" x2="494" y2="252" stroke="#1c2739" stroke-width="1.8" marker-end="url(#sdI)"/>'
+    + '<line x1="70" y1="252" x2="70" y2="34" stroke="#1c2739" stroke-width="1.8" marker-end="url(#sdI)"/>'
+    + '<text x="494" y="276" class="gax" text-anchor="end">t (h)</text>'
+    + '<text x="76" y="28" class="gax">v (km/h)</text>'
+    + '<line x1="210" y1="248" x2="210" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="350" y1="248" x2="350" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="490" y1="248" x2="490" y2="256" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="70" y="271" class="gt" text-anchor="middle">0</text>'
+    + '<text x="210" y="271" class="gt" text-anchor="middle">1</text>'
+    + '<text x="350" y="271" class="gt" text-anchor="middle">2</text>'
+    + '<text x="490" y="271" class="gt" text-anchor="middle">3</text>'
+    + '<line x1="66" y1="177" x2="74" y2="177" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<line x1="66" y1="102" x2="74" y2="102" stroke="#1c2739" stroke-width="1.4"/>'
+    + '<text x="61" y="181" class="gt" text-anchor="end">30</text>'
+    + '<text x="61" y="106" class="gt" text-anchor="end">60</text>'
+    + '<line x1="70" y1="177" x2="350" y2="177" stroke="#1e56c8" stroke-width="2.6"/>'
+    + '<line x1="350" y1="177" x2="350" y2="102" class="gdash"/>'
+    + '<line x1="350" y1="102" x2="490" y2="102" stroke="#c2410c" stroke-width="2.6"/>'
+    + '<line x1="70" y1="152" x2="490" y2="152" stroke="#be123c" stroke-width="1.8" stroke-dasharray="5 4"/>'
+    + '<text x="486" y="144" class="glab" text-anchor="end" fill="#be123c">v<tspan class="ssub" dy="3">sr</tspan><tspan dy="-3"> = 40 km/h</tspan></text>'
+    + '<text x="210" y="168" class="glab" fill="#1e56c8">v<tspan class="ssub" dy="3">1</tspan><tspan dy="-3"> = 30 km/h</tspan></text>'
+    + '<text x="420" y="92" class="glab" fill="#c2410c">v<tspan class="ssub" dy="3">2</tspan><tspan dy="-3"> = 60 km/h</tspan></text>'
+    + '<text x="210" y="222" class="garea" fill="#1e40af">s/2 = 60 km</text>'
+    + '<text x="420" y="222" class="garea" fill="#9a3412">s/2 = 60 km</text>'
+    + '<text x="280" y="292" class="gnote" text-anchor="middle">pola puta traje 2 h — dvostruko duže od druge polovine; pravougaonici su iste površine</text>'
+    + '</svg>';
+
+  /* ================= koraci po zadacima ================= */
+  var STEPS_DATA = {
+    sustizanje: [
+    {
+      id: 'xa',
+      type: 'symbolic',
+      title: 'Jednačina kretanja automobila',
+      points: 10,
+      prompt: 'Uvodimo x-osu sa početkom u tački A, usmerenu u smeru kretanja; vreme merimo od polaska. Automobil polazi <b>iz mirovanja</b>, pa mu je početna brzina nula, a početni položaj x<sub>a</sub>(0) = 0. Upiši <b>izraz za položaj automobila x<sub>a</sub>(t)</b> posle t sekundi, u simbolima a i t.',
+      fmtNote: 'Dozvoljeni simboli: <code>a</code>, <code>t</code> · sintaksa: <code>*</code> za množenje, <code>^</code> za stepen, npr. <code>5*x + y^3</code>. Decimalni separator: tačka ili zarez (0.5 = 0,5).',
+      placeholder: 'npr. 2*b - u^2',
+      symbols: { a: [0.8, 3.5], t: [0.5, 20] },
+      expected: '0.5*a*t^2',
+      fixedSet: { a: 1.5, t: 2 },
+      hints: [
+        'Kretanje iz mirovanja sa stalnim ubrzanjem znači v₀ = 0. Pošto automobil polazi iz koordinatnog početka (tačke A), njegov položaj je jednak pređenom putu. Koja formula iz skripte (poglavlje 7) daje put pri takvom kretanju?',
+        'Formula glasi s = ½·a·t² — put raste sa kvadratom vremena, bez linearnog člana (jer je v₀ = 0). Zapiši je simbolima: pola, puta a, puta t na kvadrat.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>x<sub>a</sub>(t) = ½·a·t²</p><p>Kretanje iz mirovanja (v₀ = 0) sa stalnim ubrzanjem: položaj je jednak pređenom putu s = ½·a·t² (poglavlje 7 skripte). Linearnog člana sa t nema upravo zato što je v₀ = 0.</p>'
+    },
+    {
+      id: 'xm',
+      type: 'symbolic',
+      title: 'Jednačina kretanja motocikla',
+      points: 10,
+      prompt: 'Motocikl u trenutku t = 0 ima položaj d (tačka B) i kreće se stalnom brzinom v — ravnomerno pravolinijsko kretanje. Upiši <b>izraz za položaj motocikla x<sub>m</sub>(t)</b> posle t sekundi, u simbolima d, v i t.',
+      fmtNote: 'Dozvoljeni simboli: <code>d</code>, <code>v</code>, <code>t</code> · primeri sintakse: <code>3*b + u*c^2</code>, <code>sqrt(b)</code>.',
+      placeholder: 'npr. 3*b/u - c^2',
+      symbols: { d: [30, 350], v: [5, 25], t: [0.5, 20] },
+      expected: 'd + v*t',
+      fixedSet: { d: 225, v: 15, t: 2 },
+      hints: [
+        'Položaj tela koje ima početni položaj i kreće se stalnom brzinom menja se tako što se na početni položaj dodaje pređeni put. Koliki put motocikl pređe za t sekundi?',
+        'Pređeni put pri stalnoj brzini je v·t, pa izraz ima dva člana: jedan član je samo simbol za početno rastojanje, a drugi član je proizvod simbola za brzinu i vreme.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>x<sub>m</sub>(t) = d + v·t</p><p>Ravnomerno pravolinijsko kretanje: početni položaj d (tačka B) plus pređeni put v·t. Pripremi i pretvaranje jedinica za kasniji račun: v = 54 km/h = 54/3,6 = 15 m/s.</p>'
+    },
+    {
+      id: 'tmax',
+      type: 'symbolic',
+      title: 'Trenutak najvećeg rastojanja',
+      points: 10,
+      prompt: 'Rastojanje vozila je Δx(t) = x<sub>m</sub>(t) − x<sub>a</sub>(t) = d + v·t − ½·a·t². Dok je automobil sporiji od motocikla, rastojanje raste; kad ga po brzini prestigne — smanjuje se. Zato je najveće u trenutku t<sub>max</sub> u kome su <b>brzine vozila jednake</b>. Upiši <b>opšti izraz za t<sub>max</sub></b> u simbolima v i a (ne broj!).',
+      fmtNote: 'Dozvoljeni simboli: <code>v</code>, <code>a</code> · primeri sintakse: <code>(b + u)/(2*c)</code>, <code>sqrt(2*b)</code>.',
+      placeholder: 'npr. sqrt(2*b) - c',
+      symbols: { v: [5, 25], a: [0.8, 3.5] },
+      expected: 'v/a',
+      fixedSet: { v: 15, a: 1.5 },
+      hints: [
+        'Brzina automobila raste po v<sub>a</sub>(t) = a·t (kretanje iz mirovanja). Napiši uslov da su brzine jednake u trenutku t<sub>max</sub> i reši dobijenu jednačinu po t<sub>max</sub>.',
+        'Uslov glasi a·t<sub>max</sub> = v. Izrazi iz njega t<sub>max</sub>. Za proveru: sa v = 15 m/s i a = 1,5 m/s² mora izaći t<sub>max</sub> = 10 s.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>max</sub> = v/a</p><p>Brzina automobila raste kao v<sub>a</sub>(t) = a·t; uslov najvećeg rastojanja je v<sub>a</sub>(t<sub>max</sub>) = v, odakle je t<sub>max</sub> = v/a. To je ujedno i teme parabole Δx(t) = d + v·t − ½·a·t². Brojčano: t<sub>max</sub> = 15/1,5 = 10 s.</p>'
+    },
+    {
+      id: 'dxmax',
+      type: 'numeric',
+      title: 'Najveće rastojanje — broj',
+      points: 10,
+      prompt: 'Uvrsti t<sub>max</sub> u izraz za rastojanje i izračunaj <b>najveće rastojanje Δx<sub>max</sub></b> između vozila. Pažnja na pretvaranje jedinica (v = 54 km/h)!',
+      fmtNote: 'Upiši <b>samo broj</b> — jedinica je ispisana pored polja (tačka ili zarez: 12.5 ili 12,5). Tolerancija ±2 %.',
+      placeholder: 'npr. 42,8',
+      unit: 'm',
+      answer: 300,
+      closeMsg: 'Vrlo blisko! Proveri račun i jedinice: 54 km/h = 15 m/s.',
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [1197, 'Ovo je rezultat sa v = 54 uvrštenim kao da je u m/s. Prvo pretvori: 54 km/h = 54/3,6 = 15 m/s, pa tek onda računaj.'],
+        [75, 'To je samo član v²/(2a) — zaboravljeno je početno rastojanje d. Razmisli: koliko je Δx u trenutku t = 0?'],
+        [375, 'Izgleda da je izračunato d + v·t<sub>max</sub> — ali se i automobil do t<sub>max</sub> pomerio. Uvrsti celu formulu: Δx(t<sub>max</sub>) = d + v·t<sub>max</sub> − ½·a·t<sub>max</sub>².']
+      ],
+      hints: [
+        'Najveće rastojanje je Δx(t<sub>max</sub>) = d + v·t<sub>max</sub> − ½·a·t<sub>max</sub>². Uvrsti t<sub>max</sub> = v/a i sredi izraz — srednja dva člana se skraćuju.',
+        'Δx<sub>max</sub> = d + v²/(2a). Pretvori 54 km/h = 15 m/s pre uvršćivanja, pa tek onda računaj.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>Δx<sub>max</sub> = d + v²/(2a) = 225 + 15²/(2·1,5) = 225 + 75 = <b>300 m</b></p><p>Član v²/(2a) je zaostatak koji motocikl „pokupi“ dok automobil ubrzava od nule do brzine motocikla — ista struktura v²/(2a) kao u formuli v² = v₀² + 2as iz skripte. Kontrola: Δx(10) = 225 + 15·10 − ½·1,5·10² = 225 + 150 − 75 = 300 m ✓.</p>'
+    },
+    {
+      id: 'ts',
+      type: 'symbolic',
+      title: 'Trenutak sustizanja — opšti izraz',
+      points: 15,
+      prompt: 'Automobil sustiže motocikl u trenutku t<sub>s</sub> u kome su im položaji <b>jednaki</b>: x<sub>a</sub>(t<sub>s</sub>) = x<sub>m</sub>(t<sub>s</sub>). Postavi tu jednačinu i sredi je u kvadratnu po t. Upiši <b>opšti izraz za t<sub>s</sub></b> u simbolima v, a i d — kvadratna jednačina ima dva korena, uzmi onaj koji ima fizički smisao.',
+      fmtNote: 'Dozvoljeni simboli: <code>v</code>, <code>a</code>, <code>d</code> · koren se piše <code>sqrt(…)</code>, npr. <code>sqrt(b + c)</code>.',
+      placeholder: 'npr. sqrt(b*c) - 3*u',
+      symbols: { v: [5, 25], a: [0.8, 3.5], d: [30, 350] },
+      expected: '(v + sqrt(v^2 + 2*a*d))/a',
+      fixedSet: { v: 15, a: 1.5, d: 225 },
+      hints: [
+        'Uslov: ½·a·t² = d + v·t. Prebaci sve na levu stranu: ½·a·t² − v·t − d = 0. To je kvadratna jednačina po t.',
+        'Pomnoži je sa 2/a i primeni kvadratnu formulu: dobija se t = [v ± √(v² + 2·a·d)]/a.',
+        'Vreme ne može biti negativno, pa se uzima pozitivan koren: t<sub>s</sub> = (v + √(v² + 2·a·d))/a (negativan koren bi značio „sustizanje pre početka merenja vremena“).'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>s</sub> = (v + √(v² + 2·a·d)) / a</p><p>Iz ½·a·t² = d + v·t sledi ½·a·t² − v·t − d = 0, pa po kvadratnoj formuli t = [v ± √(v² + 2ad)]/a. Fizički smislen je samo pozitivan koren. Diskriminanta v² + 2ad je uvek pozitivna, pa rešenje uvek postoji.</p>'
+    },
+    {
+      id: 'tsn',
+      type: 'numeric',
+      title: 'Trenutak sustizanja — broj',
+      points: 10,
+      prompt: 'Uvrsti vrednosti iz zadatka (v = 15 m/s, a = 1,5 m/s², d = 225 m) i izračunaj <b>trenutak sustizanja t<sub>s</sub></b>.',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja. Tolerancija ±2 %.',
+      placeholder: 'npr. 7,2',
+      unit: 's',
+      answer: 30,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [20, 'To je rešenje za poseban slučaj d = 0, kad bi bilo t<sub>s</sub> = 2v/a. Ovde postoji još i početno rastojanje d — pogledaj šta stoji pod korenom.'],
+        [10, 'To je t<sub>max</sub> iz koraka 3 — trenutak najvećeg rastojanja, ne trenutak sustizanja. U trenutku t<sub>max</sub> vozila su najdalje jedno od drugog, a nisu na istom mestu.']
+      ],
+      hints: [
+        't<sub>s</sub> = (v + √(v² + 2·a·d))/a sa v = 15, a = 1,5, d = 225. Prvo izračunaj šta je pod korenom: v² + 2ad = 15² + 2·1,5·225.',
+        'Pod korenom je 225 + 675 = 900, pa je √900 = 30. Dakle t<sub>s</sub> = (15 + 30)/1,5.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>s</sub> = (15 + √(15² + 2·1,5·225))/1,5 = (15 + √900)/1,5 = (15 + 30)/1,5 = <b>30 s</b></p><p>Kontrola preko kvadratne jednačine: 0,75t² − 15t − 225 = 0 ⟹ t² − 20t − 300 = 0 ⟹ (t − 30)(t + 10) = 0, pa je t = 30 s (koren t = −10 nema fizički smisao).</p>'
+    },
+    {
+      id: 'xs',
+      type: 'numeric',
+      title: 'Mesto sustizanja',
+      points: 10,
+      prompt: 'Na kom rastojanju od tačke A se događa sustizanje? Izračunaj <b>x<sub>s</sub> = x<sub>a</sub>(t<sub>s</sub>)</b> (kontroliši i preko motocikla: mora biti i x<sub>s</sub> = d + v·t<sub>s</sub>).',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja. Tolerancija ±2 %.',
+      placeholder: 'npr. 210,4',
+      unit: 'm',
+      answer: 675,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [450, 'To je put motocikla od tačke B (v·t<sub>s</sub>). Traži se rastojanje od tačke A — na njega dodaj početno rastojanje d = 225 m.'],
+        [300, 'To je najveće rastojanje iz koraka 4, a ne mesto sustizanja. Traži se položaj vozila u trenutku t<sub>s</sub>.']
+      ],
+      hints: [
+        'Rastojanje od tačke A je položaj automobila u t<sub>s</sub>: x<sub>s</sub> = ½·a·t<sub>s</sub>². Ista vrednost mora da izađe i iz položaja motocikla d + v·t<sub>s</sub> — to je odlična kontrola rešenja.',
+        'x<sub>s</sub> = ½·1,5·30², a kontrola: 225 + 15·30. Ako se brojevi ne poklapaju, vrati se na korak 6.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>x<sub>s</sub> = ½·a·t<sub>s</sub>² = ½·1,5·30² = <b>675 m</b></p><p>Kontrola: x<sub>m</sub>(t<sub>s</sub>) = d + v·t<sub>s</sub> = 225 + 15·30 = 675 m ✓. Sustizanje se dešava 450 m posle tačke B, u smeru kretanja.</p>'
+    },
+    {
+      id: 'va',
+      type: 'numeric',
+      title: 'Brzina automobila pri sustizanju',
+      points: 10,
+      prompt: 'Izračunaj <b>brzinu automobila u trenutku sustizanja</b>: v<sub>a</sub>(t<sub>s</sub>) = a·t<sub>s</sub>. Zatim je pretvori u km/h (pomnoži sa 3,6) i uporedi sa brzinom motocikla.',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja (u m/s). Tolerancija ±2 %.',
+      placeholder: 'npr. 33,5',
+      unit: 'm/s',
+      answer: 45,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [15, 'To je brzina motocikla (54 km/h) — traži se brzina automobila: v<sub>a</sub> = a·t<sub>s</sub>.'],
+        [30, 'To je trenutak sustizanja t<sub>s</sub> u sekundama, a ne brzina — pazi na jedinice.']
+      ],
+      hints: [
+        'Brzina pri kretanju iz mirovanja raste po v<sub>a</sub> = a·t; uvrsti t<sub>s</sub> iz koraka 6.',
+        'v<sub>a</sub> = 1,5·30 = 45 m/s, a u km/h to je 45·3,6.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>v<sub>a</sub>(t<sub>s</sub>) = a·t<sub>s</sub> = 1,5·30 = <b>45 m/s</b> = 162 km/h</p><p>To je tri puta veća brzina od brzine motocikla (15 m/s). Automobil je tokom ubrzavanja morao da „pretekne“ motocikl po brzini, da bi nadoknadio i zaostatak d.</p>'
+    },
+    {
+      id: 'diskusija',
+      type: 'discussion',
+      title: 'Diskusija: brzine, graf, granični slučaj',
+      points: 15,
+      prompt: 'Poslednji korak je razumevanje, ne računanje. Brzinu automobila u trenutku sustizanja već si izračunao/la u prethodnom koraku. Zatim <b>odgovori u nekoliko rečenica</b> na pitanja: <b>(i)</b> Zašto rastojanje između vozila raste samo do t<sub>max</sub> = v/a, a posle njega opada — šta se u tom trenutku dešava sa brzinama? <b>(ii)</b> Šta na v–t dijagramu ispod predstavlja rastojanje d i zašto u trenutku t<sub>s</sub> trougao ispod prave automobila „pokriva“ i pravougaonik ispod prave motocikla i zaostatak d? <b>(iii)</b> Granični slučaj: da je d = 10 km, da li bi matematički postojao trenutak sustizanja i šta bi fizički bilo nerealno u tom zaključku?',
+      fmtNote: 'Slobodan tekst — nema automatske provere. Prvo napiši svoj odgovor, pa ga uporedi sa model-odgovorom i oceni sebe.',
+      ph: 'Ovde objasni: (i) šta se dešava sa brzinama oko t_max, (ii) šta na grafiku predstavlja d, (iii) šta fizički ne valja kod ogromnog d…',
+      extra: '<div class="figwrap">' + GRAPH_SVG + '</div><p class="figcaption" style="margin-top:9px"><b>Slika 2.</b> v–t dijagram kretanja oba vozila: u t<sub>max</sub> = 10 s prave se seku (brzine izjednačene — rastojanje najveće); u t<sub>s</sub> = 30 s površina trougla (put automobila od A, 675 m) jednaka je zbiru pravougaonika (put motocikla od B, 450 m) i zaostatka d = 225 m.</p>',
+      hints: [
+        'Uporedi brzinu automobila pri sustizanju (45 m/s) sa brzinom motocikla (15 m/s) — koliko puta je veća i šta to govori o ubrzavanju automobila do tog trenutka?',
+        'Za (ii): pređeni put je površina ispod v–t grafika (poglavlje 7 skripte). Pogledaj trougao (put automobila) i pravougaonik (put motocikla) — kolika je njihova razlika površina?'
+      ],
+      modelHTML: '<p><b>Brzina automobila u trenutku sustizanja:</b> v<sub>a</sub>(t<sub>s</sub>) = a·t<sub>s</sub> = 1,5·30 = <b>45 m/s = 162 km/h</b> — tri puta brzina motocikla. Opšte: v<sub>a</sub>(t<sub>s</sub>) = a·t<sub>s</sub> = v + √(v² + 2ad); u ovom zadatku je √(v² + 2ad) = √900 = 30 m/s = 2v, pa je v<sub>a</sub> = 3v. (Poznat poseban slučaj d = 0: tada je t<sub>s</sub> = 2v/a i v<sub>a</sub> = 2v — „ko polazi iz mirovanja sustiže stalnu brzinu tačno kad dostigne dvostruku brzinu“.)</p><p><b>(i)</b> Do t<sub>max</sub> = v/a brzina automobila je manja od brzine motocikla (a·t &lt; v), pa motocikl „beži“ i rastojanje raste; posle t<sub>max</sub> automobil je brži i rastojanje se smanjuje. U t<sub>max</sub> su brzine izjednačene — to je teme parabole Δx(t) = d + v·t − ½·a·t².</p><p><b>(ii)</b> Pređeni put je površina ispod v–t grafika. Do t<sub>s</sub> = 30 s automobil je prešao trougao površine P<sub>a</sub> = ½·a·t<sub>s</sub>² = 675 m, a motocikl pravougaonik površine P<sub>m</sub> = v·t<sub>s</sub> = 450 m. Sustizanje znači da je razlika tih površina jednaka početnom rastojanju: P<sub>a</sub> − P<sub>m</sub> = d, tj. 675 − 450 = 225 m ✓ — trougao nadoknađuje i put motocikla i zaostatak d.</p><p><b>(iii)</b> Matematički, za svako konačno d postoji rešenje t<sub>s</sub> = (v + √(v² + 2ad))/a, koje za veliko d raste otprilike kao √(2d/a) — parabola uvek sustigne pravu. Ali za d = 10 km bi bilo t<sub>s</sub> ≈ 126 s, a brzina automobila čak v<sub>a</sub> ≈ 189 m/s ≈ 680 km/h! Stalno ubrzanje je samo model: motor ima graničnu snagu, raste otpor vazduha, postoje ograničenja brzine. Granični slučaj nam pokazuje gde model prestaje da bude razuman.</p>',
+      selfGrades: [
+        { label: 'Obuhvatio/la sam sve ključno — 15 p', pts: 15 },
+        { label: 'Delimično — 8 p', pts: 8 },
+        { label: 'Moram još da vežbam — 0 p', pts: 0 }
+      ],
+      solution: '<p class="sol-title">Rezime koraka</p><p>U trenutku sustizanja automobil vozi 45 m/s (162 km/h), tri puta brže od motocikla. Rastojanje raste dok je motocikl brži, najveće je kad se brzine izjednače (t<sub>max</sub> = 10 s), a onda opada do nule u t<sub>s</sub> = 30 s, kad automobil nadoknađenim putem pokrije ceo zaostatak d.</p>'
+    }
+    ],
+    zaustavni: [
+    {
+      id: 'sr',
+      type: 'symbolic',
+      title: 'Put reakcije',
+      points: 10,
+      prompt: 'Dok vozač reaguje, brzina se ne menja — automobil se i dalje kreće <b>ravnomerno</b>. Upiši <b>izraz za put reakcije s<sub>r</sub></b>: put koji automobil pređe za vreme reagovanja t<sub>r</sub>, u simbolima v i t<sub>r</sub>.',
+      fmtNote: 'Dozvoljeni simboli: <code>v</code>, <code>t_r</code> (t<sub>r</sub> se piše <code>t_r</code>) · sintaksa: <code>*</code> za množenje, <code>^</code> za stepen, npr. <code>5*b + u^3</code>.',
+      placeholder: 'npr. 3*b + u^2',
+      symbols: { v: [5, 25], t_r: [0.3, 1.2] },
+      expected: 'v*t_r',
+      fixedSet: { v: 20, t_r: 0.75 },
+      hints: [
+        'Za vreme reagovanja vozač još nije pritisnuo kočnicu, pa se brzina ne menja — ravnomerno kretanje. Koja formula iz skripte daje put pri stalnoj brzini? (Ista po kojoj si u Zadatku 1 pisao/la položaj motocikla.)',
+        'Put reakcije je proizvod brzine i vremena reagovanja: s<sub>r</sub> = v·t<sub>r</sub>. Kontrola: sa v = 20 m/s i t<sub>r</sub> = 0,75 s dobija se 15 m.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>s<sub>r</sub> = v·t<sub>r</sub> = 20 · 0,75 = <b>15 m</b></p><p>Tokom reagovanja automobil se kreće ravnomerno — brzina se menja tek kad kočnica proradi. Za račun je potrebno pretvaranje jedinica: v = 72 km/h = 72/3,6 = 20 m/s (kao u Zadatku 1: 54 km/h = 15 m/s).</p>'
+    },
+    {
+      id: 'tk',
+      type: 'symbolic',
+      title: 'Vreme kočenja',
+      points: 10,
+      prompt: 'Od trenutka kada vozač počne da koči, automobil se kreće ravnomerno usporeno: brzina mu opada od v do nule po v = v − a·t (poglavlje 7 skripte). Upiši <b>izraz za vreme kočenja t<sub>k</sub></b> — od početka kočenja do zaustavljanja — u simbolima v i a.',
+      fmtNote: 'Dozvoljeni simboli: <code>v</code>, <code>a</code> · primeri sintakse: <code>(b + 2)*u^2</code>, <code>sqrt(2*b)</code>.',
+      placeholder: 'npr. sqrt(2*b) - u',
+      symbols: { v: [5, 25], a: [2, 8] },
+      expected: 'v/a',
+      fixedSet: { v: 20, a: 5 },
+      hints: [
+        'U trenutku zaustavljanja brzina je nula. Zapiši uslov v(t<sub>k</sub>) = 0 i reši dobijenu jednačinu po t<sub>k</sub>.',
+        'Iz 0 = v − a·t<sub>k</sub> sledi t<sub>k</sub> = v/a. Kontrola: sa v = 20 m/s i a = 5 m/s² dobija se t<sub>k</sub> = 4 s.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>k</sub> = v/a = 20/5 = <b>4 s</b></p><p>Za usporeno kretanje važi v = v₀ − a·t, a zaustavljanje znači v = 0, pa je vreme kočenja t<sub>k</sub> = v₀/a. Uoči: vreme kočenja raste <i>linearno</i> sa brzinom, dok put kočenja raste <i>kvadratno</i> — vidi sledeći korak.</p>'
+    },
+    {
+      id: 'sk',
+      type: 'symbolic',
+      title: 'Put kočenja — opšti izraz',
+      points: 15,
+      prompt: 'Put kočenja s<sub>k</sub> je put od početka kočenja do zaustavljanja. Koristi formulu koja povezuje brzinu, ubrzanje i put <b>bez vremena</b> (poglavlje 7 skripte) i upiši <b>opšti izraz za put kočenja</b>, u simbolima v i a.',
+      fmtNote: 'Dozvoljeni simboli: <code>v</code>, <code>a</code> · primer sintakse: <code>b^3 - 2*u</code>.',
+      placeholder: 'npr. b^3 - 2*u',
+      symbols: { v: [5, 25], a: [2, 8] },
+      expected: 'v^2/(2*a)',
+      fixedSet: { v: 20, a: 5 },
+      hints: [
+        'Formula bez vremena glasi v² = v₀² ± 2as. Za kočenje je predznak ispred 2as negativan; početna brzina je v, a krajnja 0. Sredi izraz po s.',
+        'Iz 0 = v² − 2a·s<sub>k</sub> sledi s<sub>k</sub> = v²/(2a). Kontrola: 20²/(2·5) = 400/10 = 40 m.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>s<sub>k</sub> = v²/(2a) = 20²/(2·5) = <b>40 m</b></p><p>Formula v² = v₀² − 2as povezuje kraj i početak kočenja bez vremena — put kočenja raste sa <b>kvadratom</b> brzine: dvostruka brzina znači četvorostruk put kočenja (korak 6). Ista struktura v²/(2a) pojavila se i u Zadatku 1 kao zaostatak koji motocikl pokupi dok automobil ubrzava.</p>'
+    },
+    {
+      id: 'sz',
+      type: 'numeric',
+      title: 'Zaustavni put — broj',
+      points: 15,
+      prompt: 'Zaustavni put je <b>zbir puta reakcije i puta kočenja</b>: počinje u trenutku ugledanja prepreke, a završava se zaustavljanjem. Izračunaj brojčano <b>zaustavni put s<sub>z</sub></b> za podatke iz zadatka (v = 72 km/h, t<sub>r</sub> = 0,75 s, a = 5 m/s²).',
+      fmtNote: 'Upiši <b>samo broj</b> — jedinica je ispisana pored polja (tačka ili zarez: 12.5 ili 12,5). Tolerancija ±2 %.',
+      placeholder: 'npr. 48,5',
+      unit: 'm',
+      answer: 55,
+      closeMsg: 'Vrlo blisko! Proveri račun i jedinice: 72 km/h = 20 m/s.',
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [40, 'To je samo put kočenja — zaboravljen je put reakcije. Zaustavni put počinje od trenutka ugledanja prepreke, a ne od prvog pritiska kočnice.'],
+        [15, 'To je samo put reakcije — zaboravljeno je kočenje. Automobil se ne zaustavlja čim vozač pritisne kočnicu.'],
+        [95, 'Izgleda da je računato v·t<sub>r</sub> + v²/a — u putu kočenja imenilac ima i faktor 2: s<sub>k</sub> = v²/(2a).']
+      ],
+      hints: [
+        'Zaustavni put ima dva dela: s<sub>z</sub> = s<sub>r</sub> + s<sub>k</sub>, a oba si već našao/la (koraci 1 i 3). Uvrsti brojeve.',
+        's<sub>z</sub> = 15 + 40. Posle sabiranja odgovori i na pitanje: je li rezultat manji od D = 60 m?'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>s<sub>z</sub> = s<sub>r</sub> + s<sub>k</sub> = 15 + 40 = <b>55 m</b></p><p>Kako je s<sub>z</sub> = 55 m &lt; D = 60 m, automobil se zaustavlja <b>5 m ispred prepreke</b>. Rezerva je mala — o mokrom kolovozu i bezbednosnom pravilu diskutuje se u poslednjem koraku.</p>'
+    },
+    {
+      id: 'szopsti',
+      type: 'symbolic',
+      title: 'Zaustavni put — opšti izraz',
+      points: 10,
+      prompt: 'Sada uopšti: upiši <b>opšti izraz za zaustavni put s<sub>z</sub></b> u simbolima v, t<sub>r</sub> i a. Formula otkriva celu strukturu: linearan član (reakcija) i kvadratan član (kočenje).',
+      fmtNote: 'Dozvoljeni simboli: <code>v</code>, <code>t_r</code>, <code>a</code> · primer: <code>b*u^2 - 3*c</code>.',
+      placeholder: 'npr. b*u^2 - 3*c',
+      symbols: { v: [5, 25], t_r: [0.3, 1.2], a: [2, 8] },
+      expected: 'v*t_r + v^2/(2*a)',
+      fixedSet: { v: 20, t_r: 0.75, a: 5 },
+      hints: [
+        'Zaustavni put ima dva člana: put pređen tokom reagovanja (koji izraz?) i put pređen tokom kočenja (koji izraz?).',
+        's<sub>z</sub> = v·t<sub>r</sub> + v²/(2a). Pri malim brzinama preovlađuje član reakcije, a pri velikim član kočenja.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>s<sub>z</sub> = v·t<sub>r</sub> + v²/(2a)</p><p>Prvi član je linearan po brzini, drugi kvadratan — zato zaustavni put raste brže od same brzine. Kontrola sa podacima zadatka: 20·0,75 + 20²/10 = 15 + 40 = 55 m ✓.</p>'
+    },
+    {
+      id: 'dvaputa',
+      type: 'numeric',
+      title: 'Dvostruka brzina — koliki zaustavni put?',
+      points: 10,
+      prompt: 'Isti vozač, isti kolovoz — ali brzina je <b>v = 144 km/h</b> (dvostruko veća). Izračunaj <b>zaustavni put pri dvostrukoj brzini</b>, uz iste t<sub>r</sub> = 0,75 s i a = 5 m/s².',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja. Tolerancija ±2 %.',
+      placeholder: 'npr. 98',
+      unit: 'm',
+      answer: 190,
+      closeMsg: 'Vrlo blisko! Proveri račun i jedinice: 144 km/h = 40 m/s.',
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [110, 'To je dvostruki zaustavni put iz koraka 4 — zavisnost nije linearna! Put reakcije se zaista udvostruči, ali se put kočenja učetvorostruči.'],
+        [160, 'To je samo put kočenja pri 40 m/s — zaboravljen je put reakcije (40·0,75 = 30 m).']
+      ],
+      hints: [
+        'Pretvori 144 km/h = 40 m/s i uvrsti u s<sub>z</sub> = v·t<sub>r</sub> + v²/(2a). Pazi: kad se v udvostruči, član v² se učetvorostruči.',
+        's<sub>z</sub> = 40·0,75 + 40²/(2·5) = 30 + 160. Uporedi sa korakom 4: tamo je bilo 15 + 40.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>s<sub>z</sub>(144 km/h) = 40·0,75 + 40²/(2·5) = 30 + 160 = <b>190 m</b></p><p>Pri dvostrukoj brzini put reakcije se udvostruči (15 → 30 m), a put kočenja <b>učetvorostruči</b> (40 → 160 m) — ukupno 190 m umesto „samo dvostrukog“ 110 m. Zato ograničenja brzine u naselju toliko znače; skripta baš ovu kvadratnu zavisnost navodi u poglavlju 7 („Gde ovo koristiš?“).</p>'
+    },
+    {
+      id: 'tz',
+      type: 'numeric',
+      title: 'Ukupno vreme do zaustavljanja',
+      points: 10,
+      prompt: 'Koliko ukupno traje <b>vreme od ugledanja prepreke do zaustavljanja</b>, t<sub>z</sub> = t<sub>r</sub> + t<sub>k</sub>?',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja (npr. 4.75 ili 4,75). Tolerancija ±2 %.',
+      placeholder: 'npr. 3,2',
+      unit: 's',
+      answer: 4.75,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [4, 'To je samo vreme kočenja — zaboravljeno je vreme reagovanja. Ukupno vreme teče od trenutka ugledanja prepreke.'],
+        [0.75, 'To je samo vreme reagovanja — posle njega tek počinje kočenje.']
+      ],
+      hints: [
+        'Ukupno vreme ima dva dela: reagovanje i kočenje. Vreme kočenja si našao/la u koraku 2.',
+        't<sub>z</sub> = 0,75 + 4 = 4,75 s.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>z</sub> = t<sub>r</sub> + t<sub>k</sub> = 0,75 + 4 = <b>4,75 s</b></p><p>Za to vreme automobil pređe svih 55 m zaustavnog puta — na v–t dijagramu u diskusiji to je ukupna širina površine ispod grafika.</p>'
+    },
+    {
+      id: 'diskusija',
+      type: 'discussion',
+      title: 'Diskusija: kvadratna zavisnost, graf, bezbednost',
+      points: 20,
+      prompt: 'Poslednji korak je razumevanje. Prvo izračunaj u svesci zaustavni put za v = 36 km/h (10 m/s) i za v = 90 km/h (25 m/s), uz iste t<sub>r</sub> = 0,75 s i a = 5 m/s². Zatim <b>odgovori u nekoliko rečenica</b>: <b>(i)</b> Zašto zaustavni put raste brže od brzine — koji član formule s<sub>z</sub> za to zaslužuje? <b>(ii)</b> Šta na v–t dijagramu ispod predstavljaju pravougaonik i trougao i zašto je njihova ukupna površina zaustavni put? <b>(iii)</b> Bezbednosno pravilo kaže da rastojanje do vozila ispred treba da bude bar „dve sekunde“ vožnje. Uporedi to pravilo sa izračunatim zaustavnim putem (55 m) na 72 km/h i obrazloži zašto na mokrom ili zaleđenom kolovozu ni to nije dovoljno.',
+      fmtNote: 'Slobodan tekst — nema automatske provere. Prvo napiši svoj odgovor, pa ga uporedi sa model-odgovorom i oceni sebe.',
+      ph: 'Prvo izračunaj u svesci zaustavne puteve za 36 i 90 km/h, pa ovde objasni: (i) koji član pravi kvadratnu zavisnost, (ii) šta na grafiku znače pravougaonik i trougao, (iii) šta ne valja sa pravilom dve sekunde na kiši…',
+      extra: '<div class="figwrap">' + ZAUSTAVNI_VT + '</div><p class="figcaption" style="margin-top:9px"><b>Slika 2.</b> v–t dijagram zaustavljanja: do t<sub>r</sub> = 0,75 s brzina je stalna (površina pravougaonika — put reakcije, 15 m), a zatim opada za a svake sekunde do nule za t<sub>k</sub> = 4 s (površina trougla — put kočenja, 40 m). Ukupna površina, 55 m, je zaustavni put.</p>',
+      hints: [
+        'Brojčano: za 10 m/s je s<sub>z</sub> = 10·0,75 + 10²/(2·5), a za 25 m/s je s<sub>z</sub> = 25·0,75 + 25²/(2·5). Koliko dobijaš? Uporedi koliko je puta porasla brzina, a koliko puta put.',
+        'Za (ii): pređeni put je površina ispod v–t grafika (poglavlje 7 skripte). Pravougaonik je deo sa stalnom brzinom (reakcija), a trougao deo u kome brzina opada (kočenje).'
+      ],
+      modelHTML: '<p><b>Priprema — novi zaustavni putevi:</b> za v = 36 km/h = 10 m/s je s<sub>z</sub> = 10·0,75 + 10²/(2·5) = 7,5 + 10 = <b>17,5 m</b>; za v = 90 km/h = 25 m/s je s<sub>z</sub> = 25·0,75 + 25²/(2·5) = 18,75 + 62,5 ≈ <b>81 m</b>. Brzina je porasla 2,5 puta, a zaustavni put skoro 5 puta.</p><p><b>(i)</b> Član reakcije v·t<sub>r</sub> raste linearno sa brzinom, ali član kočenja v²/(2a) raste <b>kvadratno</b> — i on pri većim brzinama preovladava. Zato zaustavni put raste brže od brzine, a dvostruka brzina znači približno četvorostruk zaustavni put (korak 6: 55 → 190 m).</p><p><b>(ii)</b> Pređeni put je površina ispod grafika v(t). Tokom reagovanja je grafik vodoravna prava, pa je put površina <b>pravougaonika</b> (v·t<sub>r</sub> = 15 m); tokom kočenja prava pada do nule, pa je put površina <b>trougla</b> (½·v·t<sub>k</sub> = ½·20·4 = 40 m). Zbir površina je upravo zaustavni put, 55 m, a nagib prave tokom kočenja jednak je usporenju a.</p><p><b>(iii)</b> Pravilo dve sekunde na 72 km/h daje rastojanje v·2 s = 40 m — <b>manje</b> od zaustavnog puta 55 m za nepomičnu prepreku! Pravilo je osmišljeno za <i>praćenje</i> vozila ispred, koje se takođe kreće i samo koči, a ne za iznenadnu nepomičnu prepreku. Na mokrom kolovozu usporenje opada (a &lt; 5 m/s²), pa put kočenja v²/(2a) raste — zato se na kiši preporučuju i veća bezbednosna rastojanja i manja brzina.</p>',
+      selfGrades: [
+        { label: 'Obuhvatio/la sam sve ključno — 20 p', pts: 20 },
+        { label: 'Delimično — 10 p', pts: 10 },
+        { label: 'Moram još da vežbam — 0 p', pts: 0 }
+      ],
+      solution: '<p class="sol-title">Rezime koraka</p><p>Zaustavni put na 72 km/h iznosi 55 m (15 m reakcije + 40 m kočenja), a vreme do zaustavljanja 4,75 s. Reakcija doprinosi linearno, a kočenje kvadratno: na 144 km/h zaustavni put je već 190 m. Pravilo dve sekunde (40 m na 72 km/h) ne pokriva ni zaustavni put na suvom kolovozu.</p>'
+    }
+    ],
+    sretanje: [
+    {
+      id: 'x1',
+      type: 'symbolic',
+      title: 'Jednačina kretanja prvog automobila',
+      points: 10,
+      prompt: 'Uvodi se zajednička x-osa sa početkom u tački A, usmerena ka tački B; vreme merimo od zajedničkog polaska. Prvi automobil polazi <b>iz mirovanja</b> iz koordinatnog početka. Upiši <b>izraz za položaj prvog automobila x<sub>1</sub>(t)</b> posle t sekundi, u simbolima a<sub>1</sub> i t.',
+      fmtNote: 'Dozvoljeni simboli: <code>a1</code>, <code>t</code> (a<sub>1</sub> se piše <code>a1</code>) · sintaksa: <code>*</code>, <code>^</code>, npr. <code>5*b + u^3</code>.',
+      placeholder: 'npr. 5*b + u^3',
+      symbols: { a1: [0.2, 1.5], t: [0.5, 30] },
+      expected: '0.5*a1*t^2',
+      fixedSet: { a1: 0.4, t: 20 },
+      hints: [
+        'Prvi automobil polazi iz mirovanja (v₀ = 0) iz koordinatnog početka — ista situacija kao automobil u Zadatku 1. Koji mu je tada položaj posle t sekundi?',
+        'x<sub>1</sub>(t) = ½·a<sub>1</sub>·t² — u polju, na primer: <code>0.5*a1*t^2</code> ili <code>a1*t^2/2</code>.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>x<sub>1</sub>(t) = ½·a<sub>1</sub>·t²</p><p>Kretanje iz mirovanja iz koordinatnog početka: položaj je jednak pređenom putu s = ½·a·t² (poglavlje 7 skripte). Linearnog člana nema jer je v₀ = 0.</p>'
+    },
+    {
+      id: 'x2',
+      type: 'symbolic',
+      title: 'Jednačina kretanja drugog automobila',
+      points: 10,
+      prompt: 'Drugi automobil polazi iz mirovanja iz tačke B, tj. sa položaja x = s, i kreće se <b>ka tački A</b> — suprotno od smera x-ose — pa mu se položaj <b>smanjuje</b>. Upiši <b>izraz za položaj drugog automobila x<sub>2</sub>(t)</b> posle t sekundi, u simbolima s, a<sub>2</sub> i t.',
+      fmtNote: 'Dozvoljeni simboli: <code>s</code>, <code>a2</code>, <code>t</code> (a<sub>2</sub> se piše <code>a2</code>) · primer: <code>3*b + 0.5*c*u</code>.',
+      placeholder: 'npr. 4*b + c*u',
+      symbols: { s: [100, 600], a2: [0.2, 1.5], t: [0.5, 30] },
+      expected: 's - 0.5*a2*t^2',
+      fixedSet: { s: 450, a2: 0.6, t: 20 },
+      hints: [
+        'Za t sekundi drugi automobil pređe put ½·a<sub>2</sub>·t² — ali ka A, dakle ka manjim vrednostima x. Sa kog položaja kreće u trenutku t = 0?',
+        'x<sub>2</sub>(t) = s − ½·a<sub>2</sub>·t². Kontrola: posle 30 s je x<sub>2</sub> = 450 − 0,5·0,6·900 = 180 m — mora biti isto kao i x<sub>1</sub>(30).'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>x<sub>2</sub>(t) = s − ½·a<sub>2</sub>·t²</p><p>Ubrzanje drugog automobila usmereno je ka A, suprotno od x-ose, pa se njegov položaj smanjuje od s za pređeni put ½·a<sub>2</sub>t². (U ovom koordinatnom sistemu ubrzanje a<sub>2</sub> računa se sa predznakom minus — kao i usporenje u Zadatku 2.)</p>'
+    },
+    {
+      id: 'ts',
+      type: 'symbolic',
+      title: 'Trenutak sretanja — opšti izraz',
+      points: 15,
+      prompt: 'Sretanje znači da su položaji jednaki: x<sub>1</sub>(t<sub>s</sub>) = x<sub>2</sub>(t<sub>s</sub>). Sredi tu jednačinu i upiši <b>opšti izraz za trenutak sretanja t<sub>s</sub></b>, u simbolima s, a<sub>1</sub> i a<sub>2</sub>. Pomoć: dok se ne sretnu, <b>zbir njihovih pređenih puteva</b> raste i u trenutku sretanja dostiže upravo s.',
+      fmtNote: 'Dozvoljeni simboli: <code>s</code>, <code>a1</code>, <code>a2</code> · koren se piše <code>sqrt(…)</code>, npr. <code>sqrt(b + 2*c)</code>.',
+      placeholder: 'npr. sqrt(3*b) - c^2',
+      symbols: { s: [100, 600], a1: [0.2, 1.5], a2: [0.2, 1.5] },
+      expected: 'sqrt(2*s/(a1+a2))',
+      fixedSet: { s: 450, a1: 0.4, a2: 0.6 },
+      hints: [
+        'Zapiši uslov ½·a<sub>1</sub>·t² = s − ½·a<sub>2</sub>·t² i sredi ga: sve članove sa t prebaci na jednu stranu, a s ostavi na drugoj.',
+        'Dobija se ½·(a<sub>1</sub> + a<sub>2</sub>)·t<sub>s</sub>² = s — zbir puteva je s! Otuda t<sub>s</sub> = √(2s/(a<sub>1</sub> + a<sub>2</sub>)). Kontrola: √(2·450/(0,4 + 0,6)) = √900 = 30 s.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>s</sub> = √(2s/(a<sub>1</sub> + a<sub>2</sub>))</p><p>Iz ½·a<sub>1</sub>t² = s − ½·a<sub>2</sub>t² sledi ½(a<sub>1</sub> + a<sub>2</sub>)t² = s. Fizički smisao: oba automobila zajedno moraju da „pokriju“ celo rastojanje s, pa se ubrzanja sabiraju — kao da jedno telo sa zbirom ubrzanja (a<sub>1</sub> + a<sub>2</sub>) prelazi ceo put s.</p>'
+    },
+    {
+      id: 'tsn',
+      type: 'numeric',
+      title: 'Trenutak sretanja — broj',
+      points: 15,
+      prompt: 'Uvrsti podatke iz zadatka (s = 450 m, a<sub>1</sub> = 0,4 m/s², a<sub>2</sub> = 0,6 m/s²) i izračunaj <b>trenutak sretanja t<sub>s</sub></b>.',
+      fmtNote: 'Upiši <b>samo broj</b> — jedinica je ispisana pored polja (tačka ili zarez). Tolerancija ±2 %.',
+      placeholder: 'npr. 18,6',
+      unit: 's',
+      answer: 30,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [15, 'Izgleda da je pod korenom bilo s/(2(a<sub>1</sub> + a<sub>2</sub>)) — dvica je završila u imeniocu. Od ½(a<sub>1</sub> + a<sub>2</sub>)·t² = s dobija se t² = 2s/(a<sub>1</sub> + a<sub>2</sub>).'],
+        [47.4, 'Ovo izlazi kada bi ceo put nadoknađivao samo prvi automobil, ubrzanjem a<sub>1</sub>: √(2s/a<sub>1</sub>). Ali rastojanje s pokrivaju <b>oba</b> vozila zajedno — pod korenom mora biti zbir ubrzanja.']
+      ],
+      hints: [
+        'Prvo saberi ubrzanja: a<sub>1</sub> + a<sub>2</sub>. Zatim uvrsti u t<sub>s</sub> = √(2s/(a<sub>1</sub> + a<sub>2</sub>)).',
+        'a<sub>1</sub> + a<sub>2</sub> = 1 m/s², pa je pod korenom 2·450/1 = 900 — a √900 = 30.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>s</sub> = √(2·450/1) = √900 = <b>30 s</b></p><p>Kontrola preko zbira puteva: ½·0,4·30² + ½·0,6·30² = 180 + 270 = 450 m ✓.</p>'
+    },
+    {
+      id: 'xs',
+      type: 'numeric',
+      title: 'Mesto sretanja',
+      points: 10,
+      prompt: 'Na kom rastojanju od tačke A dolazi do sretanja? Izračunaj <b>x<sub>s</sub> = x<sub>1</sub>(t<sub>s</sub>)</b> (kontrola: mora ispasti isti rezultat i iz x<sub>s</sub> = s − ½·a<sub>2</sub>·t<sub>s</sub>²).',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja. Tolerancija ±2 %.',
+      placeholder: 'npr. 145',
+      unit: 'm',
+      answer: 180,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [270, 'To je put drugog automobila (od B do mesta sretanja). Traži se rastojanje od A — to je put prvog automobila; možeš i od 450 m oduzeti 270 m.'],
+        [225, 'To je pola rastojanja — tu bi se sreli samo da su ubrzanja jednaka. Pošto drugi automobil ubrzava jače (a<sub>2</sub> &gt; a<sub>1</sub>), on pređe veći put, pa je sretanje bliže tački A: x<sub>s</sub> &lt; s/2.']
+      ],
+      hints: [
+        'Rastojanje od A je položaj prvog automobila u t<sub>s</sub>: x<sub>s</sub> = ½·a<sub>1</sub>·t<sub>s</sub>².',
+        'x<sub>s</sub> = 0,5·0,4·30² = 0,2·900 = 180. Kontrola preko drugog: 450 − 0,5·0,6·900 = 450 − 270 = 180 ✓.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>x<sub>s</sub> = ½·0,4·30² = <b>180 m</b> (od tačke A)</p><p>Kontrola preko drugog automobila: x<sub>2</sub>(30) = 450 − ½·0,6·900 = 180 m ✓. Sretanje je na 180 m od A i 270 m od B — bliže tački A, jer drugi automobil jačim ubrzanjem prelazi veći deo puta.</p>'
+    },
+    {
+      id: 'v1n',
+      type: 'numeric',
+      title: 'Brzina prvog u trenutku sretanja',
+      points: 10,
+      prompt: 'Izračunaj <b>brzinu prvog automobila u trenutku sretanja</b>: v<sub>1</sub> = a<sub>1</sub>·t<sub>s</sub>. Rezultat izrazi i u km/h (pomnoži ga sa 3,6).',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja (u m/s). Tolerancija ±2 %.',
+      placeholder: 'npr. 11,3',
+      unit: 'm/s',
+      answer: 12,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [18, 'To je brzina drugog automobila — prvi ubrzava manjim ubrzanjem a<sub>1</sub> = 0,4 m/s².'],
+        [30, 'To je vreme sretanja, ne brzina — pazi na jedinice.']
+      ],
+      hints: [
+        'Brzina pri kretanju iz mirovanja raste po v = a·t; uvrsti t<sub>s</sub> iz koraka 4.',
+        'v<sub>1</sub> = 0,4·30 = 12 m/s, a u km/h: 12·3,6.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>v<sub>1</sub> = a<sub>1</sub>·t<sub>s</sub> = 0,4·30 = <b>12 m/s</b> = 43,2 km/h</p><p>Na v–t dijagramu u diskusiji to je visina prave prvog automobila u trenutku t = 30 s.</p>'
+    },
+    {
+      id: 'v2n',
+      type: 'numeric',
+      title: 'Brzina drugog u trenutku sretanja',
+      points: 10,
+      prompt: 'Izračunaj <b>brzinu drugog automobila u trenutku sretanja</b>: v<sub>2</sub> = a<sub>2</sub>·t<sub>s</sub>, pa proveri zbir puteva preko srednjih brzina: ½·(v<sub>1</sub> + v<sub>2</sub>)·t<sub>s</sub> mora dati upravo s.',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja (u m/s). Tolerancija ±2 %.',
+      placeholder: 'npr. 15,2',
+      unit: 'm/s',
+      answer: 18,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [12, 'To je brzina prvog automobila — drugi ubrzava većim ubrzanjem a<sub>2</sub> = 0,6 m/s².'],
+        [45, 'To je zbir brzina oba automobila — traži se brzina samo drugog.']
+      ],
+      hints: [
+        'Ponovi račun iz prethodnog koraka, ali sa a<sub>2</sub> = 0,6 m/s².',
+        'v<sub>2</sub> = 0,6·30 = 18 m/s (64,8 km/h). Kontrola: ½·(12 + 18)·30 = 450 m = s ✓.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>v<sub>2</sub> = a<sub>2</sub>·t<sub>s</sub> = 0,6·30 = <b>18 m/s</b> (64,8 km/h)</p><p>Kontrola preko srednjih brzina: svaki automobil kreće iz mirovanja, pa mu je srednja brzina polovina krajnje; zbir puteva je ½·(v<sub>1</sub> + v<sub>2</sub>)·t<sub>s</sub> = ½·30·30 = 450 m = s ✓ — isto kao zbir površina na v–t dijagramu.</p>'
+    },
+    {
+      id: 'diskusija',
+      type: 'discussion',
+      title: 'Diskusija: zbir puteva, graf, granični slučajevi',
+      points: 20,
+      prompt: 'Poslednji korak je razumevanje. Prvo odgovori u svesci: šta bi bilo da oba automobila imaju isto ubrzanje a = 0,5 m/s² — koliko bi trajalo sretanje i gde bi se sreli? Zatim <b>odgovori u nekoliko rečenica</b>: <b>(i)</b> Zašto uslov sretanja glasi da je <b>zbir pređenih puteva</b> jednak s, i šta na v–t dijagramu predstavljaju površine dva trougla? <b>(ii)</b> Vreme sretanja raste sa korenom iz rastojanja (√s). Zašto sporije od samog rastojanja? <b>(iii)</b> Šta bi se promenilo kada bi drugi automobil krenuo sa početnom brzinom (a ne iz mirovanja) — kakva jednačina tada nastaje i podseća li te na Zadatak 1?',
+      fmtNote: 'Slobodan tekst — nema automatske provere. Prvo napiši svoj odgovor, pa ga uporedi sa model-odgovorom i oceni sebe.',
+      ph: 'Prvo proveri u svesci slučaj jednakih ubrzanja (a = 0,5 m/s²), pa ovde objasni: (i) zašto zbir puteva mora biti s, (ii) zašto vreme raste samo sa korenom iz s, (iii) šta se menja ako drugi automobil kreće sa početnom brzinom…',
+      extra: '<div class="figwrap">' + SRETANJE_VT + '</div><p class="figcaption" style="margin-top:9px"><b>Slika 2.</b> v–t dijagrami oba automobila: brzine rastu od nule — v<sub>1</sub> = a<sub>1</sub>·t do 12 m/s i v<sub>2</sub> = a<sub>2</sub>·t do 18 m/s u trenutku sretanja t<sub>s</sub> = 30 s. Površine trougla ispod pravih su pređeni putevi (p<sub>1</sub> = 180 m, p<sub>2</sub> = 270 m), a njihov zbir je rastojanje s = 450 m.</p>',
+      hints: [
+        'Slučaj jednakih ubrzanja: u formuli t<sub>s</sub> = √(2s/(a<sub>1</sub> + a<sub>2</sub>)) sada je a<sub>1</sub> + a<sub>2</sub> = 1 m/s² — isto kao u zadatku. Menja li se vreme sretanja? A gde bi bilo mesto sretanja?',
+        'Za (i): pređeni put je površina ispod v–t grafika (poglavlje 7 skripte). Pogledaj dva trougla na slici — kolike su im površine i koliki im je zbir?'
+      ],
+      modelHTML: '<p><b>Jednaka ubrzanja (a<sub>1</sub> = a<sub>2</sub> = 0,5 m/s²):</b> zbir ubrzanja i dalje iznosi 1 m/s², pa je t<sub>s</sub> = √(2·450/1) = <b>30 s — isto vreme</b>, ali se sreću tačno na pola puta: x<sub>s</sub> = ½·0,5·900 = <b>225 m</b>, a brzine bi im bile jednake: v = 15 m/s.</p><p><b>(i)</b> Dok se ne sretnu, njihovi pređeni putevi se dopunjuju do celog rastojanja: ½·a<sub>1</sub>·t² + ½·a<sub>2</sub>·t² = s. Na v–t dijagramu je svaki put površina trougla ispod svoje prave (180 m i 270 m); u trenutku sretanja zbir površina iznosi upravo 450 m — cela „traka“ rastojanja je pokrivena.</p><p><b>(ii)</b> U formuli t<sub>s</sub> = √(2s/(a<sub>1</sub> + a<sub>2</sub>)) rastojanje stoji pod korenom: kad se s učetvorostruči, vreme se samo udvostruči (√4 = 2). Razlog: što duže voze, oba vozila su sve brža, pa se rastojanje nadoknađuje sve brže — „tempo pokrivanja“ stalno raste.</p><p><b>(iii)</b> Ako drugi automobil krene početnom brzinom v<sub>0</sub> ka A, njegova jednačina glasi x<sub>2</sub> = s − v<sub>0</sub>·t − ½·a<sub>2</sub>·t², pa uslov sretanja ½(a<sub>1</sub> + a<sub>2</sub>)·t² + v<sub>0</sub>·t − s = 0 postaje <b>kvadratna jednačina</b> — ista struktura kao u Zadatku 1 (sustizanje): rešava se kvadratnom formulom i bira se pozitivan koren.</p>',
+      selfGrades: [
+        { label: 'Obuhvatio/la sam sve ključno — 20 p', pts: 20 },
+        { label: 'Delimično — 10 p', pts: 10 },
+        { label: 'Moram još da vežbam — 0 p', pts: 0 }
+      ],
+      solution: '<p class="sol-title">Rezime koraka</p><p>Sretanje posle t<sub>s</sub> = √(2s/(a<sub>1</sub> + a<sub>2</sub>)) = 30 s, na 180 m od tačke A; brzine tada iznose 12 m/s i 18 m/s. Ključni uvid: zbir pređenih puteva raste dok ne pokrije celo rastojanje s.</p>'
+    }
+    ],
+    camac: [
+    {
+      id: 'vb',
+      type: 'symbolic',
+      title: 'Brzina u odnosu na obalu — pravo preko',
+      points: 10,
+      prompt: 'Klasični zakon sabiranja brzina (poglavlje 5 skripte): brzina čamca u odnosu na obalu je <b>vektorski zbir</b> brzine čamca u odnosu na vodu (v, pravo preko reke) i brzine reke (u, nizvod). Kada je čamac usmeren pravo preko, ta dva vektora su upravna. Upiši <b>izraz za intenzitet brzine čamca u odnosu na obalu</b>, u simbolima v i u.',
+      fmtNote: 'Dozvoljeni simboli: <code>v</code>, <code>u</code> · koren se piše <code>sqrt(…)</code>, npr. <code>sqrt(b^3 - c)</code>.',
+      placeholder: 'npr. sqrt(b^3 - c)',
+      symbols: { v: [2.2, 4], u: [0.4, 2] },
+      expected: 'sqrt(v^2 + u^2)',
+      fixedSet: { v: 2.5, u: 1.5 },
+      hints: [
+        'Nacrtaj dva vektora iz iste tačke: v pravo preko reke (upravno na obalu) i u nizvod (duž obale). Zbir se crta po pravilu paralelograma — a ovde je to pravougaoni trougao: katete su v i u, a hipotenuza tražena brzina.',
+        'Po Pitagorinoj teoremi: v<sub>b</sub> = √(v² + u²). Kontrola: sa v = 2,5 m/s i u = 1,5 m/s dobija se √(6,25 + 2,25) = √8,5 ≈ 2,92 m/s.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>v<sub>b</sub> = √(v² + u²) ≈ 2,92 m/s</p><p>Vektori v i u su upravni, pa se zbir dobija iz pravouglog trougla (pravilo paralelograma, poglavlje 5 skripte). Uoči: ovaj zbir je <i>veći</i> od svake pojedinačne brzine — struja pomaže brzini, ali ne i pravcu.</p>'
+    },
+    {
+      id: 'tnajbrze',
+      type: 'symbolic',
+      title: 'Vreme najbržeg prelaska',
+      points: 10,
+      prompt: 'Preko reke „radi“ samo ona komponenta kretanja koja je usmerena ka drugoj obali. Kad je čamac usmeren pravo preko, ta komponenta je upravo brzina v. Upiši <b>izraz za vreme najbržeg prelaska</b> t, u simbolima d i v.',
+      fmtNote: 'Dozvoljeni simboli: <code>d</code>, <code>v</code> · primeri sintakse: <code>(b + 2)*u^2</code>, <code>sqrt(2*b)</code>.',
+      placeholder: 'npr. 4*b - u^2',
+      symbols: { d: [100, 600], v: [2.2, 4] },
+      expected: 'd/v',
+      fixedSet: { d: 300, v: 2.5 },
+      hints: [
+        'Vreme prelaska određuje samo kretanje preko reke: struja reke ne približava čamac drugoj obali niti ga udaljava od nje. Koji se put prelazi, kojom brzinom?',
+        'Preko reke prelazi se put d brzinom v, pa je t = d/v = 300/2,5 = 120 s.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>najbrže</sub> = d/v = 300/2,5 = <b>120 s</b></p><p>Struja reke ne produžava niti skraćuje vreme prelaska — ona čamac samo nosi nizvod. Zato je ovo ujedno i <b>najbrži</b> mogući prelaz: veću komponentu ka drugoj obali od v čamac nema čime da postigne.</p>'
+    },
+    {
+      id: 'odnesen',
+      type: 'numeric',
+      title: 'Pomeraj nizvod',
+      points: 10,
+      prompt: 'Tokom najbržeg prelaska struja reke nosi čamac nizvod. Izračunaj <b>za koliko metara nizvod od tačke B čamac izlazi na drugu obalu</b> (tačka C na slici).',
+      fmtNote: 'Upiši <b>samo broj</b> — jedinica je ispisana pored polja (tačka ili zarez). Tolerancija ±2 %.',
+      placeholder: 'npr. 154,3',
+      unit: 'm',
+      answer: 180,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [300, 'To je širina reke d — nizvodno pomeranje pravi samo struja reke: x = u·t, gde je t = d/v iz prethodnog koraka.'],
+        [120, 'To je vreme prelaska u sekundama, a ne dužina. Nizvodno pomeranje je proizvod brzine reke i vremena prelaska.']
+      ],
+      hints: [
+        'Nizvodno čamac nosi samo struja, brzinom u — i to tokom celog vremena prelaska t = d/v.',
+        'x = u·t = 1,5 · 120 = 180 m.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>x = u·t = u·d/v = 1,5 · 120 = <b>180 m</b></p><p>Uopšteno x = u·d/v: pomeranje nizvod raste sa brzinom reke, a opada sa brzinom čamca. Na slici 1 to je rastojanje između tačaka B i C.</p>'
+    },
+    {
+      id: 'vpreko',
+      type: 'symbolic',
+      title: 'Brzina preko reke — najkraći put',
+      points: 15,
+      prompt: 'Da bi čamac stigao <b>tačno u tačku B</b>, njegova putanja mora ići pravo preko reke — zbir vektora v i u mora biti upravan na obalu. Tada vektori čine pravougaoni trougao: struja u je „kateta“ koju treba poništiti, a brzina čamca v hipotenuza. Upiši <b>izraz za brzinu kretanja preko reke</b> (intenzitet zbira), u simbolima v i u.',
+      fmtNote: 'Dozvoljeni simboli: <code>v</code>, <code>u</code> · primer sintakse: <code>3*sqrt(b) - c^2</code>.',
+      placeholder: 'npr. 3*sqrt(b) - c^2',
+      symbols: { v: [2.2, 4], u: [0.4, 2] },
+      expected: 'sqrt(v^2 - u^2)',
+      fixedSet: { v: 2.5, u: 1.5 },
+      hints: [
+        'Zbir mora biti upravan na obalu, dakle njegova komponenta nizvod je nula: komponenta čamca uzvodno mora da poništi struju. Zapiši Pitagorinu teoremu za trougao čija je hipotenuza v, a jedna kateta u.',
+        'v² = u² + v<sub>preko</sub>², pa je v<sub>preko</sub> = √(v² − u²). Kontrola: √(6,25 − 2,25) = √4 = 2 m/s.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>v<sub>preko</sub> = √(v² − u²) = √4 = <b>2 m/s</b></p><p>Deo brzine čamca „troši se“ na poništavanje struje, pa za prelaženje reke ostaje manje od v. Zato je ovaj prelaz sporiji od najbržeg — ali je zato putanja najkraća moguća.</p>'
+    },
+    {
+      id: 'tnajkrace',
+      type: 'numeric',
+      title: 'Vreme najkraćeg prelaska',
+      points: 15,
+      prompt: 'Izračunaj <b>vreme najkraćeg prelaska</b>: preko reke prelazi se put d = 300 m brzinom √(v² − u²) iz prethodnog koraka.',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja. Tolerancija ±2 %.',
+      placeholder: 'npr. 128',
+      unit: 's',
+      answer: 150,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [120, 'To je vreme najbržeg prelaska — ali tada čamac ne stiže u B, nego ga struja odnese. Kod najkraćeg prelaska preko reke „radi“ samo √(v² − u²) = 2 m/s.'],
+        [200, 'Ovo je d/u — kao da čamac preko reke nosi sama struja. Ali struja teče duž obale i ne prenosi čamac ka drugoj obali: preko reke radi samo komponenta √(v² − u²) = 2 m/s.'],
+        [75, 'Ovo je d/(v + u) — brzine se ne sabiraju po intenzitetu, nego kao vektori (poglavlje 5 skripte). Njihov zbir ovde ne ide pravcem preko reke.']
+      ],
+      hints: [
+        't = d/√(v² − u²). Prvo izračunaj √(v² − u²) sa v = 2,5 m/s i u = 1,5 m/s.',
+        '√(v² − u²) = 2 m/s, pa je t = 300/2 = 150 s.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>najkraće</sub> = d/√(v² − u²) = 300/2 = <b>150 s</b></p><p>Putanja je najkraća moguća (300 m), ali je prelaz za 30 s duži od najbržeg — putanja i vreme ne idu uvek u korak (najbrža putanja duga je čak √(300² + 180²) ≈ 350 m).</p>'
+    },
+    {
+      id: 'ugao',
+      type: 'numeric',
+      title: 'Ugao usmeravanja uzvodno',
+      points: 10,
+      prompt: 'Da bi putanja išla pravo u B, čamac mora biti usmeren <b>uzvodno</b> pod uglom α prema pravcu preko reke, tako da njegova komponenta uzvodno poništava struju. Izračunaj <b>ugao α</b> u stepenima.',
+      fmtNote: 'Upiši samo broj (npr. 36.87 ili 36,87 — na kalkulatoru sin⁻¹). Tolerancija ±2 %.',
+      placeholder: 'npr. 32,5',
+      unit: '°',
+      answer: 36.87,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [53.13, 'Ovo je ugao prema obali — izračunat je arccos(u/v), a traži se ugao prema pravcu preko reke: sin α = u/v, pa α = arcsin(0,6). Ta dva ugla se dopunjuju do 90°.'],
+        [30, 'Nije tačno — proveri: sin α = u/v = 1,5/2,5 = 0,6, pa je α = arcsin(0,6) ≈ 36,87°.']
+      ],
+      hints: [
+        'Rastavi brzinu čamca na komponentu preko reke i komponentu uzvodno. Komponenta uzvodno mora biti jednaka brzini reke: v·sin α = u.',
+        'sin α = u/v = 0,6, pa je α = arcsin(0,6) ≈ 36,87° (na kalkulatoru: sin⁻¹ 0,6).'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>sin α = u/v = 0,6, pa je α = arcsin(0,6) ≈ <b>36,87° ≈ 37°</b></p><p>Ugao zavisi samo od <i>odnosa</i> brzina u/v, a ne od njihovih veličina. Što je reka brža (u bliže v), ugao raste ka 90° — a za u = v više ne postoji ugao pod kojim čamac pogađa B (o tome je diskusija).</p>'
+    },
+    {
+      id: 'tnajkraceopste',
+      type: 'symbolic',
+      title: 'Najkraći prelaz — opšti izraz',
+      points: 10,
+      prompt: 'Za kraj, uopšti: upiši <b>opšti izraz za vreme najkraćeg prelaska</b> reke širine d, čamca brzine v u odnosu na vodu i reke brzine u, u simbolima d, v i u.',
+      fmtNote: 'Dozvoljeni simboli: <code>d</code>, <code>v</code>, <code>u</code> · primer: <code>b*sqrt(c) - 2*u</code>.',
+      placeholder: 'npr. b*sqrt(c) - 2*u',
+      symbols: { d: [100, 600], v: [2.2, 4], u: [0.4, 2] },
+      expected: 'd/sqrt(v^2 - u^2)',
+      fixedSet: { d: 300, v: 2.5, u: 1.5 },
+      hints: [
+        'Poveži korake 4 i 5: preko reke radi brzina √(v² − u²), a prelazi se put d.',
+        't = d/√(v² − u²). Uoči šta se dešava kad bi u → v: imenilac teži nuli, pa vreme raste bez granice.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t = d/√(v² − u²)</p><p>Izraz odmah pokazuje granicu mogućnosti: za u = v prelaz pravo u B više ne postoji (deljenje nulom), a za u &gt; v ni komponenta uzvodno ne može da poništi struju — o tome je diskusija.</p>'
+    },
+    {
+      id: 'diskusija',
+      type: 'discussion',
+      title: 'Diskusija: najbrže ili najkraće',
+      points: 20,
+      prompt: 'Poslednji korak je razumevanje. Prvo izračunaj u svesci: (i) za koliko procenata je najkraći prelaz duži od najbržeg? (ii) kolika je dužina najbrže putanje od A do C (Pitagora, katete su d = 300 m i pomeraj 180 m)? Zatim <b>odgovori u nekoliko rečenica</b>: <b>(iii)</b> Zašto je najbrža putanja ujedno najduža, a najkraća putanja najsporiji prelaz — koji „trošak“ nosi svaki izbor? <b>(iv)</b> Objasni pomoću slike ispod kako u oba prelaza iz istog zakona sabiranja brzina nastaju dve različite putanje. <b>(v)</b> Šta bi bilo da je brzina reke jednaka brzini čamca (u = v)? A šta za u &gt; v?',
+      fmtNote: 'Slobodan tekst — nema automatske provere. Prvo napiši svoj odgovor, pa ga uporedi sa model-odgovorom i oceni sebe.',
+      ph: 'Prvo izračunaj u svesci procente i dužinu najbrže putanje, pa ovde objasni: (iii) koji trošak nosi svaki izbor, (iv) kako nastaju dve putanje, (v) šta kad je struja jača ili jednaka čamcu…',
+      extra: '<div class="figwrap">' + CAMAC_VEKT + '</div><p class="figcaption" style="margin-top:9px"><b>Slika 2.</b> Vektorski zbir brzina u oba prelaza: brzina čamca u odnosu na obalu uvek je zbir vektora v (u odnosu na vodu) i u (brzina reke). Levo: čamac usmeren pravo preko — zbir v + u je kos nizvod, pa je takva i putanja (do tačke C). Desno: čamac usmeren uzvodno pod uglom α — nizvodne komponente se ponište, pa zbir vodi pravo preko (u tačku B).</p>',
+      hints: [
+        '(i) Uporedi 150 s i 120 s: (150 − 120)/120 = 0,25, dakle 25%. (ii) Pitagora: √(300² + 180²) = √122400 ≈ 350 m — duža od 300 m.',
+        'Za (iv): kad je čamac usmeren pravo preko, zbir ima nizvodnu komponentu u — putanja je kosa. Kad je usmeren uzvodno pod uglom α, komponenta uzvodno poništi struju, pa je zbir usmeren pravo preko.'
+      ],
+      modelHTML: '<p><b>Priprema — brojevi:</b> najkraći prelaz traje 150 s, najbrži 120 s, pa je najkraći za (150 − 120)/120 = <b>25% duži</b>. Najbrža putanja ima dužinu √(300² + 180²) = √122400 ≈ <b>350 m</b> — oko 17% duža od najkraće (300 m).</p><p><b>(iii)</b> Ko se usmeri pravo preko, celu svoju brzinu troši na prelaženje reke — stiže najbrže, ali ga struja odnosi. Ko se usmeri uzvodno, deo brzine „troši“ na poništavanje struje, pa mu za prelaženje ostaje samo √(v² − u²) — putanja je najkraća, ali je prelaz sporiji. Vreme i dužina putanje ne idu uvek u paru.</p><p><b>(iv)</b> Brzina u odnosu na obalu jeste uvek isti zbir vektora v + u (poglavlje 5 skripte) — menja se samo pravac u kom je čamac usmeren. Usmeren pravo preko, čamac daje zbiru nizvodnu komponentu u, pa je putanja kosa. Usmeren uzvodno pod α = arcsin(u/v) ≈ 37°, čamac svojom komponentom uzvodno poništi struju, pa je zbir usmeren pravo preko — putanja vodi tačno u B.</p><p><b>(v)</b> Za u = v komponenta preko reke √(v² − u²) je nula: ma pod kojim uglom da se usmeri, čamac ne može istovremeno da poništi struju <i>i</i> napreduje preko reke — tačku B više ne može da pogodi. Za u &gt; v struja jača od čamca: ni pod kojim uglom se reka ne može preći bez zanošenja nizvod. U oba slučaja prelaz je moguć samo uz zanošenje (kao najbrži prelaz iz ovog zadatka).</p>',
+      selfGrades: [
+        { label: 'Obuhvatio/la sam sve ključno — 20 p', pts: 20 },
+        { label: 'Delimično — 10 p', pts: 10 },
+        { label: 'Moram još da vežbam — 0 p', pts: 0 }
+      ],
+      solution: '<p class="sol-title">Rezime koraka</p><p>Najbrži prelaz (pravo preko) traje d/v = 120 s, ali čamac izlazi 180 m nizvod od B; najkraći (uzvodno pod α = arcsin(u/v) ≈ 37°) traje d/√(v² − u²) = 150 s. Ko štedi na putu, plaća vremenom — i obrnuto.</p>'
+    }
+    ],
+    dvofazno: [
+    {
+      id: 's1',
+      type: 'symbolic',
+      title: 'Put prve faze — ubrzanje',
+      points: 10,
+      prompt: 'Neka tramvaj dostigne maksimalnu brzinu v. Prva faza je kretanje iz mirovanja stalnim ubrzanjem a<sub>1</sub> do brzine v. Upiši <b>izraz za put prve faze s<sub>1</sub></b> (od stanice A do trenutka početka kočenja), u simbolima v i a<sub>1</sub>.',
+      fmtNote: 'Dozvoljeni simboli: <code>v</code>, <code>a1</code> (a<sub>1</sub> se piše <code>a1</code>) · primer sintakse: <code>b^3 - 2*u</code>.',
+      placeholder: 'npr. b^3 - 2*u',
+      symbols: { v: [5, 25], a1: [0.5, 3] },
+      expected: 'v^2/(2*a1)',
+      fixedSet: { v: 20, a1: 1 },
+      hints: [
+        'Formula bez vremena iz poglavlja 7 spaja brzinu, ubrzanje i put: v² = v₀² + 2as. U prvoj fazi je v₀ = 0, a krajnja brzina v.',
+        'v² = 2a<sub>1</sub>s<sub>1</sub>, pa je s<sub>1</sub> = v²/(2a<sub>1</sub>).'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>s<sub>1</sub> = v²/(2a<sub>1</sub>)</p><p>Kretanje iz mirovanja do brzine v stalnim ubrzanjem a<sub>1</sub> — ista formula po kojoj si u Zadatku 2 izračunavao/la put kočenja.</p>'
+    },
+    {
+      id: 's2',
+      type: 'symbolic',
+      title: 'Put druge faze — kočenje',
+      points: 10,
+      prompt: 'Druga faza je ravnomerno usporeno kretanje od brzine v do zaustavljanja, stalnim usporenjem a<sub>2</sub>. Upiši <b>izraz za put druge faze s<sub>2</sub></b>, u simbolima v i a<sub>2</sub>.',
+      fmtNote: 'Dozvoljeni simboli: <code>v</code>, <code>a2</code> (a<sub>2</sub> se piše <code>a2</code>) · primer sintakse: <code>b^3 - 2*u</code>.',
+      placeholder: 'npr. 2*b - c^3',
+      symbols: { v: [5, 25], a2: [0.5, 3] },
+      expected: 'v^2/(2*a2)',
+      fixedSet: { v: 20, a2: 2 },
+      hints: [
+        'Za usporeni deo važi v² = v₀² − 2as sa početnom brzinom v i krajnjom nulom — potpuno isto kao put kočenja u Zadatku 2.',
+        '0 = v² − 2a<sub>2</sub>s<sub>2</sub>, pa je s<sub>2</sub> = v²/(2a<sub>2</sub>).'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>s<sub>2</sub> = v²/(2a<sub>2</sub>)</p><p>Oba puta imaju isti brojilac v² — razlikuju se samo ubrzanjima. Što je kočenje jače, druga faza je kraća.</p>'
+    },
+    {
+      id: 'vmax',
+      type: 'symbolic',
+      title: 'Maksimalna brzina — opšti izraz',
+      points: 15,
+      prompt: 'Tramvaj se zaustavlja <b>tačno u stanici B</b>, pa je s = s<sub>1</sub> + s<sub>2</sub>. Zameni s<sub>1</sub> i s<sub>2</sub> izrazima iz prethodna dva koraka, sredi jednačinu po v i upiši <b>opšti izraz za maksimalnu brzinu v</b>, u simbolima s, a<sub>1</sub> i a<sub>2</sub>.',
+      fmtNote: 'Dozvoljeni simboli: <code>s</code>, <code>a1</code>, <code>a2</code> · koren: <code>sqrt(…)</code>, npr. <code>sqrt(b*c) + 2*u</code>.',
+      placeholder: 'npr. sqrt(b*c) + 2*u',
+      symbols: { s: [100, 600], a1: [0.5, 3], a2: [0.5, 3] },
+      expected: 'sqrt(2*s*a1*a2/(a1+a2))',
+      fixedSet: { s: 300, a1: 1, a2: 2 },
+      hints: [
+        'Uslov: s = v²/(2a<sub>1</sub>) + v²/(2a<sub>2</sub>). Izvuci v² ispred zagrada i sredi po v.',
+        's = (v²/2)·(1/a<sub>1</sub> + 1/a<sub>2</sub>) = (v²/2)·(a<sub>1</sub> + a<sub>2</sub>)/(a<sub>1</sub>·a<sub>2</sub>), pa je v = √(2sa<sub>1</sub>a<sub>2</sub>/(a<sub>1</sub> + a<sub>2</sub>)). Kontrola: √(2·300·1·2/3) = √400 = 20 m/s.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>v = √(2·s·a<sub>1</sub>·a<sub>2</sub>/(a<sub>1</sub> + a<sub>2</sub>))</p><p>Posle sređivanja: v² = 2s/(1/a<sub>1</sub> + 1/a<sub>2</sub>) — u imeniocu se sabiraju <i>recipročne</i> vrednosti ubrzanja, pa sporija faza više doprinosi ukupnom putu. Ista struktura razlomka javiće se u srednjoj brzini u Zadatku 6.</p>'
+    },
+    {
+      id: 'vmaxn',
+      type: 'numeric',
+      title: 'Maksimalna brzina — broj',
+      points: 15,
+      prompt: 'Uvrsti podatke (s = 300 m, a<sub>1</sub> = 1 m/s², a<sub>2</sub> = 2 m/s²) i izračunaj <b>maksimalnu brzinu tramvaja</b>. Rezultat izrazi i u km/h (pomnoži ga sa 3,6).',
+      fmtNote: 'Upiši <b>samo broj</b> — jedinica je ispisana pored polja (u m/s). Tolerancija ±2 %.',
+      placeholder: 'npr. 17,8',
+      unit: 'm/s',
+      answer: 20,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [24.5, 'Ovo je √(2sa<sub>1</sub>) — kao da bi ceo put od 300 m bio pređen samo ubrzanjem a<sub>1</sub>. Zaboravljena je faza kočenja: uslov je s = v²/(2a<sub>1</sub>) + v²/(2a<sub>2</sub>).'],
+        [42.4, 'Izgleda da je računato √(2s(a<sub>1</sub> + a<sub>2</sub>)) — greška u algebri. Iz uslova s = v²/(2a<sub>1</sub>) + v²/(2a<sub>2</sub>) sledi v = √(2sa<sub>1</sub>a<sub>2</sub>/(a<sub>1</sub> + a<sub>2</sub>)).']
+      ],
+      hints: [
+        'Uvrsti u v = √(2sa<sub>1</sub>a<sub>2</sub>/(a<sub>1</sub> + a<sub>2</sub>)). Prvo izračunaj 2·300·1·2, a zatim 1 + 2.',
+        'Pod korenom je 1200/3 = 400, pa je v = 20 m/s = 72 km/h.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>v = √(2·300·1·2/3) = √400 = <b>20 m/s</b> = 72 km/h</p><p>Kontrola preko puteva: s<sub>1</sub> = 20²/2 = 200 m, s<sub>2</sub> = 20²/4 = 100 m, a 200 + 100 = 300 m ✓.</p>'
+    },
+    {
+      id: 't1n',
+      type: 'numeric',
+      title: 'Trajanje ubrzavanja',
+      points: 10,
+      prompt: 'Izračunaj <b>koliko traje prva faza</b> — ubrzavanje od mirovanja do v = 20 m/s ubrzanjem a<sub>1</sub> = 1 m/s².',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja. Tolerancija ±2 %.',
+      placeholder: 'npr. 14,6',
+      unit: 's',
+      answer: 20,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [10, 'To je trajanje druge faze (v/a<sub>2</sub> = 10 s) — ubrzavanje sa manjim ubrzanjem a<sub>1</sub> = 1 m/s² traje dvostruko duže.'],
+        [30, 'To je ukupno vreme obe faze — traži se samo prva.']
+      ],
+      hints: [
+        'Pri kretanju iz mirovanja brzina raste po v = a<sub>1</sub>·t<sub>1</sub>; izrazi t<sub>1</sub>.',
+        't<sub>1</sub> = v/a<sub>1</sub> = 20/1 = 20 s.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>1</sub> = v/a<sub>1</sub> = 20/1 = <b>20 s</b></p><p>Kontrola preko puta: s<sub>1</sub> = ½·a<sub>1</sub>·t<sub>1</sub>² = ½·1·400 = 200 m ✓.</p>'
+    },
+    {
+      id: 'tukupno',
+      type: 'numeric',
+      title: 'Ukupno vreme vožnje',
+      points: 10,
+      prompt: 'Izračunaj <b>ukupno vreme vožnje</b> od stanice do stanice: t = t<sub>1</sub> + t<sub>2</sub>.',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja. Tolerancija ±2 %.',
+      placeholder: 'npr. 24,5',
+      unit: 's',
+      answer: 30,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [20, 'To je samo prva faza — dodaj i trajanje kočenja (v/a<sub>2</sub>).'],
+        [40, 'Kočenje traje v/a<sub>2</sub> = 20/2 = 10 s, a ne v/a<sub>1</sub> = 20 s: usporenje a<sub>2</sub> je veće, pa je faza kraća.']
+      ],
+      hints: [
+        'Druga faza traje t<sub>2</sub> = v/a<sub>2</sub>, a prvu si našao/la u prethodnom koraku.',
+        't = 20 + 10 = 30 s.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t = t<sub>1</sub> + t<sub>2</sub> = v/a<sub>1</sub> + v/a<sub>2</sub> = 20 + 10 = <b>30 s</b></p><p>Za tih 30 s tramvaj pređe svih 300 m — po deset metara u sekundi u proseku (sledeći korak).</p>'
+    },
+    {
+      id: 'vsrn',
+      type: 'numeric',
+      title: 'Srednja brzina celog puta',
+      points: 10,
+      prompt: 'Izračunaj <b>srednju brzinu tramvaja na celom putu</b> (definicija iz poglavlja 4 skripte: ukupan put podeljen ukupnim vremenom).',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja (u m/s). Tolerancija ±2 %.',
+      placeholder: 'npr. 14,3',
+      unit: 'm/s',
+      answer: 10,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [15, 'Ovo je prosek broja 20 i broja 10 — ali srednja brzina nije prosek dva broja nego količnik ukupnog puta i ukupnog vremena.'],
+        [20, 'To je maksimalna brzina — srednja mora biti manja, jer tramvaj polazi iz mirovanja i završava u mirovanju.']
+      ],
+      hints: [
+        'v<sub>sr</sub> = s/t, sa s = 300 m i t = 30 s.',
+        'v<sub>sr</sub> = 300/30 = 10 m/s — upravo polovina maksimalne brzine.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>v<sub>sr</sub> = s/t = 300/30 = <b>10 m/s</b></p><p>Zašto baš polovina maksimalne? Na v–t dijagramu kretanje je trougao, pa je put (površina) ½·v<sub>max</sub>·t — o tome je diskusija.</p>'
+    },
+    {
+      id: 'diskusija',
+      type: 'discussion',
+      title: 'Diskusija: trougao na v–t dijagramu',
+      points: 20,
+      prompt: 'Poslednji korak je razumevanje. Prvo izračunaj u svesci: (i) koliki bi put tramvaj prešao za t = 30 s da se stalno kretao brzinom v<sub>max</sub> = 20 m/s? (ii) koliko bi trajala vožnja preko istog puta od 300 m da su obe faze sa a = 1 m/s²? Zatim <b>odgovori u nekoliko rečenica</b>: <b>(iii)</b> Zašto je na v–t dijagramu kretanje trougao i zašto je srednja brzina jednaka tačno polovini maksimalne? <b>(iv)</b> Zašto sporija faza uzima veći deo puta? <b>(v)</b> Gde se u ovom zadatku krije ista struktura razlomka (1/a<sub>1</sub> + 1/a<sub>2</sub>) kao u srednjoj brzini iz Zadatka 6?',
+      fmtNote: 'Slobodan tekst — nema automatske provere. Prvo napiši svoj odgovor, pa ga uporedi sa model-odgovorom i oceni sebe.',
+      ph: 'Prvo izračunaj u svesci (i) i (ii), pa ovde objasni: (iii) zašto trougao i zašto pola maksimalne, (iv) zašto sporija faza uzme veći deo puta, (v) gde se krije struktura kao u Zadatku 6…',
+      extra: '<div class="figwrap">' + DVOFAZNO_VT + '</div><p class="figcaption" style="margin-top:9px"><b>Slika 2.</b> v–t dijagram dvofaznog kretanja: brzina raste od nule do v<sub>max</sub> = 20 m/s tokom t<sub>1</sub> = 20 s, a zatim opada do nule tokom još 10 s. Površina trougla je ukupan put, ½·30 s·20 m/s = 300 m; površine delova su putevi faza (s<sub>1</sub> = 200 m, s<sub>2</sub> = 100 m).</p>',
+      hints: [
+        '(i) 20 m/s · 30 s = 600 m — dvostruko više od stvarnih 300 m. (ii) simetričan slučaj: v = √(2·300·1·1/2) = √300 ≈ 17,3 m/s, pa t = 2v/a ≈ 34,6 s.',
+        'Za (iii): brzina raste od nule do v<sub>max</sub>, pa pada nazad do nule — grafik je trougao, a površina trougla je ½·osnovica·visina.'
+      ],
+      modelHTML: '<p><b>Priprema — brojevi:</b> (i) stalna brzina od 20 m/s tokom 30 s značila bi 600 m — <b>dvostruko</b> više od stvarnih 300 m. (ii) za a = 1 m/s² u obe faze bilo bi v = √(2·300·1·1/2) = √300 ≈ 17,3 m/s i t = 2v/a ≈ <b>34,6 s</b> — simetričan trougao, po ≈ 17,3 s po fazi.</p><p><b>(iii)</b> Na v–t dijagramu brzina raste pravom do v<sub>max</sub> = 20 m/s (t<sub>1</sub> = 20 s), a zatim opada do nule (još 10 s) — grafik je <b>trougao</b> sastavljen iz dve prave. Put je površina: ½·30 s·20 m/s = 300 m, pa je srednja brzina s/t = ½·v<sub>max</sub> = 10 m/s. To važi za bilo koji takav „trougaoni“ profil: površina trougla je uvek pola osnovice puta visina.</p><p><b>(iv)</b> Faza sa manjim ubrzanjem traje duže — i za to vreme se pređe veći put. Zato ubrzavanje (a<sub>1</sub> = 1 m/s²) uzme 200 m, a kočenje (a<sub>2</sub> = 2 m/s²) samo 100 m: sporija faza više doprinosi ukupnom putu.</p><p><b>(v)</b> Iz uslova s = v²/(2a<sub>1</sub>) + v²/(2a<sub>2</sub>) sledi v² = 2s/(1/a<sub>1</sub> + 1/a<sub>2</sub>) — ista struktura kao u srednjoj brzini za dve polovine puta iz Zadatka 6 (v<sub>sr</sub> = 2v<sub>1</sub>v<sub>2</sub>/(v<sub>1</sub> + v<sub>2</sub>) = 2/(1/v<sub>1</sub> + 1/v<sub>2</sub>)). Ta se struktura pojavljuje kad dva učesnika doprinose istoj celini — a uvek više doprinosi onaj sporiji.</p>',
+      selfGrades: [
+        { label: 'Obuhvatio/la sam sve ključno — 20 p', pts: 20 },
+        { label: 'Delimično — 10 p', pts: 10 },
+        { label: 'Moram još da vežbam — 0 p', pts: 0 }
+      ],
+      solution: '<p class="sol-title">Rezime koraka</p><p>Tramvaj dostiže v = √(2sa<sub>1</sub>a<sub>2</sub>/(a<sub>1</sub> + a<sub>2</sub>)) = 20 m/s, ubrzava 20 s (200 m), koči 10 s (100 m) i staje u B posle ukupno 30 s; srednja brzina mu je 10 m/s — tačno polovina maksimalne.</p>'
+    }
+    ],
+    srednja: [
+    {
+      id: 't1s',
+      type: 'symbolic',
+      title: 'Vreme prve polovine puta',
+      points: 10,
+      prompt: 'Prva polovina puta duga je s/2 i vozi se stalnom brzinom v<sub>1</sub>. Upiši <b>izraz za vreme prve polovine puta t<sub>1</sub></b>, u simbolima s i v<sub>1</sub>.',
+      fmtNote: 'Dozvoljeni simboli: <code>s</code>, <code>v1</code> (v<sub>1</sub> se piše <code>v1</code>) · primer: <code>3*b - u^2</code>.',
+      placeholder: 'npr. 3*b - u^2',
+      symbols: { s: [50, 400], v1: [10, 80] },
+      expected: 's/(2*v1)',
+      fixedSet: { s: 120, v1: 30 },
+      hints: [
+        'Pri stalnoj brzini je put proizvod brzine i vremena — otuda je vreme put podeljen brzinom.',
+        't<sub>1</sub> = (s/2)/v<sub>1</sub> = s/(2v<sub>1</sub>). Kontrola: (120/2)/30 = 2 sata.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>1</sub> = (s/2)/v<sub>1</sub> = s/(2v<sub>1</sub>)</p><p>Pola puta od 120 km je 60 km; sa 30 km/h to traje tačno 2 sata.</p>'
+    },
+    {
+      id: 't2s',
+      type: 'symbolic',
+      title: 'Vreme druge polovine puta',
+      points: 10,
+      prompt: 'Druga polovina puta takođe je duga s/2, a vozi se stalnom brzinom v<sub>2</sub>. Upiši <b>izraz za vreme druge polovine puta t<sub>2</sub></b>, u simbolima s i v<sub>2</sub>.',
+      fmtNote: 'Dozvoljeni simboli: <code>s</code>, <code>v2</code> (v<sub>2</sub> se piše <code>v2</code>) · primer: <code>2*b + c^2</code>.',
+      placeholder: 'npr. 2*b + c^2',
+      symbols: { s: [50, 400], v2: [10, 80] },
+      expected: 's/(2*v2)',
+      fixedSet: { s: 120, v2: 60 },
+      hints: [
+        'Ista struktura kao u prethodnom koraku, samo sa brzinom v<sub>2</sub>.',
+        't<sub>2</sub> = s/(2v<sub>2</sub>). Kontrola: (120/2)/60 = 1 sat — dvostruko kraće od prve polovine.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t<sub>2</sub> = (s/2)/v<sub>2</sub> = s/(2v<sub>2</sub>)</p><p>Istim putem, a dvostruko većom brzinom, druga polovina se prelazi za dvostruko kraće vreme: 1 sat.</p>'
+    },
+    {
+      id: 'vsr',
+      type: 'symbolic',
+      title: 'Srednja brzina — opšti izraz',
+      points: 15,
+      prompt: 'Srednja brzina na celom putu je ukupan put podeljen ukupnim vremenom (poglavlje 4 skripte): v<sub>sr</sub> = s/(t<sub>1</sub> + t<sub>2</sub>). Zameni t<sub>1</sub> i t<sub>2</sub>, sredi — s će se skratiti. Upiši <b>opšti izraz za srednju brzinu</b> pri podeli puta na dve jednake polovine, u simbolima v<sub>1</sub> i v<sub>2</sub> (s se skraćuje, pa ga u odgovoru nema).',
+      fmtNote: 'Dozvoljeni simboli: <code>v1</code>, <code>v2</code> · primer: <code>4*b - c^2</code>.',
+      placeholder: 'npr. 4*b - c^2',
+      symbols: { v1: [10, 80], v2: [10, 80] },
+      expected: '2*v1*v2/(v1+v2)',
+      fixedSet: { v1: 30, v2: 60 },
+      hints: [
+        'v<sub>sr</sub> = s/(s/(2v<sub>1</sub>) + s/(2v<sub>2</sub>)). U zagradi svedi na zajednički imenilac 2v<sub>1</sub>v<sub>2</sub>.',
+        'Zagrada je s·(v<sub>1</sub> + v<sub>2</sub>)/(2v<sub>1</sub>v<sub>2</sub>) — s stoji i u brojiocu i u imeniocu, pa se skrati: v<sub>sr</sub> = 2v<sub>1</sub>v<sub>2</sub>/(v<sub>1</sub> + v<sub>2</sub>). Kontrola: 2·30·60/90 = 40 km/h.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>v<sub>sr</sub> = 2v<sub>1</sub>v<sub>2</sub>/(v<sub>1</sub> + v<sub>2</sub>)</p><p>Ovo nije običan prosek nego <b>harmonijska sredina</b> brzina — uvek je manja ili jednaka aritmetičkoj sredini (v<sub>1</sub> + v<sub>2</sub>)/2, o čemu je korak 6.</p>'
+    },
+    {
+      id: 'vsrn',
+      type: 'numeric',
+      title: 'Srednja brzina — broj',
+      points: 15,
+      prompt: 'Izračunaj brojčano <b>srednju brzinu</b> automobila na celom putu (v<sub>1</sub> = 30 km/h, v<sub>2</sub> = 60 km/h).',
+      fmtNote: 'Upiši <b>samo broj</b> — jedinica je ispisana pored polja. Tolerancija ±2 %.',
+      placeholder: 'npr. 43,2',
+      unit: 'km/h',
+      answer: 40,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [45, 'Ovo je aritmetička sredina (30 + 60)/2 — poznata zamka! Sporijom polovinom automobil vozi dvostruko duže (2 sata prema 1 satu), pa sporija brzina više „vredi“ u ukupnom vremenu. Podeli ukupan put ukupnim vremenom.'],
+        [30, 'Srednja brzina ne može biti manja od obe brzine — mora ležati između 30 i 60 km/h.']
+      ],
+      hints: [
+        'Uvrsti u v<sub>sr</sub> = 2v<sub>1</sub>v<sub>2</sub>/(v<sub>1</sub> + v<sub>2</sub>).',
+        'v<sub>sr</sub> = 2·30·60/90 = 3600/90 = 40 km/h.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>v<sub>sr</sub> = 2·30·60/(30 + 60) = <b>40 km/h</b></p><p>Kontrola preko definicije: 120 km za 3 sata (2 + 1) = 40 km/h ✓. Rezultat je bliži manjoj brzini — jer se njome ide duže.</p>'
+    },
+    {
+      id: 'tu',
+      type: 'numeric',
+      title: 'Ukupno vreme putovanja',
+      points: 10,
+      prompt: 'Izračunaj <b>koliko ukupno traje putovanje</b> od tačke A do tačke B (s = 120 km).',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja (u satima). Tolerancija ±2 %.',
+      placeholder: 'npr. 2,4',
+      unit: 'h',
+      answer: 3,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [2.67, 'Ovo je 120/45 — podeljeno aritmetičkom sredinom. Srednja brzina nije 45 nego 40 km/h.'],
+        [2, 'To je samo prva polovina puta (60 km sa 30 km/h). Dodaj i drugu polovinu.']
+      ],
+      hints: [
+        't = t<sub>1</sub> + t<sub>2</sub> = (s/2)/v<sub>1</sub> + (s/2)/v<sub>2</sub>.',
+        't = 60/30 + 60/60 = 2 + 1 = 3 sata.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>t = 60/30 + 60/60 = 2 + 1 = <b>3 sata</b></p><p>Kontrola preko srednje brzine: 120/40 = 3 sata ✓ — oba puta isti rezultat.</p>'
+    },
+    {
+      id: 'dokaz',
+      type: 'symbolic',
+      title: 'Zašto nije prost prosek — dokaz',
+      points: 10,
+      prompt: 'Dokaži uopšteno da aritmetička sredina <b>nije</b> srednja brzina: upiši <b>izraz za razliku</b> (v<sub>1</sub> + v<sub>2</sub>)/2 − 2v<sub>1</sub>v<sub>2</sub>/(v<sub>1</sub> + v<sub>2</sub>), <b>sveden na jedan razlomak</b>, u simbolima v<sub>1</sub> i v<sub>2</sub>. (Brojilac će biti savršen kvadrat — otud i zaključak.)',
+      fmtNote: 'Dozvoljeni simboli: <code>v1</code>, <code>v2</code> · primer: <code>b^2 + 3*c*(b - 1)</code>.',
+      placeholder: 'npr. b^2 + 3*c*(b - 1)',
+      symbols: { v1: [10, 80], v2: [10, 80] },
+      expected: '(v1-v2)^2/(2*(v1+v2))',
+      reduced: true,
+      fixedSet: { v1: 30, v2: 60 },
+      hints: [
+        'Zajednički imenilac je 2(v<sub>1</sub> + v<sub>2</sub>). U brojiocu se pojavljuje (v<sub>1</sub> + v<sub>2</sub>)² − 4v<sub>1</sub>v<sub>2</sub>.',
+        '(v<sub>1</sub> + v<sub>2</sub>)² − 4v<sub>1</sub>v<sub>2</sub> = v<sub>1</sub>² − 2v<sub>1</sub>v<sub>2</sub> + v<sub>2</sub>² = (v<sub>1</sub> − v<sub>2</sub>)², pa je razlika (v<sub>1</sub> − v<sub>2</sub>)²/(2(v<sub>1</sub> + v<sub>2</sub>)).'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>(v<sub>1</sub> + v<sub>2</sub>)/2 − 2v<sub>1</sub>v<sub>2</sub>/(v<sub>1</sub> + v<sub>2</sub>) = (v<sub>1</sub> − v<sub>2</sub>)²/(2(v<sub>1</sub> + v<sub>2</sub>))</p><p>Razlika je kvadrat podeljen pozitivnim brojem — dakle uvek je ≥ 0, a nula je samo za v<sub>1</sub> = v<sub>2</sub>. Aritmetička sredina je uvek veća ili jednaka srednjoj brzini. Kontrola sa brojevima: 45 − 40 = 5 = 900/180 ✓.</p>'
+    },
+    {
+      id: 'polutavremenu',
+      type: 'numeric',
+      title: 'Ako bi podela bila po vremenu',
+      points: 10,
+      prompt: 'Zamisli drugačiju vožnju: <b>pola vremena</b> vozi se brzinom v<sub>1</sub> = 30 km/h, a <b>pola vremena</b> brzinom v<sub>2</sub> = 60 km/h. Izračunaj <b>srednju brzinu te vožnje</b>.',
+      fmtNote: 'Upiši samo broj — jedinica je ispisana pored polja. Tolerancija ±2 %.',
+      placeholder: 'npr. 42,5',
+      unit: 'km/h',
+      answer: 45,
+      tolRel: 0.02,
+      tolAbs: 0.05,
+      distractors: [
+        [40, 'Ovo je srednja brzina za podelu po pola <b>puta</b> — ovde je podela po pola <b>vremena</b>: ukupan put je v<sub>1</sub>·t/2 + v<sub>2</sub>·t/2 = (v<sub>1</sub> + v<sub>2</sub>)·t/2.'],
+        [60, 'Srednja brzina ne može biti veća od veće brzine — mora ležati između 30 i 60 km/h.']
+      ],
+      hints: [
+        'Za ukupno vreme t, pređeni put je s = v<sub>1</sub>·(t/2) + v<sub>2</sub>·(t/2). Izrazi srednju brzinu s/t.',
+        'v<sub>sr</sub> = (v<sub>1</sub> + v<sub>2</sub>)/2 = 45 km/h — kod podele po vremenu prosek jeste aritmetički.'
+      ],
+      solution: '<p class="sol-title">Rešenje</p><p>v<sub>sr</sub> = (v<sub>1</sub> + v<sub>2</sub>)/2 = <b>45 km/h</b></p><p>Kad su vremena jednaka, brzine učestvuju podjednako — pa se vraća običan aritmetički prosek. Zamka „prostog proseka“ važi dakle samo kad su jednaki <i>putevi</i>, a ne <i>vremena</i>.</p>'
+    },
+    {
+      id: 'diskusija',
+      type: 'discussion',
+      title: 'Diskusija: uticaj vremena i v–t grafik',
+      points: 20,
+      prompt: 'Poslednji korak je razumevanje. Prvo odgovori u svesci: koliki je odnos t<sub>1</sub> : t<sub>2</sub> u ovom zadatku, i koliko bi kilometara bilo pređeno za isto vreme (3 sata) stalnom brzinom od 40 km/h? Zatim <b>odgovori u nekoliko rečenica</b>: <b>(i)</b> Zašto srednja brzina pri podeli puta „teži“ sporijoj brzini — šta se dešava sa vremenima kad su polovine puta jednake? <b>(ii)</b> Šta na v–t dijagramu ispod predstavljaju dva pravougaonika i zašto su im površine jednake a širine različite? <b>(iii)</b> U skripti (poglavlje 4) brzinomer pokazuje 60 km/h, a za ceo sat pređe se samo 40 km — objasni koja je koja brzina i zašto navigacija za procenu dolaska koristi upravo srednju brzinu.',
+      fmtNote: 'Slobodan tekst — nema automatske provere. Prvo napiši svoj odgovor, pa ga uporedi sa model-odgovorom i oceni sebe.',
+      ph: 'Prvo u svesci proveri odnos t1 : t2 i put pri stalnih 40 km/h, pa ovde objasni: (i) zašto srednja brzina teži sporijoj, (ii) šta znače pravougaonici na grafiku, (iii) brzinomer naspram pređenih 40 km…',
+      extra: '<div class="figwrap">' + SREDNJA_VT + '</div><p class="figcaption" style="margin-top:9px"><b>Slika 2.</b> v–t dijagram putovanja: pravougaonik visine 30 km/h i širine 2 h, pa pravougaonik visine 60 km/h i širine 1 h — površine su im jednake (60 km + 60 km) i čine ukupan put. Isprekidana linija na 40 km/h je srednja brzina: njen pravougaonik na celom intervalu od 3 sata ima istu ukupnu površinu.</p>',
+      hints: [
+        't<sub>1</sub> : t<sub>2</sub> = 2 : 1 — sporijom polovinom vozi se dvostruko duže. A 40 km/h · 3 h = 120 km — ceo put, naravno.',
+        'Za (ii): površina pravougaonika je visina (brzina) puta širina (vreme). Levi: 30 · 2 = 60 km; desni: 60 · 1 = 60 km — dvostruko veća visina, dvostruko manja širina.'
+      ],
+      modelHTML: '<p><b>Priprema — brojevi:</b> t<sub>1</sub> : t<sub>2</sub> = 2 : 1 — prva polovina puta odnosi dvostruko više vremena. Pri stalnoj brzini od 40 km/h za 3 sata prešlo bi se 40·3 = 120 km — ceo put.</p><p><b>(i)</b> Polovine puta su jednake, ali sporija polovina „košta“ dvostruko više vremena (2 sata prema 1 satu). U srednjoj brzini se sabiraju vremena, pa sporija brzina ulazi sa većom težinom — zato je v<sub>sr</sub> = 40 km/h bliža 30 nego 60 km/h. Uopšteno: pri podeli po putu uvek važi v<sub>sr</sub> ≤ (v<sub>1</sub> + v<sub>2</sub>)/2, uz jednakost samo za v<sub>1</sub> = v<sub>2</sub> (korak 6).</p><p><b>(ii)</b> Na v–t dijagramu je put površina ispod grafika: levi pravougaonik ima visinu 30 km/h i širinu 2 h (površina 60 km), a desni visinu 60 km/h i širinu 1 h (površina 60 km). Površine su jednake — to su upravo dve polovine puta — a širine nisu, jer ista dužina pri dvostruko većoj brzini traje dvostruko kraće. Isprekidana linija na 40 km/h je srednja brzina: njen pravougaonik na celom intervalu od 3 sata ima istu ukupnu površinu, 120 km.</p><p><b>(iii)</b> Brzinomer pokazuje <b>trenutnu</b> brzinu — koliko automobil ide baš u tom trenutku (recimo 60 km/h na otvorenom delu). A 40 km za jedan sat je <b>srednja</b> brzina za ceo interval — jer se kroz naselje išlo sporije. Skripta baš zato definiše srednju brzinu kao Δs/Δt: ona „zaglađuje“ sva usporenja i ubrzanja po putu. Navigacija za procenu dolaska računa sa srednjom brzinom, a radar bi merio trenutnu — put od interesa je preći ceo, ne baš u ovom trenutku.</p>',
+      selfGrades: [
+        { label: 'Obuhvatio/la sam sve ključno — 20 p', pts: 20 },
+        { label: 'Delimično — 10 p', pts: 10 },
+        { label: 'Moram još da vežbam — 0 p', pts: 0 }
+      ],
+      solution: '<p class="sol-title">Rezime koraka</p><p>Srednja brzina pri podeli puta na polovine je v<sub>sr</sub> = 2v<sub>1</sub>v<sub>2</sub>/(v<sub>1</sub> + v<sub>2</sub>) = 40 km/h — uvek ispod aritmetičke sredine (45), i to za (v<sub>1</sub> − v<sub>2</sub>)²/(2(v<sub>1</sub> + v<sub>2</sub>)) = 5 km/h. Podela po vremenu vraća prost prosek.</p>'
+    }
+    ]
+  };
+
+  /* ================= pomoćne funkcije ================= */
+  function byId(id) { return document.getElementById(id); }
+  function escA(t) { return String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+  function fmtNum(x) {
+    if (typeof x !== 'number' || !isFinite(x)) return String(x);
+    var s = String(Math.round(x * 1e6) / 1e6);
+    if (s.indexOf('e') >= 0 || s.indexOf('E') >= 0) s = x.toPrecision(6);
+    return s.replace('.', ',');
+  }
+  function scopeStr(scope) {
+    return Object.keys(scope).map(function (k) { return k + ' = ' + fmtNum(scope[k]); }).join(', ');
+  }
+
+  /* ---------- normalizacija ulaza ---------- */
+  function normalizeSymbolic(s) {
+    return String(s)
+      .replace(/\u2212/g, '-')
+      .replace(/[·×]/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/²/g, '^2').replace(/³/g, '^3').replace(/½/g, '(1/2)')
+      .replace(/√\s*\(/g, 'sqrt(')
+      .replace(/(\d)\s*,\s*(\d)/g, '$1.$2')
+      .replace(/;+\s*$/, '')
+      .trim();
+  }
+
+  /* ---------- ugrađeni parser (fallback kad mathjs nije učitan) ---------- */
+  var FB_FUNCS = {
+    sqrt: Math.sqrt, cbrt: Math.cbrt, sin: Math.sin, cos: Math.cos, tan: Math.tan,
+    asin: Math.asin, acos: Math.acos, atan: Math.atan, abs: Math.abs, exp: Math.exp,
+    ln: Math.log, log: Math.log, log10: Math.log10, log2: Math.log2,
+    floor: Math.floor, ceil: Math.ceil, round: Math.round, sign: Math.sign
+  };
+  var FB_CONSTS = { pi: Math.PI, PI: Math.PI, e: Math.E, E: Math.E, tau: Math.PI * 2 };
+
+  function fbParse(src) {
+    var toks = [], i = 0;
+    function isD(c) { return c >= '0' && c <= '9'; }
+    function isA(c) { return /[A-Za-z_]/.test(c); }
+    while (i < src.length) {
+      var c = src[i];
+      if (c === ' ' || c === '\t' || c === '\n' || c === '\r') { i++; continue; }
+      if (isD(c) || c === '.') {
+        var j = i;
+        while (j < src.length && (isD(src[j]) || src[j] === '.')) j++;
+        if ((src[j] === 'e' || src[j] === 'E') && (isD(src[j + 1]) ||
+            ((src[j + 1] === '+' || src[j + 1] === '-') && isD(src[j + 2])))) {
+          j++;
+          if (src[j] === '+' || src[j] === '-') j++;
+          while (j < src.length && isD(src[j])) j++;
+        }
+        var numStr = src.slice(i, j);
+        if (numStr === '.' || (numStr.match(/\./g) || []).length > 1) throw new SyntaxError('neispravan broj „' + numStr + '“');
+        toks.push({ t: 'num', v: parseFloat(numStr) });
+        i = j; continue;
+      }
+      if (isA(c)) {
+        var k = i;
+        while (k < src.length && (isA(src[k]) || isD(src[k]))) k++;
+        toks.push({ t: 'ident', v: src.slice(i, k) });
+        i = k; continue;
+      }
+      if ('+-*/^(),'.indexOf(c) >= 0) { toks.push({ t: c }); i++; continue; }
+      throw new SyntaxError('neočekivan znak „' + c + '“');
+    }
+    var p = 0;
+    function peek() { return toks[p]; }
+    function next() { return toks[p++]; }
+    function startsOperand(tk) { return !!tk && (tk.t === 'num' || tk.t === 'ident' || tk.t === '('); }
+    function parseExpr() {
+      var n = parseTerm();
+      while (peek() && (peek().t === '+' || peek().t === '-')) {
+        let op = next().t, r = parseTerm(), l = n;
+        n = (op === '+') ? function (s) { return l(s) + r(s); } : function (s) { return l(s) - r(s); };
+      }
+      return n;
+    }
+    function parseTerm() {
+      var n = parseUnary();
+      for (;;) {
+        var tk = peek();
+        if (!tk) break;
+        if (tk.t === '*') {
+          next(); let r = parseUnary(), l = n;
+          n = function (s) { return l(s) * r(s); };
+        } else if (tk.t === '/') {
+          next(); let r = parseUnary(), l = n;
+          n = function (s) { return l(s) / r(s); };
+        } else if (startsOperand(tk)) {
+          throw new SyntaxError('množenje piši znakom *, npr. 2*a (a ne 2a ni a b)');
+        } else break;
+      }
+      return n;
+    }
+    function parseUnary() {
+      if (peek() && peek().t === '-') { next(); var a = parseUnary(); return function (s) { return -a(s); }; }
+      if (peek() && peek().t === '+') { next(); return parseUnary(); }
+      return parsePow();
+    }
+    function parsePow() {
+      var b = parseAtom();
+      if (peek() && peek().t === '^') { next(); var ex = parseUnary(); return function (s) { return Math.pow(b(s), ex(s)); }; }
+      return b;
+    }
+    function parseAtom() {
+      var tk = next();
+      if (!tk) throw new SyntaxError('izraz je nepotpun');
+      if (tk.t === 'num') { var v = tk.v; return function () { return v; }; }
+      if (tk.t === '(') {
+        var e = parseExpr();
+        var cl = next();
+        if (!cl || cl.t !== ')') throw new SyntaxError('nedostaje zatvorena zagrada „)“');
+        return e;
+      }
+      if (tk.t === 'ident') {
+        var name = tk.v;
+        if (peek() && peek().t === '(') {
+          if (FB_FUNCS[name]) {
+            next();
+            var arg = parseExpr();
+            var c2 = next();
+            if (!c2 || c2.t !== ')') throw new SyntaxError('nedostaje „)“ posle ' + name + '(…)');
+            var f = FB_FUNCS[name];
+            return function (s) { return f(arg(s)); };
+          }
+          throw new SyntaxError('nepoznata funkcija „' + name + '(…)“ — ako si mislio množenje, piši ' + name + '*(…)');
+        }
+        if (Object.prototype.hasOwnProperty.call(FB_CONSTS, name)) { var cv = FB_CONSTS[name]; return function () { return cv; }; }
+        symbols.add(name);
+        return function (s) {
+          var val = s[name];
+          if (typeof val !== 'number') throw new Error('nedostaje vrednost simbola ' + name);
+          return val;
+        };
+      }
+      throw new SyntaxError('neočekivan znak „' + tk.t + '“');
+    }
+    var symbols = new Set();
+    var fn = parseExpr();
+    if (p < toks.length) {
+      var rest = toks[p];
+      throw new SyntaxError('višak na kraju izraza kod „' + (rest.v !== undefined ? rest.v : rest.t) + '“');
+    }
+    return { engine: 'fallback', symbols: symbols, evalFn: fn };
+  }
+
+  /* ---------- mathjs parser ---------- */
+  var MJ_FUNCS = new Set(['sqrt', 'cbrt', 'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'sinh', 'cosh', 'tanh', 'asinh', 'acosh', 'atanh', 'abs', 'exp', 'ln', 'log', 'log10', 'log2', 'floor', 'ceil', 'round', 'sign', 'max', 'min', 'mod', 'pow', 'nthRoot', 'root', 'fix', 'sum', 'det', 'gamma', 'erf', 'lgamma', 'im', 're', 'arg', 'conj']);
+  var MJ_CONSTS = new Set(['pi', 'PI', 'e', 'E', 'tau', 'phi', 'i', 'Infinity', 'NaN']);
+
+  function mjParse(norm) {
+    var node = window.math.parse(norm);
+    var hasAssign = false;
+    node.traverse(function (n) {
+      if (n.isAssignmentNode || n.isFunctionAssignmentNode) hasAssign = true;
+    });
+    if (hasAssign) throw new SyntaxError('upiši samo izraz, bez dodele (znak =)');
+    var hasImpl = false;
+    node.traverse(function (n) { if (n.isOperatorNode && n.implicit) hasImpl = true; });
+    if (hasImpl) throw new SyntaxError('množenje piši znakom *, npr. 2*a (a ne 2a ni a b)');
+    var names = new Set();
+    node.traverse(function (n) { if (n.isSymbolNode) names.add(n.name); });
+    var symbols = new Set();
+    names.forEach(function (nm) { if (!MJ_FUNCS.has(nm) && !MJ_CONSTS.has(nm)) symbols.add(nm); });
+    var code = node.compile();
+    return { engine: 'mathjs', symbols: symbols, evalFn: function (scope) { return code.evaluate(scope); } };
+  }
+
+  function parseAny(norm) {
+    if (window.math && typeof window.math.parse === 'function') return mjParse(norm);
+    return fbParse(norm);
+  }
+
+  /* ---------- provere tačnosti ---------- */
+  var expectedCache = {};
+  function expectedEval(step, scope) {
+    var key = step._ck || step.id;
+    if (!expectedCache[key]) expectedCache[key] = parseAny(normalizeSymbolic(step.expected));
+    return expectedCache[key].evalFn(scope);
+  }
+
+  function checkSymbolic(step, raw) {
+    var norm = normalizeSymbolic(raw);
+    if (!norm) return { kind: 'syntax', msg: 'Polje je prazno — upiši izraz (primer sintakse vidiš u sivom tekstu unutar polja).' };
+    var parsed;
+    try { parsed = parseAny(norm); }
+    catch (err) {
+      return { kind: 'syntax', msg: 'Ne razumem izraz (' + (err && err.message ? err.message : 'sintaksna greška') + '). Piši množenje sa <code>*</code>, stepen sa <code>^</code>, npr. <code>3*x^2</code>; funkcije: <code>sqrt()</code>, <code>sin()</code>, <code>cos()</code>…' };
+    }
+    var allowed = Object.keys(step.symbols);
+    var unknown = [];
+    parsed.symbols.forEach(function (s) { if (allowed.indexOf(s) < 0) unknown.push(s); });
+    if (unknown.length) {
+      return { kind: 'syntax', msg: 'Nepoznat simbol ' + unknown.map(function (u) { return '„' + u + '“'; }).join(', ') + '. U ovom koraku smeju se koristiti samo: ' + allowed.join(', ') + '. Ako si mislio/la proizvod dva simbola, piši eksplicitno sa zvezdicom (npr. <code>a*t</code>, a ne „at“).' };
+    }
+    /* 6 skupova vrednosti: prvi fiksni (vrednosti iz zadatka), ostalih 5 nasumičnih */
+    var sets = [Object.assign({}, step.fixedSet)];
+    for (var k = 0; k < 5; k++) {
+      var s = {};
+      Object.keys(step.symbols).forEach(function (nm) {
+        var rg = step.symbols[nm];
+        s[nm] = rg[0] + Math.random() * (rg[1] - rg[0]);
+      });
+      sets.push(s);
+    }
+    var example = null;
+    for (var q = 0; q < sets.length; q++) {
+      var scope = sets[q], sv, ev;
+      try { sv = parsed.evalFn(scope); }
+      catch (e) { return { kind: 'syntax', msg: 'Izraz ne mogu da izračunam — proveri zagrade i funkcije (<code>sqrt(…)</code> mora imati zagrade).' }; }
+      if (sv && typeof sv === 'object' && typeof sv.re === 'number') {
+        return { kind: 'wrong', msg: 'Za neke vrednosti simbola tvoj izraz daje kompleksan broj (koren iz negativnog broja) — to ne može biti traženi odgovor. Proveri znake ispod korena.' };
+      }
+      if (typeof sv !== 'number') {
+        return { kind: 'syntax', msg: 'Tvoj izraz nije običan broj — ne upisuj jedinice ni druge simbole, upiši samo čist matematički izraz (npr. <code>3*x^2</code>).' };
+      }
+      if (!isFinite(sv)) {
+        return { kind: 'wrong', msg: 'Izraz za neke vrednosti simbola nije definisan (deljenje nulom ili slično) — to ne može biti traženi odgovor.' };
+      }
+      try { ev = expectedEval(step, scope); }
+      catch (e) { return { kind: 'syntax', msg: 'Interna greška pri proveri — pokušaj ponovo.' }; }
+      if (Math.abs(sv - ev) > 1e-6 * Math.max(1, Math.abs(ev))) {
+        if (!example) example = { scope: scope, got: sv, want: ev };
+      }
+    }
+    if (example) {
+      return { kind: 'wrong', msg: 'Izraz je razumljiv, ali ne daje traženu vrednost. Na primer za ' + scopeStr(example.scope) + ': tvoj izraz daje <b>' + fmtNum(example.got) + '</b>, a tačno je <b>' + fmtNum(example.want) + '</b>. Razmisli šta ovaj korak fizički traži (pogledaj tekst koraka i pomoći).' };
+    }
+    if (step.reduced && hasTopLevelSum(norm)) {
+      return { kind: 'syntax', msg: 'Izraz je tačan, ali još nije sveden na jedan razlomak (sređivanje je upravo zadatak ovog koraka) — dovedi ga na zajednički imenilac i sredi brojilac.' };
+    }
+    return { kind: 'ok' };
+  }
+
+  /* da li izraz ima + ili − na nultom nivou zagrada (znači: nije sveden na jedan član) */
+  function hasTopLevelSum(str) {
+    var depth = 0, prev = '';
+    for (var i = 0; i < str.length; i++) {
+      var c = str[i];
+      if (c === ' ') continue;
+      if (c === '(') depth++;
+      else if (c === ')') depth--;
+      else if ((c === '+' || c === '-') && depth === 0 && prev && '*/^(+-'.indexOf(prev) < 0) return true;
+      prev = c;
+    }
+    return false;
+  }
+
+  function checkNumeric(step, raw) {
+    var s = String(raw).replace(/\s|\u00a0/g, '').replace(/\u2212/g, '-').replace(/(\d),(\d)/g, '$1.$2');
+    if (!s) return { kind: 'syntax', msg: 'Polje je prazno — upiši broj (npr. 12.5 ili 12,5).' };
+    if (!/^[+-]?(\d+(\.\d+)?|\.\d+)([eE][+-]?\d+)?$/.test(s)) {
+      return { kind: 'syntax', msg: 'To nije broj. Upiši <b>samo broj</b> (tačka ili zarez kao decimalni separator), npr. <code>12.5</code> — jedinica je već ispisana pored polja.' };
+    }
+    var x = parseFloat(s), v = step.answer;
+    if (Math.abs(x - v) <= Math.max(step.tolAbs, step.tolRel * Math.abs(v))) return { kind: 'ok' };
+    if (step.distractors) {
+      for (var i = 0; i < step.distractors.length; i++) {
+        var dv = step.distractors[i][0], dm = step.distractors[i][1];
+        if (Math.abs(x - dv) <= Math.max(step.tolAbs, step.tolRel * Math.abs(dv))) return { kind: 'wrong', msg: dm };
+      }
+    }
+    var rel = Math.abs(x - v) / Math.abs(v);
+    return { kind: 'wrong', msg: rel <= 0.1 ? (step.closeMsg || 'Vrlo blisko! Proveri račun, zaokruživanje i jedinice.') : 'Nije tačno. Proveri formulu, jedinice i račun — pogledaj pomoć.' };
+  }
+
+  /* ================= fabrika vežbi =================
+     Svaki zadatak dobija svoje stanje, svoj localStorage ključ i svoje
+     elemente (id-ovi nose prefiks zadatka, npr. in-sustizanje-0). */
+  var TYPE_LABEL = { symbolic: 'simbolički', numeric: 'numerički', discussion: 'diskusija' };
+  var TYPE_PILL = { symbolic: 'pill-sym', numeric: 'pill-num', discussion: 'pill-dis' };
+  var lockSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+  var checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12.5 L10 18.5 L20 6"/></svg>';
+
+  function createExercise(task) {
+    var P = task.id;
+    var KEY = 'kin-' + P + '-v1';
+    var STEPS = STEPS_DATA[P];
+    STEPS.forEach(function (st) { st._ck = P + '/' + st.id; });
+
+    function freshState() {
+      return STEPS.map(function (st, i) {
+        return { status: i === 0 ? 'active' : 'locked', attempts: 0, hints: 0, earned: 0, modelShown: false, selfPts: null, solShown: false, saved: '' };
+      });
+    }
+    var data = freshState();
+
+    function persist() {
+      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* privatni režim itd. */ }
+    }
+    (function restore() {
+      var arr = null;
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (raw) arr = JSON.parse(raw);
+      } catch (e) { arr = null; }
+      if (!Array.isArray(arr) || arr.length !== STEPS.length) return;
+      var seenUnsolved = false, ok = true;
+      for (var i = 0; i < STEPS.length; i++) {
+        var st = arr[i];
+        if (!st || typeof st !== 'object') { ok = false; break; }
+        st.attempts = +st.attempts || 0;
+        st.hints = +st.hints || 0;
+        st.earned = +st.earned || 0;
+        st.saved = typeof st.saved === 'string' ? st.saved : '';
+        st.modelShown = !!st.modelShown;
+        st.solShown = !!st.solShown;
+        st.selfPts = (typeof st.selfPts === 'number') ? st.selfPts : null;
+        if (st.status === 'solved') continue;
+        st.status = seenUnsolved ? 'locked' : 'active';
+        seenUnsolved = true;
+      }
+      if (ok) data = arr;
+    })();
+
+    var stepsEl = byId('steps-' + P);
+
+    function buildCard(step, i) {
+      var art = document.createElement('article');
+      art.className = 'step locked';
+      art.id = 'step-' + P + '-' + i;
+      var inner;
+      if (step.type === 'discussion') {
+        inner =
+          '<p class="prompt">' + step.prompt + '</p>' +
+          (step.extra || '') +
+          (step.fmtNote ? '<p class="fmt">' + step.fmtNote + '</p>' : '') +
+          '<textarea class="disc" id="disc-' + P + '-' + i + '" placeholder="' + escA(step.ph) + '"></textarea>' +
+          '<div class="feedback" id="fb-' + P + '-' + i + '" aria-live="polite"></div>' +
+          '<div class="hint-actions" id="ha-' + P + '-' + i + '">' +
+            (step.hints && step.hints.length ? '<button class="btn-ghost" id="hintbtn-' + P + '-' + i + '" type="button"></button>' : '') +
+          '</div>' +
+          '<div id="hintzone-' + P + '-' + i + '"></div>' +
+          '<div style="margin-top:13px"><button class="btn" id="modelbtn-' + P + '-' + i + '" type="button">Prikaži model-odgovor</button></div>' +
+          '<div class="model" id="model-' + P + '-' + i + '" hidden><h4>Model-odgovor</h4>' + step.modelHTML + '</div>' +
+          '<div class="selfgrade" id="sg-' + P + '-' + i + '" hidden>' +
+            '<span class="sg-label">Uporedi svoj odgovor sa modelom i oceni sebe:</span>' +
+            step.selfGrades.map(function (g, k) { return '<button class="btn-ghost" id="sgbtn-' + P + '-' + i + '-' + k + '" type="button">' + g.label + '</button>'; }).join('') +
+          '</div>' +
+          '<div class="solution" id="sol-' + P + '-' + i + '" hidden>' + step.solution + '</div>';
+      } else {
+        inner =
+          '<p class="prompt">' + step.prompt + '</p>' +
+          (step.fmtNote ? '<p class="fmt">' + step.fmtNote + '</p>' : '') +
+          '<div class="input-row">' +
+            '<label class="sr-only" for="in-' + P + '-' + i + '">Odgovor za korak ' + (i + 1) + ' (Zadatak ' + task.num + ')</label>' +
+            '<input id="in-' + P + '-' + i + '" type="text" inputmode="' + (step.type === 'numeric' ? 'decimal' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + escA(step.placeholder) + '">' +
+            (step.unit ? '<span class="unit">' + step.unit + '</span>' : '') +
+            '<button class="btn" id="chk-' + P + '-' + i + '" type="button">Proveri</button>' +
+          '</div>' +
+          '<div class="feedback" id="fb-' + P + '-' + i + '" aria-live="polite"></div>' +
+          '<div class="hint-actions" id="ha-' + P + '-' + i + '">' +
+            (step.hints && step.hints.length ? '<button class="btn-ghost" id="hintbtn-' + P + '-' + i + '" type="button"></button>' : '') +
+            '<button class="btn-sol hidden-init" id="solbtn-' + P + '-' + i + '" type="button">Ne ide mi — prikaži rešenje (0 poena)</button>' +
+          '</div>' +
+          '<div id="hintzone-' + P + '-' + i + '"></div>' +
+          '<div class="solution" id="sol-' + P + '-' + i + '" hidden>' + step.solution + '</div>';
+      }
+      art.innerHTML =
+        '<div class="step-head">' +
+          '<span class="step-num">' + (i + 1) + '</span>' +
+          '<h3>' + step.title + '</h3>' +
+          '<span class="pill ' + TYPE_PILL[step.type] + '">' + TYPE_LABEL[step.type] + '</span>' +
+          '<span class="pill pill-pts">' + step.points + ' p</span>' +
+          '<span class="step-status" id="stx-' + P + '-' + i + '"></span>' +
+        '</div>' +
+        '<div class="lock-note" id="ln-' + P + '-' + i + '">' + lockSvg + ' Zaključano — prvo reši prethodni korak.</div>' +
+        '<div class="step-inner" id="si-' + P + '-' + i + '" hidden>' + inner + '</div>';
+      stepsEl.appendChild(art);
+    }
+
+    function card(i) { return byId('step-' + P + '-' + i); }
+    function setFeedback(i, cls, html) {
+      var fb = byId('fb-' + P + '-' + i);
+      fb.className = 'feedback show ' + cls;
+      fb.innerHTML = html;
+    }
+
+    function onCheck(i) {
+      var step = STEPS[i], st = data[i];
+      if (st.status !== 'active') return;
+      var raw = byId('in-' + P + '-' + i).value;
+      var res = (step.type === 'numeric') ? checkNumeric(step, raw) : checkSymbolic(step, raw);
+      if (res.kind === 'syntax') { setFeedback(i, 'syn', '<b>Sintaksna greška (ne troši pokušaj):</b> ' + res.msg); return; }
+      if (res.kind === 'ok') { solveStep(i, false); return; }
+      st.attempts++;
+      persist();
+      var extra = '';
+      if (st.attempts === 3 && step.hints && st.hints < step.hints.length) extra = ' Ne ide? Otvori pomoć — bolje mali gubitak poena nego zaglavljeno rešenje.';
+      setFeedback(i, 'err', '<b>Nije tačno (pokušaj ' + st.attempts + ').</b> ' + res.msg + extra);
+      applyState();
+    }
+
+    function onHint(i) {
+      var step = STEPS[i], st = data[i];
+      if (st.status === 'solved' || !step.hints || st.hints >= step.hints.length) return;
+      st.hints++;
+      persist();
+      applyState();
+    }
+
+    function onShowSolution(i) {
+      if (data[i].status !== 'active') return;
+      solveStep(i, true);
+    }
+
+    function penNote(i) {
+      var st = data[i];
+      var parts = [];
+      if (st.hints) parts.push(st.hints + (st.hints === 1 ? ' pomoć' : ' pomoći'));
+      if (st.attempts) { var an = st.attempts, am = an % 10, ah = an % 100; parts.push(an + ((am === 1 && ah !== 11) ? ' pogrešan pokušaj' : (am >= 2 && am <= 4 && (ah < 12 || ah > 14)) ? ' pogrešna pokušaja' : ' pogrešnih pokušaja')); }
+      if (!parts.length) return '';
+      return ' (umanjeno zbog: ' + parts.join(' i ') + ')';
+    }
+
+    function solveStep(i, viaShow) {
+      var step = STEPS[i], st = data[i];
+      if (st.status === 'solved') return;
+      if (viaShow) { st.earned = 0; st.solShown = true; }
+      else if (step.type === 'discussion') { st.earned = (st.selfPts !== null) ? st.selfPts : 0; }
+      else {
+        var frac = Math.max(0.2, 1 - 0.2 * st.hints - 0.05 * st.attempts);
+        st.earned = Math.floor(step.points * frac);
+      }
+      st.status = 'solved';
+      persist();
+      if (step.type === 'discussion') {
+        setFeedback(i, 'ok', '<b>Korak završen.</b> Prema tvojoj samooceni: ' + st.earned + ' / ' + step.points + ' poena.');
+      } else {
+        setFeedback(i, 'ok', viaShow
+          ? '<b>Rešenje prikazano — 0 poena za ovaj korak.</b> Pročitaj objašnjenje i nastavi dalje.'
+          : '<b>Tačno!</b> Osvojeno ' + st.earned + ' / ' + step.points + ' poena' + penNote(i) + '.');
+      }
+      if (i + 1 < STEPS.length && data[i + 1].status === 'locked') data[i + 1].status = 'active';
+      persist();
+      applyState();
+      if (i + 1 < STEPS.length) {
+        var nx = card(i + 1);
+        if (nx && nx.scrollIntoView) nx.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function onModel(i) {
+      var st = data[i];
+      if (st.status !== 'active') return;
+      var ta = byId('disc-' + P + '-' + i);
+      var txt = ta.value.trim();
+      if (txt.length < 150 || txt.split(/\s+/).length < 20) {
+        setFeedback(i, 'syn', 'Prvo upiši svoj odgovor — model-odgovor se pokazuje tek kad se sam potrudiš (najmanje 20 reči, tj. nekoliko punih rečenica).');
+        return;
+      }
+      st.modelShown = true;
+      persist();
+      applyState();
+      setFeedback(i, 'ok', '<b>Model-odgovor je prikazan.</b> Pažljivo ga uporedi sa svojim tekstom, pa se oceni.');
+    }
+
+    function onGrade(i, k) {
+      var st = data[i];
+      st.selfPts = STEPS[i].selfGrades[k].pts;
+      solveStep(i, false);
+    }
+
+    function applyState() {
+      STEPS.forEach(function (step, i) {
+        var st = data[i], el = card(i);
+        el.classList.toggle('locked', st.status === 'locked');
+        el.classList.toggle('active', st.status === 'active');
+        el.classList.toggle('solved', st.status === 'solved');
+        byId('ln-' + P + '-' + i).hidden = (st.status !== 'locked');
+        byId('si-' + P + '-' + i).hidden = (st.status === 'locked');
+        var stx = byId('stx-' + P + '-' + i);
+        if (st.status === 'solved') stx.innerHTML = checkSvg + 'rešeno · ' + st.earned + ' p';
+        else if (st.status === 'active') stx.innerHTML = 'na redu';
+        else stx.innerHTML = lockSvg + 'zaključano';
+        var hz = byId('hintzone-' + P + '-' + i);
+        if (step.hints && step.hints.length) {
+          hz.innerHTML = step.hints.slice(0, st.hints).map(function (h, k) {
+            return '<div class="hint"><b>Pomoć ' + (k + 1) + (step.type === 'discussion' ? '' : ' (−20 % poena)') + ':</b> ' + h + '</div>';
+          }).join('');
+          var hb = byId('hintbtn-' + P + '-' + i);
+          hb.textContent = 'Pomoć ' + st.hints + '/' + step.hints.length + (st.hints >= step.hints.length || step.type === 'discussion' ? '' : ' (−20 % poena)');
+          hb.disabled = (st.hints >= step.hints.length || st.status === 'solved');
+        }
+        var sb = byId('solbtn-' + P + '-' + i);
+        if (sb) sb.classList.toggle('hidden-init', !(st.attempts >= 6 && st.status !== 'solved'));
+        byId('ha-' + P + '-' + i).style.display = (st.status === 'solved') ? 'none' : '';
+        byId('sol-' + P + '-' + i).hidden = (st.status !== 'solved');
+        if (step.type !== 'discussion') {
+          var inp = byId('in-' + P + '-' + i), chk = byId('chk-' + P + '-' + i);
+          inp.disabled = (st.status === 'solved');
+          chk.disabled = (st.status === 'solved');
+          if (st.saved && document.activeElement !== inp) inp.value = st.saved;
+        } else {
+          var ta = byId('disc-' + P + '-' + i);
+          if (st.saved && document.activeElement !== ta) ta.value = st.saved;
+          byId('model-' + P + '-' + i).hidden = !st.modelShown;
+          byId('modelbtn-' + P + '-' + i).hidden = (st.modelShown || st.status === 'solved');
+          byId('sg-' + P + '-' + i).hidden = !(st.modelShown && st.status !== 'solved');
+        }
+      });
+      updateScore();
+    }
+
+    var finishScrolled = false;
+    function tier(t) {
+      if (t >= 90) return 'Takmičarski nivo — redosled razmišljanja ti potpuno leži!';
+      if (t >= 75) return 'Vrlo dobro! Još malo vežbaj izvođenje opštih izraza — to je srž takmičarskih zadataka.';
+      if (t >= 50) return 'Solidno. Ponovi strukturu rešavanja: jednačine kretanja → uslov → rešavanje → kontrola → diskusija.';
+      return 'Vrati se na poglavlje 7 skripte i probaj ponovo — napredak se briše dugmetom „Počni ispočetka“.';
+    }
+    function updateScore() {
+      var total = 0, solvedN = 0;
+      data.forEach(function (st) { total += st.earned; if (st.status === 'solved') solvedN++; });
+      byId('score-' + P).textContent = total;
+      byId('solvedn-' + P).textContent = solvedN;
+      var te = byId('totaln-' + P); if (te) te.textContent = STEPS.length;
+      byId('bar-' + P).style.width = (solvedN / STEPS.length * 100) + '%';
+      var fin = byId('finish-' + P);
+      if (solvedN === STEPS.length) {
+        byId('finscore-' + P).textContent = total + ' / 100';
+        byId('finmsg-' + P).textContent = tier(total);
+        fin.style.display = 'block';
+        if (!finishScrolled) { finishScrolled = true; if (fin.scrollIntoView) fin.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      } else {
+        fin.style.display = 'none';
+        finishScrolled = false;
+      }
+    }
+
+    /* ---------- događaji ---------- */
+    STEPS.forEach(function (step, i) {
+      buildCard(step, i);
+      var input = byId('in-' + P + '-' + i);
+      if (input) {
+        input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); onCheck(i); } });
+        input.addEventListener('input', function () { data[i].saved = input.value; persist(); });
+        byId('chk-' + P + '-' + i).addEventListener('click', function () { onCheck(i); });
+        var sb2 = byId('solbtn-' + P + '-' + i);
+        if (sb2) sb2.addEventListener('click', function () { onShowSolution(i); });
+      }
+      var hb = byId('hintbtn-' + P + '-' + i);
+      if (hb) hb.addEventListener('click', function () { onHint(i); });
+      if (step.type === 'discussion') {
+        var ta = byId('disc-' + P + '-' + i);
+        ta.addEventListener('input', function () { data[i].saved = ta.value; persist(); });
+        byId('modelbtn-' + P + '-' + i).addEventListener('click', function () { onModel(i); });
+        step.selfGrades.forEach(function (g, k) {
+          byId('sgbtn-' + P + '-' + i + '-' + k).addEventListener('click', function () { onGrade(i, k); });
+        });
+      }
+    });
+
+    byId('reset-' + P).addEventListener('click', function () {
+      if (!window.confirm('Obrisati napredak i početi ovu vežbu ispočetka?')) return;
+      try { localStorage.removeItem(KEY); } catch (e) { }
+      window.location.reload();
+    });
+
+    applyState();
+    return { applyState: applyState };
+  }
+
+  /* ================= meni zadataka ================= */
+  function buildTaskbar() {
+    var host = byId('taskTabs');
+    TASKS.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tb-tab';
+      b.id = 'tab-' + t.id;
+      b.innerHTML = '<span class="tb-num" aria-hidden="true">' + t.num + '</span>' + t.label;
+      b.setAttribute('aria-current', 'false');
+      b.addEventListener('click', function () { selectTask(t.id, true); });
+      host.appendChild(b);
+    });
+  }
+
+  function selectTask(id, scrollToTop) {
+    var sel = TASKS.filter(function (t) { return t.id === id; })[0] || TASKS[0];
+    var bar = byId('taskbar');
+    if (bar) bar.style.setProperty('--tac', sel.ac);
+    TASKS.forEach(function (t) {
+      var b = byId('tab-' + t.id), active = (t.id === sel.id);
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-current', active ? 'page' : 'false');
+      var p = byId('taskPanel-' + t.id);
+      if (p) p.hidden = !active;
+    });
+    try { localStorage.setItem('kin-last-task', sel.id); } catch (e) { }
+    try { history.replaceState(null, '', '#' + sel.id); } catch (e) { }
+    if (scrollToTop && window.scrollTo) window.scrollTo(0, 0);
+  }
+
+  /* ================= inicijalizacija ================= */
+  var EXERCISES = {};
+  TASKS.forEach(function (t) {
+    if (STEPS_DATA[t.id] && byId('steps-' + t.id)) {
+      EXERCISES[t.id] = createExercise(t);
+    }
+  });
+
+  buildTaskbar();
+
+  var startId = (window.location.hash || '').replace('#', '');
+  var hashOk = TASKS.some(function (t) { return t.id === startId; });
+  if (!hashOk) {
+    try { startId = localStorage.getItem('kin-last-task'); } catch (e) { startId = null; }
+  }
+  var startOk = TASKS.some(function (t) { return t.id === startId; });
+  selectTask(startOk ? startId : 'sustizanje');
+
+  function engineNote() {
+    var note = byId('enginenote');
+    note.hidden = !!(window.math && typeof window.math.parse === 'function');
+  }
+  engineNote();
+  window.addEventListener('load', function () {
+    engineNote();
+    expectedCache = {}; /* mathjs se možda učitao nakon inicijalne obrade — prokompajliraj ponovo */
+    Object.keys(EXERCISES).forEach(function (k) { EXERCISES[k].applyState(); });
+  });
+})();
+
+
+
+
+
+</script>
+</body>
+</html>
