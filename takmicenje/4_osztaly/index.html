@@ -69,6 +69,22 @@ a { color: inherit; text-decoration: none; }
 .list li a svg { width: 16px; height: 16px; color: var(--c); flex-shrink: 0; }
 .list .empty { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 14px; border: 1.5px dashed var(--line); color: var(--steel); font-size: 14px; font-style: italic; }
 
+/* DROPDOWN MENÜ (pl. "Uvodni nivo") */
+.dropdown { position: relative; }
+.dropbtn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 16px; border: none; border-radius: 14px; background: rgba(255,255,255,.65); box-shadow: inset 0 0 0 1px var(--line);
+  font: 600 15px "Hanken Grotesk", sans-serif; color: var(--ink); cursor: pointer; transition: box-shadow .15s ease; text-align: left; }
+.dropbtn:hover { box-shadow: inset 0 0 0 1px var(--c); }
+.dropbtn i { font-style: normal; font-size: 12px; color: var(--c); transition: transform .25s ease; flex-shrink: 0; }
+.dropdown.open .dropbtn i { transform: rotate(180deg); }
+.dropdown-content { max-height: 0; overflow: hidden; transition: max-height .25s ease; display: flex; flex-direction: column; gap: 8px; }
+.dropdown.open .dropdown-content { max-height: 320px; padding-top: 10px; }
+.dropdown-content a { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.65);
+  box-shadow: inset 0 0 0 1px var(--line); font-weight: 600; font-size: 15px; transition: transform .15s ease, box-shadow .15s ease; }
+.dropdown-content a:hover { transform: translateX(3px); box-shadow: inset 0 0 0 1px var(--c); }
+.dropdown-content a svg { width: 16px; height: 16px; color: var(--c); flex-shrink: 0; }
+.dropdown-content .empty { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 14px; border: 1.5px dashed var(--line); color: var(--steel); font-size: 14px; font-style: italic; }
+
 footer { padding: 24px 0 40px; color: var(--steel); font-size: 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); }
 
 @media (max-width: 700px) { .cards { grid-template-columns: 1fr; } }
@@ -106,15 +122,44 @@ footer { padding: 24px 0 40px; color: var(--steel); font-size: 14px; display: fl
     <div class="cards">
 
       <!-- VERSENY FELADATOK (fizika)
-           Új feladat hozzáadása: másold az alábbi <li><a>...</a></li> blokkot a .list-be,
-           cseréld ki a href-et a feladat fájljára és a szöveget a feladat címére.
-           Ha üres a lista, hagyd meg a <li class="empty"> sort placeholdernek. -->
+           Új szint hozzáadása: másold az alábbi .dropdown blokkot, és add meg a saját
+           data-i18n kulcsait a translations objektumban is (hu és sr). -->
       <div class="card c-tasks">
         <h3 data-i18n="phys.tasks.title">Verseny feladatok</h3>
         <p class="hint" data-i18n="phys.tasks.hint">Feladatlapok, amelyeket a versenyen kell megoldani.</p>
-        <ul class="list">
-          <li class="empty" data-i18n="soon">Hamarosan…</li>
-        </ul>
+
+        <div class="dropdown" id="dropdown-nivo1">
+          <button class="dropbtn" onclick="toggleDropdown('dropdown-nivo1')" aria-expanded="false">
+            <span data-i18n="nivo1.title">Első szint</span>
+            <i>▼</i>
+          </button>
+          <div class="dropdown-content">
+            <span class="empty" data-i18n="soon">Hamarosan…</span>
+          </div>
+        </div>
+
+        <div class="dropdown" id="dropdown-nivo2">
+          <button class="dropbtn" onclick="toggleDropdown('dropdown-nivo2')" aria-expanded="false">
+            <span data-i18n="nivo2.title">Második szint</span>
+            <i>▼</i>
+          </button>
+          <div class="dropdown-content">
+            <a href="Kvantum_n2_osszes_gyakorlat.html">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2v6h6M14 2l6 6M8 14l-4 4v4h4l4-4M14 10l-6 6"/></svg>
+              <span data-i18n="nivo2.item1">Kvantumtermészet — összes gyakorlat</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="dropdown" id="dropdown-nivo3">
+          <button class="dropbtn" onclick="toggleDropdown('dropdown-nivo3')" aria-expanded="false">
+            <span data-i18n="nivo3.title">Harmadik szint</span>
+            <i>▼</i>
+          </button>
+          <div class="dropdown-content">
+            <span class="empty" data-i18n="soon">Hamarosan…</span>
+          </div>
+        </div>
       </div>
 
       <!-- PROJEKT KUTATÁSOK (fizika) -->
@@ -200,6 +245,9 @@ var I18N = {
     'phys.tasks.title': 'Verseny feladatok', 'phys.tasks.hint': 'Feladatlapok, amelyeket a versenyen kell megoldani.',
     'phys.projects.title': 'Projekt kutatások diákoknak', 'phys.projects.hint': 'Önálló kutatási témák, hosszabb távú feldolgozásra.',
     'phys.projects.item1': 'Optikai csipesz — virtuális kutatólaboratórium',
+    'nivo1.title': 'Első szint',
+    'nivo2.title': 'Második szint', 'nivo2.item1': 'Kvantumtermészet — összes gyakorlat',
+    'nivo3.title': 'Harmadik szint',
     'info.title': 'Informatika', 'info.sub': 'Verseny feladatok a 4. évfolyamnak.',
     'info.tasks.title': 'Verseny feladatok', 'info.tasks.hint': 'Feladatlapok, amelyeket a versenyen kell megoldani.',
     'uni.title': 'Egyetemi felkészítő', 'uni.sub': 'Egyetemi szintű anyagok a továbbtanuláshoz.',
@@ -215,6 +263,9 @@ var I18N = {
     'phys.tasks.title': 'Takmičarski zadaci', 'phys.tasks.hint': 'Zadaci koje treba rešiti na takmičenju.',
     'phys.projects.title': 'Projektna istraživanja za učenike', 'phys.projects.hint': 'Samostalne istraživačke teme, za dugoročnu obradu.',
     'phys.projects.item1': 'Optička pinceta — virtuelna istraživačka laboratorija',
+    'nivo1.title': 'Prvi nivo',
+    'nivo2.title': 'Drugi nivo', 'nivo2.item1': 'Kvantna priroda — sve vežbe',
+    'nivo3.title': 'Treći nivo',
     'info.title': 'Informatika', 'info.sub': 'Takmičarski zadaci za 4. razred.',
     'info.tasks.title': 'Takmičarski zadaci', 'info.tasks.hint': 'Zadaci koje treba rešiti na takmičenju.',
     'uni.title': 'Priprema za fakultet', 'uni.sub': 'Materijali na univerzitetskom nivou za dalje školovanje.',
@@ -235,6 +286,19 @@ var I18N = {
     try { localStorage.setItem(KEY, lang); } catch (e) {}
   }
   document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.lang); }); });
+
+  window.toggleDropdown = function (id) {
+    var dd = document.getElementById(id);
+    var btn = dd.querySelector('.dropbtn');
+    var isOpen = dd.classList.toggle('open');
+    btn.setAttribute('aria-expanded', isOpen);
+  };
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('.dropdown.open').forEach(function (dd) {
+      if (!dd.contains(e.target)) { dd.classList.remove('open'); dd.querySelector('.dropbtn').setAttribute('aria-expanded', 'false'); }
+    });
+  });
+
   var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
   set(saved || 'hu');
 })();
