@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harmonikus rezgések – versenyfeladatok</title>
+<meta name="claude:search" content="Interaktív fizikagyakorló versenyfeladatokkal a harmonikus rezgések témaköréből, magyar nyelven. A tanuló beírja a végeredményt, vagy lépésenként oldja meg a feladatot tippekkel, kifejezés-ellenőrzéssel és pontozással. Kékeszöld és korallszínek, rezgő testek, ingák és rugós rendszerek vázlatai.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Nunito+Sans:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.1/lib/browser/math.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js"></script>
+<style>
+/* VOICE: nyugodt, pontos versenyfüzet középiskolásoknak
+   IDEA: oszcilloszkóp-ernyő — szinuszhullám a fejlécben, mérőlap-kártyák
+   PICTURE: pontos SVG-vázlat minden feladat mellett
+   COLOUR and TYPE: kékeszöld alapszín, korall kiemelés, Manrope + Nunito Sans
+   LAYOUT: szöveg + ábra, alatta a lépések kártyái */
+:root{color-scheme:light;--bg:#f4f8f8;--card:#fff;--ink:#1e2a2b;--pl:#0f5c63;--pl2:#e1eff0;--mu:#ff6b4a;--mu2:#ffe9e3;--ok:#22744a;--bad:#b3261e;--mut:#56676a;--line:#cfdfe0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",sans-serif;overflow-x:clip}
+header{background:var(--pl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cpath d='M0,50 C33,0 67,0 100,50 S167,100 200,50 S267,0 300,50 S367,100 400,50' fill='none' stroke='%23ff6b4a' stroke-width='4' opacity='.55'/%3E%3C/svg%3E") right center/420px 100% no-repeat;color:#fff;padding:24px max(5vw,16px) 20px}
+header h1{font:800 clamp(1.5rem,3.2vw,2.1rem)/1.1 "Manrope",sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.85}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(3vw,14px)}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+nav button{font:600 1rem "Nunito Sans";min-height:44px;border:2px solid var(--pl);background:#fff;color:var(--pl);padding:6px 16px;border-radius:8px 8px 2px 2px;cursor:pointer}
+nav button.on{background:var(--pl);color:#fff}
+nav .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:var(--line)}
+nav .d.ok{background:var(--mu)}
+.score{margin-left:auto;font:500 .95rem "JetBrains Mono";background:var(--mu2);border:2px solid var(--mu);padding:8px 14px;border-radius:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px 20px 34px;margin-bottom:16px;position:relative}
+.card::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid #ffc2b3}
+.card h2{font:800 1.3rem "Manrope",sans-serif;margin:0 0 10px;color:var(--pl)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+@media(max-width:760px){.task{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+table.data{border-collapse:collapse;margin-top:10px;font-size:.95rem}
+table.data td{border:1px solid var(--line);padding:3px 10px}
+.modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.tag{font:600 .85rem "Manrope";color:#fff;background:var(--mu);padding:4px 10px;border-radius:4px}
+.tag.g{background:var(--pl)}
+.btn{font:600 1rem "Nunito Sans";min-height:44px;border:none;background:var(--pl);color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--pl);border:2px solid var(--pl)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.step{border:1px solid var(--line);border-radius:8px;background:#fff;padding:16px;margin:14px 0;position:relative}
+.step.solved{border-color:#9fcdb2;background:#f5fbf7}
+.step .no{position:absolute;top:-11px;left:12px;background:var(--bg);font:500 .8rem "JetBrains Mono";padding:0 6px;color:var(--pl)}
+.step .pts{float:right;font:500 .82rem "JetBrains Mono";color:var(--mut)}
+.q{margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.ex{font:500 16px "JetBrains Mono";padding:10px;border:2px solid var(--line);border-radius:6px;min-width:220px;flex:1}
+select{font:500 16px "JetBrains Mono";padding:9px;border-radius:6px}
+.opt{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--pl)}
+.opt.sel{border-color:var(--pl);background:var(--pl2)}
+.opt.right{border-color:var(--ok);background:#e8f5ec}
+.fb{margin-top:8px;padding:8px 12px;border-radius:4px;font-size:.96rem}
+.fb.bad{background:#fbecea;border-left:4px solid var(--bad)}
+.fb.ok{background:#e8f5ec;border-left:4px solid var(--ok)}
+.hint{margin-top:8px;padding:8px 12px;background:var(--mu2);border-left:4px solid var(--mu);font-size:.96rem}
+.expl{margin-top:8px;padding:8px 12px;background:var(--pl2);border-left:4px solid var(--pl);font-size:.96rem}
+.osvrt{background:var(--pl);color:#fff;padding:16px 20px;margin-top:14px;border-radius:8px}
+.osvrt h3{font:800 1.05rem "Manrope",sans-serif;margin:0 0 6px;color:var(--mu)}
+.small{font-size:.88rem;color:var(--mut)}
+.syms{font:500 .85rem "JetBrains Mono";color:var(--mut);margin-bottom:6px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em}
+.f>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.f>span:last-child{padding:0 3px}
+.m{font-family:"JetBrains Mono";white-space:nowrap}
+.sq{border-top:1.5px solid currentColor;padding-top:1px}
+</style>
+</head>
+<body x-data="app()" x-init="init()">
+<header>
+ <h1>Harmonikus rezgések · 3. szint</h1>
+ <p>Versenyfeladatok: először próbáld meg egyedül, és ha elakadsz, bontsd lépésekre a feladatot.</p>
+</header>
+<div class="wrap">
+ <nav>
+  <template x-for="(p,i) in P" :key="p.id">
+   <button :class="cur===i&&'on'" @click="cur=i"><span x-text="p.no+'. feladat'"></span><span class="d" :class="S[i].done&&'ok'"></span></button>
+  </template>
+  <div class="score">Pontszám: <span x-text="total().toFixed(1).replace('.',',')"></span> / <span x-text="P.length*20"></span></div>
+ </nav>
+
+ <template x-for="(p,pi) in P" :key="p.id">
+ <div x-show="cur===pi">
+  <div class="card">
+   <h2 x-text="p.no+'. feladat – '+p.title"></h2>
+   <div class="task">
+    <div><div x-html="p.text"></div>
+     <table class="data"><template x-for="d in p.data"><tr><td x-html="d[0]"></td><td x-html="d[1]"></td></tr></template></table>
+    </div>
+    <div x-html="p.svg"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="modebar">
+    <span class="tag" :class="S[pi].mode==='g'&&'g'" x-text="S[pi].mode==='c'?'Verseny mód':'Vezetett mód'"></span>
+    <span class="small" x-show="S[pi].mode==='c'">Írd be a végeredményeket segítség nélkül. Ha minden helyes, teljes pontszámot kapsz.</span>
+    <button class="btn alt" x-show="S[pi].mode==='c'" @click="S[pi].mode='g'">Bontsd lépésekre</button>
+   </div>
+
+   <template x-for="it in items(pi)" :key="it.key">
+    <div class="step" :class="it.s.ok&&'solved'">
+     <span class="no" x-text="it.label"></span>
+     <span class="pts" x-show="S[pi].mode==='g'" x-text="it.s.ok ? ('+'+fmt(it.s.pts)+' / '+it.st.pts) : (it.st.pts+' p')"></span>
+     <div class="q" x-html="it.st.q"></div>
+     <template x-if="it.st.sym"><div class="syms">Jelölések: <span x-text="it.st.sym.join(', ')"></span></div></template>
+
+     <template x-if="['symbolic','numeric'].includes(it.st.type)">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs||''"></span>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" :placeholder="it.st.type==='numeric'?'pl. 12,5':'pl. a*b/(c*d), sqrt(z), z^2'" @keydown.enter="check(pi,it)">
+       <span class="m" x-show="it.st.unit" x-text="it.st.unit"></span>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="it.st.type==='condition'">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs"></span>
+       <select x-model="it.s.rel" :disabled="it.s.ok||it.s.gave" aria-label="reláció"><option value="">?</option><option>&lt;</option><option>&gt;</option></select>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" placeholder="pl. a*b/c" @keydown.enter="check(pi,it)">
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="['choice','limit'].includes(it.st.type)">
+      <div>
+       <template x-for="(o,k) in it.st.opts">
+        <label class="opt" tabindex="0" :class="{sel:it.s.sel===k, right:it.s.ok&&it.st.correct.includes(k)}" @click="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" @keydown.enter="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" x-html="o"></label>
+       </template>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave||it.s.sel===null">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <div class="fb" :class="it.s.ok?'ok':'bad'" x-show="it.s.fb" x-html="it.s.fb"></div>
+
+     <template x-if="S[pi].mode==='g' && it.st.hints && !it.s.ok && !it.s.gave">
+      <div class="row" style="margin-top:8px">
+       <button class="btn alt" x-show="it.s.h<it.st.hints.length" @click="it.s.h++" x-text="(it.s.h+1)+'. tipp (−30% a lépés pontjaiból)'"></button>
+       <button class="btn alt" x-show="it.s.h>=it.st.hints.length" @click="giveUp(pi,it)">Megoldás mutatása (0 p)</button>
+      </div>
+     </template>
+     <template x-for="hh in (it.st.hints||[]).slice(0,it.s.h)"><div class="hint" x-html="'Tipp: '+hh"></div></template>
+     <div class="expl" x-show="(it.s.ok||it.s.gave) && it.st.expl" x-html="it.st.expl"></div>
+    </div>
+   </template>
+
+   <template x-if="S[pi].mode==='c' && S[pi].done">
+    <div class="row"><button class="btn alt" @click="S[pi].mode='g';S[pi].review=true">A lépésenkénti megoldás megtekintése (pontok nélkül)</button></div>
+   </template>
+
+   <div class="osvrt" x-show="S[pi].done"><h3>Összegzés</h3><div x-html="p.osvrt"></div></div>
+  </div>
+ </div>
+ </template>
+ <p class="small">A szimbolikus válaszokat a program véletlen értékek behelyettesítésével ellenőrzi, így minden algebrailag egyenértékű alak elfogadható. A görög betűket szóval írd: ε → <span class="m">eps</span>, ω → <span class="m">omega</span>, α → <span class="m">alpha</span>. Indexek: x₁ → <span class="m">x1</span>, v₀ → <span class="m">v0</span>, ε₀ → <span class="m">eps0</span>. Szögfüggvények: <span class="m">sin( ), cos( ), tan( )</span> vagy <span class="m">tg( )</span>. Szorzás <span class="m">*</span>, osztás <span class="m">/</span>, hatvány <span class="m">^</span>, gyök <span class="m">sqrt( )</span>. A tizedesvessző és a tizedespont egyaránt jó.</p>
+</div>
+
+<script>
+const F=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const X=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#1e2a2b" stroke-width="1.5"/><path d="M${cx-8},${cy-8}l16,16M${cx+8},${cy-8}l-16,16" stroke="#1e2a2b" stroke-width="1.5"/>`;
+const AR=id=>`<defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#ff6b4a"/></marker></defs>`;
+
+const P=[
+{id:'z48',no:48,title:'Kétszeres fázis',
+ units:{x1:'m',x2:'m'},
+ text:`<p>Egy anyagi pont az <i>x</i> = <i>x</i><sub>0</sub>·sin <i>ωt</i> törvény szerint harmonikus rezgőmozgást végez. Egy adott pillanatban a kitérése 5 cm. Kétszer akkora fázisnál a kitérés 8 cm.</p><p>Határozd meg a rezgés amplitúdóját!</p>`,
+ data:[['kitérés a φ fázisnál','x₁ = 5 cm'],['kitérés a 2φ fázisnál','x₂ = 8 cm'],['keresett','x₀']],
+ svg:`<svg viewBox="0 0 310 200" font-family="Nunito Sans, Arial, sans-serif" font-size="15">
+ <line x1="20" y1="100" x2="295" y2="100" stroke="#8aa0a3" stroke-width="1"/><line x1="30" y1="20" x2="30" y2="180" stroke="#8aa0a3" stroke-width="1"/>
+ <path d="${Array.from({length:61},(_,i)=>{const X=30+i*4.3,Y=100-70*Math.sin(i*Math.PI/30);return (i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1)}).join('')}" fill="none" stroke="#0f5c63" stroke-width="3"/>
+ <line x1="30" y1="30" x2="40" y2="30" stroke="#8aa0a3"/><text x="8" y="35" font-style="italic" font-size="14">x₀</text>
+ <circle cx="58.6" cy="58" r="4.5" fill="#ff6b4a"/><line x1="58.6" y1="58" x2="58.6" y2="100" stroke="#ff6b4a" stroke-dasharray="3 3"/>
+ <circle cx="82.8" cy="32.8" r="4.5" fill="#ff6b4a"/><line x1="82.8" y1="32.8" x2="82.8" y2="100" stroke="#ff6b4a" stroke-dasharray="3 3"/>
+ <text x="51" y="118" font-size="14">φ</text><text x="74" y="118" font-size="14">2φ</text>
+ <text x="62" y="92" font-style="italic" font-size="14">x₁</text><text x="88" y="78" font-style="italic" font-size="14">x₂</text>
+ <text x="266" y="91" font-style="italic">ωt</text>
+</svg>`,
+ finals:[3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Melyik összefüggés köti össze a két kitérést?',
+  opts:['A kétszeres szög szinusza: sin 2φ = 2·sin φ·cos φ, továbbá sin²φ + cos²φ = 1. Két egyenlet, két ismeretlen (x₀ és φ).',
+        'Kétszeres fázisnál kétszeres a kitérés, tehát x₂ = 2x₁ — az adatok ellentmondásosak.',
+        'Az amplitúdó a két kitérés összege: x₀ = x₁ + x₂.',
+        'A kitérés a fázissal egyenesen arányos, ezért x₀ = x₂.'],
+  correct:[0],ofb:{1:'A szinuszfüggvény nem lineáris: sin 2φ ≠ 2 sin φ.',2:'Az amplitúdó a legnagyobb kitérés, nem a kitérések összege.',3:'A kitérés a fázis szinuszával arányos, nem a fázissal.'},
+  hints:['Írd fel: x₁ = x₀·sin φ, x₂ = x₀·sin 2φ.','Oszd el a két egyenletet egymással.'],
+  expl:'x₂ / x₁ = 2·cos φ — a hányadosból azonnal adódik a fázis koszinusza.'},
+ {type:'symbolic',pts:4,q:'Fejezd ki cos φ-t a két kitéréssel!',lhs:'cos φ =',sym:['x1','x2'],ans:'x2/(2*x1)',
+  wrong:[{e:'x1/(2*x2)',m:'Fordítva osztottál: x₂ / x₁ = 2 cos φ.'},{e:'x2/x1',m:'Kimaradt a 2-es szorzó: sin 2φ = 2 sin φ cos φ.'}],
+  hints:['x₂ / x₁ = sin 2φ / sin φ.'],
+  expl:`cos φ = ${F('x₂','2x₁')} = 0,8`},
+ {type:'symbolic',pts:4,q:'Fejezd ki az amplitúdót x₁-gyel és x₂-vel!',lhs:'x₀ =',sym:['x1','x2'],ans:'2*x1^2/sqrt(4*x1^2-x2^2)',
+  wrong:[{e:'x1/(x2/(2*x1))',m:'x₁ = x₀·sin φ, nem x₀·cos φ. A szinuszt a koszinuszból kell kiszámolnod.'},{e:'2*x1^2/sqrt(4*x1^2+x2^2)',m:'sin φ = √(1 − cos²φ) — a gyök alatt kivonás van.'}],
+  hints:['sin φ = √(1 − cos²φ).','x₀ = x₁ / sin φ.'],
+  expl:`x₀ = ${F('2x₁²','√(4x₁² − x₂²)')}`},
+ {type:'numeric',pts:6,final:true,q:'Mekkora az amplitúdó?',lhs:'x₀ =',unit:'cm',val:8.333,tol:0.01,
+  wrong:[{v:6.25,m:'Ez x₁ / cos φ. A kitérés a szinusszal arányos: x₀ = x₁ / sin φ.'},{v:10,m:'A kétszeres fázis nem jelent kétszeres kitérést.'},{v:8,m:'Ez x₂; az amplitúdó ennél nagyobb (sin 2φ = 0,96 < 1).'},{v:13,m:'Az amplitúdó nem a kitérések összege.'}],
+  expl:'x₀ = 5 cm / 0,6 ≈ 8,3 cm (sin φ = 0,6, cos φ = 0,8).'},
+ {type:'condition',pts:2,q:'Milyen feltételnek kell teljesülnie x₂-re, hogy a feladatnak legyen megoldása (pozitív kitéréseknél)?',lhs:'x₂',sym:['x1'],rel:'<',ans:'2*x1',units:{x1:'m'},
+  wrong:[{e:'x1',m:'x₂ lehet nagyobb x₁-nél (itt is az). A korlát cos φ < 1-ből adódik.'}],
+  hints:['cos φ = x₂ / (2x₁) nem lehet 1-nél nagyobb.'],
+  expl:'x₂ < 2x₁, különben cos φ > 1 lenne. A mi adatainkkal 8 < 10, tehát rendben van.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a fázis és a kitérés között szinuszos a kapcsolat, ezért „kétszeres fázis” trigonometriai azonosságot jelent, nem kétszeres kitérést.</p><p>Gyakori hiba: x₁ / cos φ-vel számolni (6,25 cm), pedig a kitérés a szinusszal arányos.</p>'},
+
+{id:'z75',no:75,title:'Gördülő golyó a gömbhéjban',
+ units:{g:'m/s^2',R:'m',r:'m',m:'kg',v:'m/s'},
+ text:`<p>Egy <i>r</i> sugarú golyó csúszás nélkül gördülhet egy <i>R</i> sugarú gömbfelület belsejében (ábra).</p><p>Határozd meg a golyó kis rezgéseinek körfrekvenciáját!</p>`,
+ data:[['a golyó sugara','r'],['a gömbfelület sugara','R'],['mozgás','gördülés csúszás nélkül'],['tehetetlenségi nyomaték','I = (2/5)·m·r²']],
+ svg:`<svg viewBox="0 0 310 210" font-family="Nunito Sans, Arial, sans-serif" font-size="15">${AR('b1')}
+ <path d="M52.2,137.6 A160,160 0 0 0 257.8,137.6" fill="none" stroke="#0f5c63" stroke-width="4"/>
+ <g stroke="#0f5c63" stroke-width="1.2">${[0,1,2,3,4,5,6,7,8,9,10].map(i=>{const a=(-40+i*8)*Math.PI/180,x=155+160*Math.sin(a),y=15+160*Math.cos(a);return `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+8*Math.sin(a)).toFixed(1)}" y2="${(y+8*Math.cos(a)).toFixed(1)}"/>`}).join('')}</g>
+ <circle cx="155" cy="15" r="3" fill="#1e2a2b"/>
+ <line x1="155" y1="15" x2="155" y2="175" stroke="#8aa0a3" stroke-dasharray="5 4"/>
+ <line x1="155" y1="15" x2="196.4" y2="169.5" stroke="#1e2a2b" stroke-width="1.3"/>
+ <circle cx="191" cy="149.3" r="21" fill="#ffd9cf" stroke="#ff6b4a" stroke-width="2.5"/><circle cx="191" cy="149.3" r="2.5" fill="#1e2a2b"/>
+ <line x1="191" y1="149.3" x2="209" y2="138.5" stroke="#1e2a2b" stroke-width="1.3"/><text x="213" y="136" font-style="italic">r</text>
+ <text x="183" y="62" font-style="italic">R</text>
+ <path d="M155,65 A50,50 0 0 0 167.9,63.3" fill="none" stroke="#1e2a2b" stroke-width="1.3"/><text x="160" y="90" font-style="italic" font-size="14">φ</text>
+ <line x1="40" y1="30" x2="40" y2="72" stroke="#1e2a2b" stroke-width="2" marker-end="url(#b1)"/><text x="48" y="58" font-style="italic">g</text>
+</svg>`,
+ finals:[3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Hogyan kezdenél hozzá?',
+  opts:['Dinamikával: a golyó középpontjának haladó mozgására mg sin φ − F<sub>s</sub> = ma, a forgására F<sub>s</sub>·r = I·β, és gördülésnél a = β·r.',
+        'Energiával: a mozgási energia a haladó és a forgó mozgás energiájának összege, a helyzeti energia mg(R − r)(1 − cos φ); a kettő összege állandó.',
+        'Matematikai ingaként, R hosszúságú fonállal: ω = √(g / R).',
+        'A súrlódás elhanyagolható, ezért a golyó úgy mozog, mint egy csúszó pont.'],
+  correct:[0,1],ofb:{2:'A golyó középpontja R − r sugarú körön mozog, és a forgás is energiát tárol.',3:'A gördüléshez éppen a tapadási súrlódás kell; ez lassítja a golyót.'},
+  okfb:{0:'Jó út! Ugyanoda vezet az energiamegmaradás is.',1:'Jó út! Ugyanoda vezet a dinamika is. Itt az energiás utat követjük.'},
+  hints:['A golyó két mozgást végez egyszerre: halad és forog.'],
+  expl:'Mindkét út célra vezet; a lényeg, hogy a forgó mozgást is figyelembe kell venni.'},
+ {type:'choice',pts:3,q:'Mekkora sugarú körpályán mozog a golyó középpontja?',opts:['R','R − r','R + r','r'],correct:[1],
+  ofb:{0:'A golyó a felületen gördül, a középpontja r-rel beljebb van.',2:'A golyó belül van, nem kívül.',3:'r a golyó saját sugara.'},
+  expl:'A középpont pályája R − r sugarú kör; ez az „inga hossza”.'},
+ {type:'symbolic',pts:5,q:'Mekkora a gördülő golyó teljes mozgási energiája, ha a középpontjának sebessége <i>v</i>?',lhs:'E<sub>m</sub> =',sym:['m','v'],ans:'7*m*v^2/10',
+  wrong:[{e:'m*v^2/2',m:'Kimaradt a forgási energia: ½·I·ω², ahol ω = v / r.'},{e:'9*m*v^2/10',m:'A forgási energiánál is van ½: ½·(2/5)m r²·(v/r)² = (1/5)m v².'},{e:'7*m*v^2/5',m:'Ellenőrizd a ½-es szorzókat.'}],
+  hints:['E<sub>m</sub> = ½mv² + ½Iω², I = (2/5)mr², ω = v / r.'],
+  expl:'E<sub>m</sub> = ½mv² + ⅕mv² = (7/10)mv² — a golyó „tehetetlenebb”, mint egy csúszó pont.'},
+ {type:'symbolic',pts:6,final:true,q:'Mekkora a kis rezgések körfrekvenciája?',lhs:'ω =',sym:['g','R','r'],ans:'sqrt(5*g/(7*(R-r)))',
+  wrong:[{e:'sqrt(g/(R-r))',m:'Ez egy csúszó pontra lenne igaz. A gördülés miatt a tehetetlenség 7/5-szörös.'},{e:'sqrt(5*g/(7*R))',m:'A középpont R − r sugarú pályán mozog.'},{e:'sqrt(g/R)',m:'Két hiba: a forgást is figyelembe kell venni, és a pálya sugara R − r.'},{e:'sqrt(7*g/(5*(R-r)))',m:'Fordítva: a nagyobb tehetetlenség lassítja a rezgést, ω kisebb lesz.'}],
+  hints:['Energia: (7/10)m(R − r)²·φ̇² + ½mg(R − r)φ² = állandó.','Hasonlítsd össze az ½·m<sub>ef</sub>·ẋ² + ½·k<sub>ef</sub>·x² alakkal.'],
+  expl:`ω = √(${F('5g','7(R − r)')})`},
+ {type:'limit',pts:0,q:'<b>Ellenőrzés.</b> Mennyi lenne ω, ha a felület tökéletesen sima lenne, és a golyó forgás nélkül csúszna?',
+  opts:['ω = √(g / (R − r)), mint egy R − r hosszúságú matematikai ingánál.','Ugyanannyi, mert a súrlódás nem végez munkát.','Nulla, mert súrlódás nélkül nincs visszatérítő erő.'],correct:[0],
+  ofb:{1:'A súrlódás valóban nem végez munkát, de a forgás nélkül nincs forgási energia, így más a tehetetlenség.',2:'A visszatérítő erő a nehézségi erő érintő irányú összetevője.'},
+  expl:'A gördülés √(5/7)-szeresére csökkenti a körfrekvenciát.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: gördülő testnél a mozgási energiában a forgás is szerepel, ezért a golyó tehetetlensége (7/5)·m. A középpont pályájának sugara R − r.</p><p>Gyakori hibák: matematikai ingaként számolni, vagy R-et írni R − r helyett.</p>'},
+
+{id:'z83',no:83,title:'Proton az elektronnyalábban',
+ units:{e:'C',I:'A',eps0:'F/m',m:'kg',S:'m^2',v:'m/s',n:'1/m^3',x:'m'},
+ text:`<p>Határozd meg egy homogén elektronnyaláb által befogott proton transzverzális (a nyaláb tengelyére merőleges) rezgéseinek körfrekvenciáját! A nyalábban folyó áram erőssége 1000 A, a nyaláb keresztmetszete 3,14·10⁻⁶ m², az elektronok sebessége közel a fénysebességgel egyenlő.</p>`,
+ data:[['áramerősség','I = 1000 A'],['keresztmetszet','S = 3,14·10⁻⁶ m²'],['az elektronok sebessége','v ≈ c = 3·10⁸ m/s'],['állandók','e = 1,6·10⁻¹⁹ C, m<sub>p</sub> = 1,67·10⁻²⁷ kg, ε₀ = 8,85·10⁻¹² F/m']],
+ svg:`<svg viewBox="0 0 310 200" font-family="Nunito Sans, Arial, sans-serif" font-size="15">${AR('b2')}
+ <rect x="30" y="60" width="250" height="80" fill="#e3f0f1" stroke="#0f5c63" stroke-width="2"/>
+ <line x1="18" y1="100" x2="295" y2="100" stroke="#8aa0a3" stroke-dasharray="6 4"/>
+ <g fill="#0f5c63">${[[60,75],[95,122],[112,84],[170,125],[210,78],[250,118],[75,128],[235,70]].map(p=>`<text x="${p[0]}" y="${p[1]}" font-size="16">−</text>`).join('')}</g>
+ <line x1="40" y1="45" x2="110" y2="45" stroke="#1e2a2b" stroke-width="2" marker-end="url(#b2)"/><text x="48" y="36" font-style="italic">v, I</text>
+ <circle cx="160" cy="72" r="7" fill="#ff6b4a"/><text x="155.5" y="76.5" fill="#fff" font-size="12" font-weight="700">+</text>
+ <line x1="160" y1="81" x2="160" y2="96" stroke="#ff6b4a" stroke-width="2" marker-end="url(#b2)"/><text x="141" y="92" font-style="italic" font-size="14">F</text>
+ <line x1="180" y1="100" x2="180" y2="72" stroke="#1e2a2b" stroke-width="1.3"/><text x="185" y="91" font-style="italic" font-size="14">x</text>
+ <text x="296" y="176" font-size="14" text-anchor="end">keresztmetszet: S</text>
+</svg>`,
+ finals:[3,4],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Miért rezeg a proton a nyalábban?',
+  opts:['A nyaláb egyenletesen töltött, negatív henger. Gauss-tétel szerint a belsejében a tér a tengelytől mért távolsággal arányos és a tengely felé húzza a protont — ez lineáris visszatérítő erő, tehát harmonikus rezgés.',
+        'A nyaláb mágneses tere tartja a protont, a Lorentz-erő a visszatérítő erő.',
+        'A henger belsejében az elektromos tér nulla, a proton egyenletesen mozog.',
+        'A tér úgy viselkedik, mint egy töltött egyenes tere, 1/x szerint csökken.'],
+  correct:[0],ofb:{1:'A proton (közelítőleg) nyugszik, így nem hat rá Lorentz-erő; az elektromos vonzás a döntő.',2:'Ez vezető hengerre igaz; itt a töltés a térfogatban egyenletesen oszlik el.',3:'Ez a nyalábon kívül igaz; belül csak az x sugarú hengerbe zárt töltés számít.'},
+  hints:['Vegyél fel egy x sugarú, l hosszúságú, a nyalábbal koaxiális Gauss-hengert.'],
+  expl:'Térfogatban egyenletesen eloszló töltés belsejében a tér a középponttól mért távolsággal nő — ez adja a „rugót”.'},
+ {type:'symbolic',pts:3,q:'Mekkora az elektronok koncentrációja a nyalábban?',lhs:'n =',sym:['I','e','S','v'],ans:'I/(e*S*v)',
+  wrong:[{e:'I/(e*S)',m:'Nézd meg a dimenziót: az I = n·e·S·v összefüggésből kell kifejezned n-et.'},{e:'I*e/(S*v)',m:'Az e-vel osztani kell: I = n·e·S·v.'}],
+  hints:['Az áramerősség: I = n·e·S·v.'],
+  expl:`n = ${F('I','e·S·v')}`},
+ {type:'symbolic',pts:4,q:'Mekkora az elektromos térerősség a tengelytől <i>x</i> távolságban (a nyalábon belül)?',lhs:'E =',sym:['n','e','x','eps0'],ans:'n*e*x/(2*eps0)',
+  wrong:[{e:'n*e*x/eps0',m:'Gauss-tétel: E·2πx·l = n·e·πx²·l / ε₀ — a 2-es szorzó a palástból jön.'},{e:'n*e*x/(3*eps0)',m:'Ez gömbre lenne igaz. Hengernél a palást területe 2πxl.'}],
+  hints:['E·(2πx·l) = Q<sub>belül</sub> / ε₀, ahol Q<sub>belül</sub> = n·e·πx²·l.'],
+  expl:`E = ${F('n·e·x','2ε₀')} — a tengelytől mért távolsággal arányos.`},
+ {type:'symbolic',pts:5,final:true,q:'Mekkora a proton rezgésének körfrekvenciája? (A proton tömegét <span class="m">m</span>-mel, ε₀-t <span class="m">eps0</span>-val jelöld.)',lhs:'ω =',sym:['I','e','eps0','m','S','v'],ans:'sqrt(I*e/(2*eps0*m*S*v))',
+  wrong:[{e:'sqrt(I*e/(eps0*m*S*v))',m:'Ellenőrizd a térerősséget: E = n·e·x / (2ε₀).'},{e:'sqrt(I/(2*eps0*m*S*v))',m:'Nézd meg a dimenziót: az erő F = e·E, és n-ben 1/e van — az egyik e megmarad.'}],
+  hints:['F = −e·E = −k·x, ahol k = n·e² / (2ε₀).','ω = √(k / m), és helyettesítsd be n-et.'],
+  expl:`ω = √(${F('I·e','2ε₀·m·S·v')})`},
+ {type:'numeric',pts:4,final:true,q:'Számítsd ki a körfrekvenciát! (Normálalakban is beírhatod, pl. <span class="m">3.5e7</span> vagy <span class="m">3.5*10^7</span>.)',lhs:'ω ≈',unit:'1/s',val:2.4e9,tol:0.03,
+  wrong:[{v:3.39e9,m:'√2-vel nagyobb a helyes értéknél: elveszett a 2-es szorzó a térerősségből.'}],
+  expl:'ω ≈ 2,4·10⁹ s⁻¹ — gigahertzes nagyságrendű rezgés.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: térfogatban egyenletesen töltött henger belsejében a tér a tengelytől mért távolsággal arányos (Gauss-tétel), ezért a befogott ellentétes töltésű részecske harmonikusan rezeg.</p><p>Gyakori hibák: a 2ε₀ helyett ε₀-t írni, és a koncentrációt v nélkül számolni az áramerősségből.</p>'},
+
+{id:'z86',no:86,title:'Ballisztikus inga',
+ units:{m:'kg',M:'kg',v:'m/s',l:'m',g:'m/s^2'},
+ text:`<p>Egy két nyújthatatlan, 1 m hosszú fonálon függő, 20 kg tömegű testbe 500 m/s sebességű, 10 g tömegű lövedék csapódik, és benne marad (ábra). Ütközés előtt a test nyugalomban van az egyensúlyi helyzetében.</p><p>Határozd meg az ütközés utáni rezgés periódusidejét és amplitúdóját! A közegellenállás elhanyagolható; g = 9,81 m/s².</p>`,
+ data:[['a test tömege','M = 20 kg'],['a lövedék tömege és sebessége','m = 10 g, v = 500 m/s'],['a fonalak hossza','l = 1 m'],['nehézségi gyorsulás','g = 9,81 m/s²']],
+ svg:`<svg viewBox="0 0 310 210" font-family="Nunito Sans, Arial, sans-serif" font-size="15">${AR('b3')}
+ <line x1="80" y1="25" x2="270" y2="25" stroke="#1e2a2b" stroke-width="2.5"/>
+ <g stroke="#1e2a2b" stroke-width="1.2">${Array.from({length:19},(_,i)=>`<line x1="${84+i*10}" y1="25" x2="${78+i*10}" y2="16"/>`).join('')}</g>
+ <line x1="125" y1="25" x2="125" y2="150" stroke="#0f5c63" stroke-width="2"/><line x1="235" y1="25" x2="235" y2="150" stroke="#0f5c63" stroke-width="2"/>
+ <rect x="115" y="150" width="130" height="26" fill="#cfe6e8" stroke="#0f5c63" stroke-width="2"/><text x="173" y="168" font-style="italic">M</text>
+ <line x1="250" y1="25" x2="250" y2="150" stroke="#8aa0a3"/><text x="256" y="92" font-style="italic">l</text>
+ <circle cx="40" cy="163" r="5" fill="#ff6b4a"/><text x="22" y="150" font-style="italic">m</text>
+ <line x1="52" y1="163" x2="100" y2="163" stroke="#ff6b4a" stroke-width="2" marker-end="url(#b3)"/><text x="68" y="190" font-style="italic">v</text>
+</svg>`,
+ finals:[2,5],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Milyen szakaszokra bontod a folyamatot?',
+  opts:['1) Rugalmatlan ütközés: a lendület megmarad, az energia nem. 2) Utána a test l hosszúságú matematikai ingaként rezeg; az ütközés utáni sebesség a rezgés maximális sebessége.',
+        'Az egész folyamatban megmarad a mechanikai energia, így a lövedék mozgási energiájából számolható az amplitúdó.',
+        'A két fonál miatt a test nem rezeghet, csak halad.',
+        'A lendület az egész folyamatban megmarad, a rezgés közben is.'],
+  correct:[0],ofb:{1:'A lövedék benne marad: rugalmatlan ütközés, ahol a mozgási energia nagy része hővé alakul.',2:'A két párhuzamos fonál miatt a test nem fordul el, de ingaként leng (haladó mozgás körív mentén).',3:'Rezgés közben a fonálerő és a nehézségi erő is hat, a lendület változik.'},
+  hints:['Mi marad meg rugalmatlan ütközésnél?'],
+  expl:'Ütközésnél lendületmegmaradás, utána rezgés — két külön törvény két külön szakaszra.'},
+ {type:'symbolic',pts:2,q:'Írd fel a rezgés periódusidejét!',lhs:'T =',sym:['l','g'],ans:'2*pi*sqrt(l/g)',
+  wrong:[{e:'2*pi*sqrt(g/l)',m:'Fordítva: a hosszabb inga lassabban leng, T ∝ √l.'},{e:'2*pi*sqrt(l/(2*g))',m:'A két fonál nem változtat a lengésidőn: a test minden pontja l sugarú köríven mozog.'}],
+  expl:'T = 2π√(l / g) — a test tömege nem számít.'},
+ {type:'numeric',pts:3,final:true,q:'Mekkora a periódusidő?',lhs:'T =',unit:'s',val:2.006,tol:0.02,
+  wrong:[{v:0.5,m:'Ellenőrizd a képletet: T = 2π√(l / g).'}],
+  expl:'T ≈ 2,0 s'},
+ {type:'symbolic',pts:4,q:'Mekkora a test sebessége közvetlenül az ütközés után?',lhs:'V =',sym:['m','v','M'],ans:'m*v/(M+m)',alt:['m*v/M'],
+  wrong:[{e:'v*sqrt(m/(M+m))',m:'Ez energiamegmaradásból jönne, de rugalmatlan ütközésnél az energia nem marad meg.'},{e:'M*v/(M+m)',m:'A lövedék lendülete m·v.'}],
+  hints:['m·v = (M + m)·V.'],
+  expl:`V = ${F('m·v','M + m')} ≈ 0,25 m/s (mivel m ≪ M, jó közelítés V ≈ m·v / M is).`},
+ {type:'symbolic',pts:4,q:'Fejezd ki az amplitúdót!',lhs:'x₀ =',sym:['m','v','M','l','g'],ans:'m*v/(M+m)*sqrt(l/g)',alt:['m*v/M*sqrt(l/g)'],
+  wrong:[{e:'m*v/(M+m)*sqrt(g/l)',m:'v<sub>max</sub> = x₀·ω, tehát x₀ = V / ω = V·√(l / g).'},{e:'(m*v/(M+m))^2/(2*g)',m:'Ez az emelkedési magasság, nem a vízszintes amplitúdó.'}],
+  hints:['Az egyensúlyi helyzetben a sebesség maximális: V = x₀·ω.'],
+  expl:`x₀ = ${F('V','ω')} = V·√(${F('l','g')})`},
+ {type:'numeric',pts:4,final:true,q:'Mekkora az amplitúdó centiméterben?',lhs:'x₀ ≈',unit:'cm',val:7.98,tol:0.02,
+  wrong:[{v:356.9,m:'Energiamegmaradással számoltál az ütközésnél — rugalmatlan ütközésnél csak a lendület marad meg.'},{v:0.0798,m:'Ez méterben van; centiméterben kérjük.'},{v:0.32,m:'Ez a magasság (cm-ben) vagy rossz képlet: x₀ = V·√(l / g).'}],
+  expl:'x₀ ≈ 8 cm. Ez kicsi a fonál hosszához képest, tehát a kis rezgések közelítése jogos.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a folyamat két szakaszra bomlik — rugalmatlan ütközés (lendületmegmaradás), majd harmonikus rezgés, amelyben az ütközés utáni sebesség a maximális sebesség.</p><p>Gyakori hiba: az ütközésre energiamegmaradást írni, ami több méteres „amplitúdót” ad.</p>'},
+
+{id:'z98',no:98,title:'Két golyó rugóval',
+ units:{m:'kg',k:'N/m',g:'m/s^2',v:'m/s'},
+ text:`<p>Két golyó, amelyek tömege <i>m</i> és 2<i>m</i>, egy <i>k</i> rugóállandójú rugóval van összekötve, és ideálisan sima vízszintes felületen fekszik.</p><p>a) A golyókra egyenlő nagyságú, <i>mg</i> erősségű erők hatnak, amelyek a rugót maximálisan összenyomják. Egy pillanatban megszűnik ezeknek az erőknek a hatása. Hogyan mozognak ezután a golyók?</p><p>b) A kisebb golyót a golyók középpontját összekötő egyenes mentén <i>v</i> sebességgel mozgó, <i>m</i> tömegű szem találja el. Az ütközést tökéletesen rugalmatlannak tekintve határozd meg a golyók rezgésének periódusidejét és amplitúdóját!</p>`,
+ data:[['tömegek','m és 2m'],['rugóállandó','k'],['a) összenyomó erők','mg, mg'],['b) a becsapódó szem','m, v']],
+ svg:`<svg viewBox="0 0 310 170" font-family="Nunito Sans, Arial, sans-serif" font-size="15">${AR('b4')}
+ <line x1="15" y1="120" x2="295" y2="120" stroke="#1e2a2b" stroke-width="2"/>
+ <circle cx="95" cy="101" r="19" fill="#ffd9cf" stroke="#ff6b4a" stroke-width="2.5"/><text x="88" y="106" font-style="italic">m</text>
+ <circle cx="225" cy="94" r="26" fill="#cfe6e8" stroke="#0f5c63" stroke-width="2.5"/><text x="212" y="100" font-style="italic">2m</text>
+ <path d="M114,101 ${Array.from({length:10},(_,i)=>`L${120+i*8},${i%2?93:109}`).join(' ')} L199,101" fill="none" stroke="#1e2a2b" stroke-width="1.8"/>
+ <text x="150" y="85" font-style="italic">k</text>
+ <circle cx="28" cy="101" r="5" fill="#ff6b4a"/><line x1="38" y1="101" x2="70" y2="101" stroke="#ff6b4a" stroke-width="2" marker-end="url(#b4)"/><text x="44" y="92" font-style="italic">v</text>
+ <text x="26" y="150" font-size="13">b) becsapódó szem (m)</text>
+</svg>`,
+ finals:[3,4,6,7],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Mi egyszerűsíti a feladatot, miután a külső erők megszűnnek?',
+  opts:['A rendszerre nem hat vízszintes külső erő, ezért a tömegközéppont nyugalomban marad (vagy egyenletesen mozog). Minden golyó úgy rezeg, mintha a rugó tömegközépponti pontjához lenne rögzítve.',
+        'A nehezebb golyó nyugalomban marad, csak a könnyebb rezeg.',
+        'Mindkét golyó √(k / m) körfrekvenciával rezeg, mintha falhoz lennének rögzítve.',
+        'A golyók egyenletesen távolodnak egymástól.'],
+  correct:[0],ofb:{1:'A rugó mindkét golyóra ugyanakkora erővel hat, így mindkettő mozog.',2:'Itt nincs fal; a „rögzített” pont a tömegközéppont, és a rugó ott két részre oszlik.',3:'A rugó visszahúzza őket, rezgés jön létre.'},
+  hints:['Mekkora a rendszerre ható eredő külső erő?'],
+  expl:'Két test + rugó: tömegközéppont + relatív rezgés. A relatív rezgés körfrekvenciája √(k / μ), ahol μ = m₁m₂ / (m₁ + m₂).'},
+ {type:'symbolic',pts:2,q:'a) Mekkora a rugó összenyomódása a külső erők megszűnésének pillanatában?',lhs:'Δl =',sym:['m','g','k'],ans:'m*g/k',
+  wrong:[{e:'2*m*g/k',m:'A rugóban mg nagyságú erő ébred (mindkét végén mg), nem 2mg.'}],
+  hints:['Egyensúlyban a rugóerő egyenlő a végére ható külső erővel.'],
+  expl:'Δl = mg / k'},
+ {type:'symbolic',pts:4,q:'a) Mekkora a rezgés körfrekvenciája?',lhs:'ω =',sym:['k','m'],ans:'sqrt(3*k/(2*m))',
+  wrong:[{e:'sqrt(k/m)',m:'Itt egyik vég sincs rögzítve. A redukált tömeg μ = m·2m / 3m = 2m / 3.'},{e:'sqrt(k/(3*m))',m:'Nem az össztömeg, hanem a redukált tömeg számít.'},{e:'sqrt(k/(2*m))',m:'Ez a nehezebb golyó tömegével számolt érték. Használd a redukált tömeget.'}],
+  hints:['μ = m₁m₂ / (m₁ + m₂).','Másik út: a rugó rövidebb (l/3 hosszú) darabjának rugóállandója 3k.'],
+  expl:`ω = √(${F('3k','2m')}) — mindkét golyó ugyanazzal a körfrekvenciával rezeg.`},
+ {type:'symbolic',pts:3,final:true,q:'a) Mekkora a kisebb (<i>m</i> tömegű) golyó rezgésének amplitúdója?',lhs:'A₁ =',sym:['m','g','k'],ans:'2*m*g/(3*k)',
+  wrong:[{e:'m*g/k',m:'Ez a teljes összenyomódás; ez a két golyó között oszlik meg.'},{e:'m*g/(3*k)',m:'Felcserélted: a könnyebb golyó mozog többet (a tömegközéppont a nehezebbhez van közelebb).'},{e:'m*g/(2*k)',m:'Nem egyenlően oszlik meg: a tömegekkel fordított arányban.'}],
+  hints:['A tömegközéppont nem mozdul: m·A₁ = 2m·A₂, és A₁ + A₂ = Δl.'],
+  expl:'A₁ = (2/3)·mg / k'},
+ {type:'symbolic',pts:3,final:true,q:'a) Mekkora a nagyobb (2<i>m</i> tömegű) golyó rezgésének amplitúdója?',lhs:'A₂ =',sym:['m','g','k'],ans:'m*g/(3*k)',
+  wrong:[{e:'2*m*g/(3*k)',m:'Ez a kisebb golyóé. A nehezebb golyó kevesebbet mozog.'}],
+  expl:'A₂ = (1/3)·mg / k. A golyók ellentétes fázisban rezegnek, a tömegközéppont áll.'},
+ {type:'symbolic',pts:2,q:'b) Mekkora a kisebb golyó (és a benne maradó szem) sebessége közvetlenül az ütközés után?',lhs:'v₀ =',sym:['v'],ans:'v/2',
+  wrong:[{e:'v/4',m:'Az ütközés pillanatában a rugó még nem hat: csak a szem és a kisebb golyó vesz részt benne.'},{e:'v',m:'Rugalmatlan ütközésnél a közös sebesség kisebb: m·v = 2m·v₀.'}],
+  hints:['Lendületmegmaradás csak a szemre és a kisebb golyóra.'],
+  expl:'v₀ = v / 2; a nagyobb golyó ebben a pillanatban még nyugszik.'},
+ {type:'symbolic',pts:4,final:true,q:'b) Mekkora a rezgés periódusideje?',lhs:'T =',sym:['m','k'],ans:'2*pi*sqrt(m/k)',
+  wrong:[{e:'2*pi*sqrt(2*m/k)',m:'Most mindkét test tömege 2m; a redukált tömeg 2m·2m / 4m = m.'},{e:'2*pi*sqrt(2*m/(3*k))',m:'Ez az a) rész redukált tömegével számolt érték; az ütközés után a tömegek 2m és 2m.'}],
+  hints:['Az ütközés után két egyenlő, 2m tömegű test van a rugó két végén.'],
+  expl:'T = 2π√(m / k) — egyenlő tömegeknél a tömegközéppont a rugó közepén van, minden fél-rugó rugóállandója 2k.'},
+ {type:'symbolic',pts:4,final:true,q:'b) Mekkora az egyes golyók rezgésének amplitúdója (a tömegközépponthoz képest)?',lhs:'x₀ =',sym:['v','m','k'],ans:'v/4*sqrt(m/k)',
+  wrong:[{e:'v/2*sqrt(m/k)',m:'Ez a rugó legnagyobb összenyomódása; ez a két golyó között egyenlően oszlik meg.'},{e:'v/2*sqrt(2*m/k)',m:'Ellenőrizd a relatív sebességet (v/2) és a redukált tömeget (m).'}],
+  hints:['A relatív mozgás: x<sub>max</sub> = v<sub>rel</sub> / ω, ahol v<sub>rel</sub> = v / 2.','Minden golyóra x<sub>max</sub> fele jut.'],
+  expl:'x₀ = (v / 4)·√(m / k); közben a rendszer tömegközéppontja v / 4 sebességgel halad.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: két testből és rugóból álló szabad rendszerben a tömegközéppont mozgása és a relatív rezgés szétválik. A rezgés körfrekvenciája √(k / μ), az amplitúdók a tömegekkel fordítottan arányosak.</p><p>Gyakori hiba: úgy számolni, mintha az egyik golyó falhoz lenne rögzítve (ω = √(k / m)).</p>'},
+
+{id:'z99',no:99,title:'Rúd sínen, tekerccsel',
+ units:{B:'T',l:'m',L:'H',m:'kg',v0:'m/s',t:'s',x:'m'},
+ text:`<p>Párhuzamos vezető sínek végeit egy <i>L</i> induktivitású tekercs köti össze. A síneken súrlódás nélkül, az érintkezés megszakítása nélkül csúszhat egy <i>l</i> hosszúságú, <i>m</i> tömegű vezető rúd (ábra). A rendszer <i>B</i> indukciójú homogén mágneses térben van, amelynek indukcióvonalai merőlegesek a sínek síkjára. A <i>t</i> = 0 pillanatban a rúd az <i>x</i> = 0 helyen van, és <i>v</i><sub>0</sub> sebességet kap az <i>x</i> tengely mentén.</p><p>Határozd meg a rúd mozgástörvényét, <i>x</i>(<i>t</i>)-t! Az áramkör ellenállása elhanyagolható.</p>`,
+ data:[['induktivitás','L'],['a rúd hossza, tömege','l, m'],['mágneses indukció','B'],['kezdőfeltétel','x(0) = 0, v(0) = v₀']],
+ svg:`<svg viewBox="0 0 310 200" font-family="Nunito Sans, Arial, sans-serif" font-size="15">${AR('b5')}
+ <path d="M300,40H60V82M60,128V160H300" fill="none" stroke="#1e2a2b" stroke-width="2"/>
+ <path d="M60,82 ${[0,1,2,3].map(i=>`a8,6 0 1 1 0,11.5`).join(' ')}" fill="none" stroke="#0f5c63" stroke-width="2.2"/>
+ <text x="34" y="110" font-style="italic">L</text>
+ <line x1="170" y1="30" x2="170" y2="170" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round"/><text x="178" y="186" font-style="italic">m</text>
+ <line x1="180" y1="70" x2="225" y2="70" stroke="#1e2a2b" stroke-width="2" marker-end="url(#b5)"/><text x="196" y="62" font-style="italic">v</text>
+ <line x1="170" y1="100" x2="295" y2="100" stroke="#8aa0a3" stroke-dasharray="5 4" marker-end="url(#b5)"/><text x="284" y="92" font-style="italic">x</text>
+ ${X(110,100)}<text x="126" y="105" font-weight="600">B</text>
+ <text x="186" y="125" font-style="italic" font-size="14">l</text>
+</svg>`,
+ finals:[3,4],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Mi történik az áramkörben, amikor a rúd mozog?',
+  opts:['Ellenállás nélkül a rúdban indukált feszültség éppen a tekercs önindukciós feszültségével tart egyensúlyt: B·l·v = L·ΔI / Δt. Így az áram a rúd elmozdulásával arányos, és a rúdra x-szel arányos visszatérítő Ampère-erő hat.',
+        'Ellenállás nélkül végtelen nagy áram folyik, a rúd azonnal megáll.',
+        'A tekercs nem befolyásolja a mozgást, a rúd egyenletesen halad.',
+        'Az áram a sebességgel arányos, ezért a rúd exponenciálisan lassul, mint ellenállásnál.'],
+  correct:[0],ofb:{1:'A tekercs önindukciója nem engedi, hogy az áram ugrásszerűen megváltozzon.',2:'A rúdban áram folyik a mágneses térben, tehát erő hat rá.',3:'Ez R ellenállásnál lenne így (I = Blv / R). Itt az áram a sebesség integráljával, az elmozdulással arányos.'},
+  hints:['Írd fel Kirchhoff huroktörvényét: Σε = I·R = 0.'],
+  expl:'Az áramkörre: L·ΔI = B·l·Δx — az áram a fluxusváltozást „követi”.'},
+ {type:'symbolic',pts:3,q:'Mekkora az áram, amikor a rúd az <i>x</i> helyen van?',lhs:'I =',sym:['B','l','x','L'],ans:'B*l*x/L',
+  wrong:[{e:'L*x/(B*l)',m:'Rendezd át újra: L·I = B·l·x.'},{e:'B*l*x*L',m:'Az induktivitással osztani kell.'}],
+  hints:['L·ΔI = B·l·Δx, és kezdetben x = 0, I = 0.'],
+  expl:`I = ${F('B·l·x','L')}`},
+ {type:'symbolic',pts:4,q:'Mekkora a rúdra ható erő (előjellel, az <i>x</i> tengely irányát pozitívnak véve)?',lhs:'F =',sym:['B','l','x','L'],ans:'-B^2*l^2*x/L',
+  wrong:[{e:'B^2*l^2*x/L',m:'Az előjel fontos: Lenz törvénye szerint az erő a mozgást fékezi, a kitéréssel ellentétes irányú.'},{e:'-B*l*x/L',m:'Az Ampère-erő F = I·l·B — még egy B·l szorzó kell.'}],
+  hints:['F = −I·l·B.'],
+  expl:`F = −${F('B²·l²','L')}·x — ez pontosan egy D = B²l² / L „rugóállandójú” rugó ereje.`},
+ {type:'symbolic',pts:5,final:true,q:'Mekkora a rúd rezgésének körfrekvenciája?',lhs:'ω =',sym:['B','l','m','L'],ans:'B*l/sqrt(m*L)',
+  wrong:[{e:'B*l*sqrt(m*L)',m:'Nézd meg a dimenziót: ω = √(D / m), D = B²l² / L.'},{e:'B^2*l^2/(m*L)',m:'Ez ω² — vonj gyököt.'}],
+  hints:['ω = √(D / m), ahol D = B²l² / L.'],
+  expl:`ω = ${F('B·l','√(m·L)')}`},
+ {type:'symbolic',pts:5,final:true,q:'Írd fel a rúd mozgástörvényét!',lhs:'x(t) =',sym:['v0','B','l','m','L','t'],ans:'v0*sqrt(m*L)/(B*l)*sin(B*l*t/sqrt(m*L))',
+  wrong:[{e:'v0*sqrt(m*L)/(B*l)*cos(B*l*t/sqrt(m*L))',m:'A t = 0 pillanatban x = 0 — ezt a szinusz teljesíti, nem a koszinusz.'},{e:'v0*sin(B*l*t/sqrt(m*L))',m:'Az amplitúdó nem v₀: x₀ = v₀ / ω.'},{e:'v0*B*l/sqrt(m*L)*sin(B*l*t/sqrt(m*L))',m:'Az amplitúdó v₀ / ω, nem v₀·ω.'}],
+  hints:['x(t) = x₀·sin ωt, mert x(0) = 0.','A kezdősebesség v₀ = x₀·ω.'],
+  expl:`x(t) = ${F('v₀·√(m·L)','B·l')}·sin(${F('B·l','√(m·L)')}·t)`},
+ {type:'choice',pts:0,q:'<b>Energia.</b> Hová kerül a rúd mozgási energiája, amikor a rúd a szélső helyzetben megáll?',
+  opts:['A tekercs mágneses terébe: ½·L·I² — mint az LC-rezgőkörben a kondenzátor és a tekercs között.','Hővé alakul a vezetékekben.','A mágneses tér munkát végez, és az energia elvész.'],correct:[0],
+  ofb:{1:'Az ellenállás nulla, nincs Joule-hő.',2:'A rendszer veszteségmentes, a rezgés csillapítatlan.'},
+  expl:'½mv² ⇄ ½LI²: mechanikai és mágneses energia periodikusan alakul át egymásba.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: ellenállás nélküli, tekercses áramkörben az áram az elmozdulással arányos (L·I = B·l·x), így az Ampère-erő rugóerőként viselkedik, és a rúd harmonikusan rezeg.</p><p>Gyakori hibák: az előjel elhagyása (Lenz) és a koszinuszos megoldás, amely nem teljesíti az x(0) = 0 feltételt.</p>'}
+];
+
+
+function app(){return{
+ P,cur:0,S:[],
+ init(){this.S=P.map(p=>({mode:'c',done:false,review:false,compScore:null,st:p.steps.map(()=>this.blank()),comp:p.finals.map(()=>this.blank())}))},
+ blank(){return{in:'',rel:'',sel:null,ok:false,gave:false,fb:'',tries:0,h:0,pts:0}},
+ fmt(x){return(Math.round(x*10)/10).toString().replace('.',',')},
+ items(pi){const p=P[pi],S=this.S[pi];
+  if(S.mode==='c')return p.finals.map((k,j)=>({key:'c'+k,st:p.steps[k],s:S.comp[j],label:'Végeredmény',comp:true}));
+  const out=[];for(let k=0;k<p.steps.length;k++){const s=S.st[k];out.push({key:'g'+k,st:p.steps[k],s,label:(k+1)+'. lépés'});if(!(s.ok||s.gave)&&!S.review)break}
+  return out},
+ total(){return this.S.reduce((a,S)=>a+(S.compScore!=null?S.compScore:0),0)+this.S.reduce((a,S)=>a+(S.compScore==null?S.st.reduce((b,s)=>b+(s.ok?s.pts:0),0):0),0)},
+ norm(t){return t.replace(/·|×/g,'*').replace(/,/g,'.').replace(/ε/g,'eps').replace(/ω/g,'omega').replace(/α/g,'alpha').replace(/Δ/g,'').replace(/\btg\(/g,'tan(').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3')},
+ vars(n){const s=new Set();n.traverse((x,path,par)=>{if(x.isSymbolNode&&!(par&&par.isFunctionNode&&par.fn===x))s.add(x.name)});return[...s]},
+ equiv(a,b,syms){let ok=0;for(let t=0;t<40&&ok<6;t++){const sc={};syms.forEach(v=>sc[v]=0.5+Math.random()*2.5);let x,y;
+   try{y=b.evaluate(sc)}catch(e){continue}if(typeof y!=='number'||!isFinite(y))continue;
+   try{x=a.evaluate(sc)}catch(e){return false}
+   if(typeof x!=='number'||!isFinite(x)||Math.abs(x-y)>1e-7*Math.max(1,Math.abs(y)))return false;ok++}return ok>0},
+ dim(n,syms,U){const sc={};syms.forEach(v=>sc[v]=U[v]?math.unit(1+Math.random(),U[v]):1.1+Math.random()*.3);try{return n.evaluate(sc)}catch(e){return'ERR'}},
+ dimMsg(u,e){if(u==='ERR')return'A kifejezésed különböző dimenziójú mennyiségeket ad össze vagy von ki — nézd meg tagonként.';
+  const isU=x=>x&&x.type==='Unit';if(isU(u)&&isU(e)?u.equalBase(e):(!isU(u)&&!isU(e)))return'';
+  const nm=[['V/m','elektromos térerősség'],['1/m^3','koncentráció'],['V','feszültség'],['W','teljesítmény'],['J','energia'],['m/s','sebesség'],['s','idő'],['A','áramerősség'],['T','mágneses indukció'],['C','töltés'],['1/s','szögsebesség'],['Wb','mágneses fluxus'],['m','hossz'],['N','erő']];
+  const f=isU(e)?nm.find(n=>math.unit(1,n[0]).equalBase(e)):null;
+  return isU(e)?'A kifejezésed nem '+(f?f[1]:'a keresett mennyiség')+' dimenziójú — valahol hiányzik vagy fölösleges egy tényező.':'Az eredménynek dimenzió nélkülinek kellene lennie — valahol hiányzik vagy fölösleges egy tényező.'},
+ check(pi,it){const st=it.st,s=it.s,p=P[pi];s.fb='';
+  if(['choice','limit'].includes(st.type)){
+   if(st.correct.includes(s.sel)){s.fb='Helyes!';this.pass(pi,it)}else{s.tries++;s.fb=(st.ofb||{})[s.sel]||'Nem ez, gondold át újra.';this.after(it)}return}
+  if(st.type==='numeric'){let x;try{x=math.evaluate(this.norm(s.in))}catch(e){x=NaN}if(typeof x!=='number'||isNaN(x)){s.fb='Írj be egy számot.';return}if(Math.abs(x-st.val)<=st.tol*Math.abs(st.val)){s.fb='Helyes!';this.pass(pi,it);return}s.tries++;const w=(st.wrong||[]).find(w=>Math.abs(x-w.v)<=0.02*Math.abs(w.v));s.fb=w?w.m:'Nem helyes. Ellenőrizd a számolást és a mértékegységet.';this.after(it);return}
+  if(st.type==='condition'&&!s.rel){s.fb='Válaszd ki a reláció jelét.';return}
+  let n;try{n=math.parse(this.norm(s.in))}catch(e){s.fb='Nem tudom értelmezni a kifejezést — ellenőrizd a zárójeleket és a jeleket.';return}
+  const bad=this.vars(n).filter(v=>v!=='pi'&&!st.sym.includes(v));
+  if(bad.length){s.fb='Ismeretlen jelölés: <b>'+bad.join(', ')+'</b>. Használható: '+st.sym.join(', ')+'.';return}
+  const ans=math.parse(st.ans);
+  if(this.equiv(n,ans,st.sym)||(st.alt||[]).some(a=>this.equiv(n,math.parse(a),st.sym))){if(st.type==='condition'&&s.rel!==st.rel){s.tries++;s.fb='A határérték jó, de a reláció iránya nem.';this.after(it);return}
+   s.fb='Helyes!';this.pass(pi,it);return}
+  s.tries++;const w=(st.wrong||[]).find(w=>this.equiv(n,math.parse(w.e),st.sym));
+  s.fb=w?w.m:(this.dimMsg(this.dim(n,st.sym,st.units||p.units),this.dim(ans,st.sym,st.units||p.units))||'A dimenzió rendben van, de a kifejezés nem helyes.');
+  this.after(it)},
+ after(it){if(it.comp){it.s.fb+='<br><i>Verseny módban nincs tipp — a „Bontsd lépésekre” gombbal vezetett megoldásra válthatsz.</i>';return}
+  if(it.s.tries>=3&&it.s.h===0&&it.st.hints)it.s.h=1},
+ pass(pi,it){const s=it.s,S=this.S[pi];s.ok=true;
+  if(it.comp){if(S.comp.every(c=>c.ok)){S.done=true;S.compScore=Math.max(0,20-2*S.comp.reduce((a,c)=>a+c.tries,0))}return}
+  if(S.review){s.pts=0;return}
+  s.pts=Math.max(0,it.st.pts*(1-0.3*s.h-0.1*Math.min(s.tries,4)));this.fin(pi)},
+ giveUp(pi,it){const st=it.st;it.s.gave=true;it.s.pts=0;
+  it.s.fb='Megoldás: '+(st.type==='numeric'?String(st.val).replace('.',',')+' '+st.unit:st.ans?'<span class="m">'+(st.rel?'F '+st.rel+' ':'')+st.ans+'</span>':st.opts.filter((_,k)=>st.correct.includes(k)).join('<br>'));this.fin(pi)},
+ fin(pi){const p=P[pi],S=this.S[pi];if(S.st.every(s=>s.ok||s.gave)){S.done=true;
+  const tot=p.steps.reduce((a,st)=>a+st.pts,0),got=S.st.reduce((a,s)=>a+(s.ok?s.pts:0),0);S.compScore=20*got/tot}}
+}}
+</script>
+</body>
+</html>

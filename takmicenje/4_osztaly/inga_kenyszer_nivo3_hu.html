@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inga és kényszerrezgések – versenyfeladatok</title>
+<meta name="claude:search" content="Interaktív fizikagyakorló versenyfeladatokkal a matematikai inga, a csillapodó és a kényszerrezgések, valamint a rezgések összetételének témaköréből, magyar nyelven. A tanuló beírja a végeredményt, vagy lépésenként oldja meg a feladatot tippekkel, kifejezés-ellenőrzéssel és pontozással. Bordó és égszínkék színek, csillapodó rezgésgörbék, forgóvektor-ábrák és Lissajous-jellegű vázlatok.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.1/lib/browser/math.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js"></script>
+<style>
+/* VOICE: nyugodt, pontos versenyfüzet középiskolásoknak
+   IDEA: rezgésmérő napló — csillapodó görbe a fejlécben, tiszta kártyák
+   PICTURE: pontos SVG-vázlat minden feladat mellett
+   COLOUR and TYPE: bordó alapszín, égszínkék kiemelés, Outfit + Atkinson Hyperlegible
+   LAYOUT: szöveg + ábra, alatta a lépések kártyái */
+:root{color-scheme:light;--bg:#f8f6f9;--card:#fff;--ink:#24151b;--pl:#7a1f3d;--pl2:#f5e6ec;--mu:#2b9ed8;--mu2:#e3f3fc;--ok:#22744a;--bad:#b3261e;--mut:#6b5a62;--line:#e3d6dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",sans-serif;overflow-x:clip}
+header{background:var(--pl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cpath d='M0,50 C25,-5 50,-5 75,50 S125,95 150,50 S195,15 215,50 S250,78 265,50 S295,32 305,50 S330,62 340,50 S365,44 400,50' fill='none' stroke='%232b9ed8' stroke-width='4' opacity='.55'/%3E%3C/svg%3E") right center/420px 100% no-repeat;color:#fff;padding:24px max(5vw,16px) 20px}
+header h1{font:800 clamp(1.5rem,3.2vw,2.1rem)/1.1 "Outfit",sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.85}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(3vw,14px)}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+nav button{font:700 1rem "Atkinson Hyperlegible";min-height:44px;border:0;border-bottom:3px solid var(--line);background:transparent;color:var(--pl);padding:6px 14px;border-radius:0;cursor:pointer}
+nav button.on{border-bottom-color:var(--mu);color:var(--ink)}
+nav .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:var(--line)}
+nav .d.ok{background:var(--mu)}
+.score{margin-left:auto;font:500 .95rem "JetBrains Mono";background:var(--mu2);border:2px solid var(--mu);padding:8px 14px;border-radius:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:0 2px 0 var(--line);padding:20px 22px 20px 34px;margin-bottom:16px;position:relative}
+.card::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid #b9def3}
+.card h2{font:800 1.3rem "Outfit",sans-serif;margin:0 0 10px;color:var(--pl)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+@media(max-width:760px){.task{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+table.data{border-collapse:collapse;margin-top:10px;font-size:.95rem}
+table.data td{border:1px solid var(--line);padding:3px 10px}
+.modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.tag{font:600 .85rem "Outfit";color:#fff;background:var(--mu);padding:4px 10px;border-radius:4px}
+.tag.g{background:var(--pl)}
+.btn{font:600 1rem "Atkinson Hyperlegible";min-height:44px;border:none;background:var(--pl);color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--pl);border:2px solid var(--pl)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.step{border:1px solid var(--line);border-radius:8px;background:#fff;padding:16px;margin:14px 0;position:relative}
+.step.solved{border-color:#9fcdb2;background:#f5fbf7}
+.step .no{position:absolute;top:-11px;left:12px;background:var(--bg);font:500 .8rem "JetBrains Mono";padding:0 6px;color:var(--pl)}
+.step .pts{float:right;font:500 .82rem "JetBrains Mono";color:var(--mut)}
+.q{margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.ex{font:500 16px "JetBrains Mono";padding:10px;border:2px solid var(--line);border-radius:6px;min-width:220px;flex:1}
+select{font:500 16px "JetBrains Mono";padding:9px;border-radius:6px}
+.opt{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--pl)}
+.opt.sel{border-color:var(--pl);background:var(--pl2)}
+.opt.right{border-color:var(--ok);background:#e8f5ec}
+.fb{margin-top:8px;padding:8px 12px;border-radius:4px;font-size:.96rem}
+.fb.bad{background:#fbecea;border-left:4px solid var(--bad)}
+.fb.ok{background:#e8f5ec;border-left:4px solid var(--ok)}
+.hint{margin-top:8px;padding:8px 12px;background:var(--mu2);border-left:4px solid var(--mu);font-size:.96rem}
+.expl{margin-top:8px;padding:8px 12px;background:var(--pl2);border-left:4px solid var(--pl);font-size:.96rem}
+.osvrt{background:var(--pl);color:#fff;padding:16px 20px;margin-top:14px;border-radius:8px}
+.osvrt h3{font:800 1.05rem "Outfit",sans-serif;margin:0 0 6px;color:var(--mu)}
+.small{font-size:.88rem;color:var(--mut)}
+.syms{font:500 .85rem "JetBrains Mono";color:var(--mut);margin-bottom:6px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em}
+.f>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.f>span:last-child{padding:0 3px}
+.m{font-family:"JetBrains Mono";white-space:nowrap}
+.sq{border-top:1.5px solid currentColor;padding-top:1px}
+</style>
+</head>
+<body x-data="app()" x-init="init()">
+<header>
+ <h1>Inga, csillapodó és kényszerrezgések · 3. szint</h1>
+ <p>Versenyfeladatok: először próbáld meg egyedül, és ha elakadsz, bontsd lépésekre a feladatot.</p>
+</header>
+<div class="wrap">
+ <nav>
+  <template x-for="(p,i) in P" :key="p.id">
+   <button :class="cur===i&&'on'" @click="cur=i"><span x-text="p.no+'. feladat'"></span><span class="d" :class="S[i].done&&'ok'"></span></button>
+  </template>
+  <div class="score">Pontszám: <span x-text="total().toFixed(1).replace('.',',')"></span> / <span x-text="P.length*20"></span></div>
+ </nav>
+
+ <template x-for="(p,pi) in P" :key="p.id">
+ <div x-show="cur===pi">
+  <div class="card">
+   <h2 x-text="p.no+'. feladat – '+p.title"></h2>
+   <div class="task">
+    <div><div x-html="p.text"></div>
+     <table class="data"><template x-for="d in p.data"><tr><td x-html="d[0]"></td><td x-html="d[1]"></td></tr></template></table>
+    </div>
+    <div x-html="p.svg"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="modebar">
+    <span class="tag" :class="S[pi].mode==='g'&&'g'" x-text="S[pi].mode==='c'?'Verseny mód':'Vezetett mód'"></span>
+    <span class="small" x-show="S[pi].mode==='c'">Írd be a végeredményeket segítség nélkül. Ha minden helyes, teljes pontszámot kapsz.</span>
+    <button class="btn alt" x-show="S[pi].mode==='c'" @click="S[pi].mode='g'">Bontsd lépésekre</button>
+   </div>
+
+   <template x-for="it in items(pi)" :key="it.key">
+    <div class="step" :class="it.s.ok&&'solved'">
+     <span class="no" x-text="it.label"></span>
+     <span class="pts" x-show="S[pi].mode==='g'" x-text="it.s.ok ? ('+'+fmt(it.s.pts)+' / '+it.st.pts) : (it.st.pts+' p')"></span>
+     <div class="q" x-html="it.st.q"></div>
+     <template x-if="it.st.sym"><div class="syms">Jelölések: <span x-text="it.st.sym.join(', ')"></span></div></template>
+
+     <template x-if="['symbolic','numeric'].includes(it.st.type)">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs||''"></span>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" :placeholder="it.st.type==='numeric'?'pl. 12,5':'pl. a*b/(c*d), sqrt(z), z^2'" @keydown.enter="check(pi,it)">
+       <span class="m" x-show="it.st.unit" x-text="it.st.unit"></span>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="it.st.type==='condition'">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs"></span>
+       <select x-model="it.s.rel" :disabled="it.s.ok||it.s.gave" aria-label="reláció"><option value="">?</option><option>&lt;</option><option>&gt;</option></select>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" placeholder="pl. a*b/c" @keydown.enter="check(pi,it)">
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="['choice','limit'].includes(it.st.type)">
+      <div>
+       <template x-for="(o,k) in it.st.opts">
+        <label class="opt" tabindex="0" :class="{sel:it.s.sel===k, right:it.s.ok&&it.st.correct.includes(k)}" @click="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" @keydown.enter="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" x-html="o"></label>
+       </template>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave||it.s.sel===null">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <div class="fb" :class="it.s.ok?'ok':'bad'" x-show="it.s.fb" x-html="it.s.fb"></div>
+
+     <template x-if="S[pi].mode==='g' && it.st.hints && !it.s.ok && !it.s.gave">
+      <div class="row" style="margin-top:8px">
+       <button class="btn alt" x-show="it.s.h<it.st.hints.length" @click="it.s.h++" x-text="(it.s.h+1)+'. tipp (−30% a lépés pontjaiból)'"></button>
+       <button class="btn alt" x-show="it.s.h>=it.st.hints.length" @click="giveUp(pi,it)">Megoldás mutatása (0 p)</button>
+      </div>
+     </template>
+     <template x-for="hh in (it.st.hints||[]).slice(0,it.s.h)"><div class="hint" x-html="'Tipp: '+hh"></div></template>
+     <div class="expl" x-show="(it.s.ok||it.s.gave) && it.st.expl" x-html="it.st.expl"></div>
+    </div>
+   </template>
+
+   <template x-if="S[pi].mode==='c' && S[pi].done">
+    <div class="row"><button class="btn alt" @click="S[pi].mode='g';S[pi].review=true">A lépésenkénti megoldás megtekintése (pontok nélkül)</button></div>
+   </template>
+
+   <div class="osvrt" x-show="S[pi].done"><h3>Összegzés</h3><div x-html="p.osvrt"></div></div>
+  </div>
+ </div>
+ </template>
+ <p class="small">A szimbolikus válaszokat a program véletlen értékek behelyettesítésével ellenőrzi, így minden algebrailag egyenértékű alak elfogadható. A görög betűket szóval írd: ε → <span class="m">eps</span>, ω → <span class="m">omega</span>, α → <span class="m">alpha</span>. Indexek: x₁ → <span class="m">x1</span>, v₀ → <span class="m">v0</span>, ε₀ → <span class="m">eps0</span>. Szögfüggvények: <span class="m">sin( ), cos( ), tan( )</span> vagy <span class="m">tg( )</span>. Szorzás <span class="m">*</span>, osztás <span class="m">/</span>, hatvány <span class="m">^</span>, gyök <span class="m">sqrt( )</span>. A tizedesvessző és a tizedespont egyaránt jó.</p>
+</div>
+
+<script>
+const F=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const X=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#24151b" stroke-width="1.5"/><path d="M${cx-8},${cy-8}l16,16M${cx+8},${cy-8}l-16,16" stroke="#24151b" stroke-width="1.5"/>`;
+const AR=id=>`<defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#2b9ed8"/></marker></defs>`;
+
+const P=[
+{id:'z104',no:104,title:'Inga az érctelep fölött',
+ units:{G:'N m^2/kg^2',r:'m',R:'m',rho:'kg/m^3',rho0:'kg/m^3',d:''},
+ text:`<p>Egy érctelep közelében a matematikai inga periódusideje 0,1%-kal megváltozik. Az érc sűrűsége 8000 kg/m³, a Föld átlagos sűrűsége 5600 kg/m³. Határozd meg az érctelep sugarát, ha gömb alakúnak tekintjük!</p><p>Tegyük fel, hogy a gömb alakú érctelep éppen a felszínig ér, és középpontja az inga alatt <i>r</i> mélységben van. A Föld sugara 6400 km.</p>`,
+ data:[['a periódusidő relatív változása','0,1%'],['az érc sűrűsége','ρ = 8000 kg/m³'],['a Föld átlagos sűrűsége','ρ₀ = 5600 kg/m³'],['a Föld sugara','R = 6400 km']],
+ svg:`<svg viewBox="0 0 310 210" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="15">
+ <rect x="0" y="95" width="310" height="115" fill="#f5e6ec"/>
+ <line x1="0" y1="95" x2="310" y2="95" stroke="#7a1f3d" stroke-width="2.5"/>
+ <circle cx="155" cy="148" r="53" fill="#d7ecf8" stroke="#2b9ed8" stroke-width="2.5"/>
+ <circle cx="155" cy="148" r="3" fill="#24151b"/>
+ <line x1="155" y1="148" x2="196" y2="114.4" stroke="#24151b" stroke-width="1.3"/><text x="180" y="146" font-style="italic">r</text>
+ <text x="140" y="180" font-style="italic">ρ</text><text x="40" y="175" font-style="italic">ρ₀</text>
+ <line x1="120" y1="20" x2="190" y2="20" stroke="#24151b" stroke-width="2.5"/>
+ <line x1="155" y1="20" x2="155" y2="70" stroke="#24151b" stroke-width="1.5"/><circle cx="155" cy="76" r="6" fill="#7a1f3d"/>
+ <text x="162" y="50" font-style="italic">l</text>
+ <text x="210" y="88" font-size="13">felszín</text>
+</svg>`,
+ finals:[5],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Hogyan veszed figyelembe az érctelepet?',
+  opts:['Az érctelep = a Föld anyaga + egy (ρ − ρ₀) többletsűrűségű gömb. Ez a gömb többlet-gravitációt (Δg) okoz; a periódusidő T ∝ 1/√g miatt ΔT / T ≈ −Δg / (2g).',
+        'Az érctelep teljes tömege ρ·(4/3)πr³ többletként adódik a Földéhez.',
+        'Az érctelep csak a periódusidő mérését zavarja, g nem változik.',
+        'A periódusidő g-vel egyenesen arányos, ezért ΔT / T = Δg / g.'],
+  correct:[0],ofb:{1:'Ha nem lenne érc, ott is lenne kőzet ρ₀ sűrűséggel. Csak a sűrűségkülönbség számít.',2:'A nagyobb sűrűségű érc gravitációs vonzása nagyobb, tehát g nő.',3:'T = 2π√(l / g): T fordítottan arányos √g-vel.'},
+  hints:['Mi lenne ott érc nélkül?','T = 2π√(l / g) ⇒ ΔT / T ≈ −½·Δg / g.'],
+  expl:'A „többlettömeg” módszer: a különbséget egy (ρ − ρ₀) sűrűségű gömbként kezeljük.'},
+ {type:'symbolic',pts:3,q:'Mekkora a többlet-gravitáció az inga helyén (a gömb középpontja r távolságra van)? (A gravitációs állandót <span class="m">G</span>-vel jelöld.)',lhs:'Δg =',sym:['G','r','rho','rho0'],ans:'4/3*pi*G*r*(rho-rho0)',
+  wrong:[{e:'4/3*pi*G*r*rho',m:'Csak a sűrűségkülönbség okoz többletet: ρ − ρ₀.'},{e:'4*pi*G*r*(rho-rho0)',m:'A gömb térfogata (4/3)πr³.'}],
+  hints:['Δg = G·Δm / r², ahol Δm = (4/3)πr³·(ρ − ρ₀).'],
+  expl:`Δg = ${F('4','3')}π·G·r·(ρ − ρ₀)`},
+ {type:'symbolic',pts:4,q:'Fejezd ki a relatív változást Δg / g-t, ha a felszíni g a Föld átlagos sűrűségéből adódik!',lhs:'Δg / g =',sym:['r','R','rho','rho0'],ans:'r*(rho-rho0)/(R*rho0)',
+  wrong:[{e:'r*(rho-rho0)/(R*rho)',m:'A felszíni g-t a Föld átlagos sűrűsége (ρ₀) határozza meg: g = (4/3)πGρ₀R.'},{e:'r*rho/(R*rho0)',m:'Csak a sűrűségkülönbség okoz többletet.'}],
+  hints:['g = (4/3)π·G·ρ₀·R.'],
+  expl:`${F('Δg','g')} = ${F('r·(ρ − ρ₀)','R·ρ₀')}`},
+ {type:'choice',pts:2,q:'A periódusidő 0,1%-kal változott. Mekkora a nehézségi gyorsulás relatív változása?',opts:['0,1%','0,2%','0,05%','0,01%'],correct:[1],
+  ofb:{0:'T ∝ 1/√g: a gyök miatt g relatív változása kétszeres.',2:'Fordítva: g változása nagyobb, mint T változása.',3:'Nézd meg újra: ΔT / T = ½·Δg / g.'},
+  expl:'Δg / g = 2·ΔT / T = 0,2%.'},
+ {type:'symbolic',pts:3,q:'Fejezd ki az érctelep sugarát! (A periódusidő relatív változását <span class="m">d</span>-vel jelöld; itt d = 0,001.)',lhs:'r =',sym:['d','R','rho','rho0'],ans:'2*d*R*rho0/(rho-rho0)',
+  wrong:[{e:'d*R*rho0/(rho-rho0)',m:'Kimaradt a 2-es szorzó: Δg / g = 2d.'},{e:'2*d*R*rho0/rho',m:'A nevezőben a sűrűségkülönbség áll.'}],
+  hints:['2d = r(ρ − ρ₀) / (Rρ₀).'],
+  expl:`r = ${F('2d·R·ρ₀','ρ − ρ₀')}`},
+ {type:'numeric',pts:4,final:true,q:'Mekkora az érctelep sugara kilométerben?',lhs:'r ≈',unit:'km',val:29.6,tol:0.03,
+  wrong:[{v:14.9,m:'Kimaradt a 2-es szorzó (T ∝ 1/√g).'},{v:8.96,m:'A sűrűségkülönbség helyett az érc sűrűségével számoltál.'},{v:59.7,m:'A szorzót rossz helyre tetted: Δg / g = 2·ΔT / T.'}],
+  expl:'r ≈ 30 km. (A g = 9,81 m/s² és G értékével számolva 29,2 km jön ki — ugyanaz a nagyságrend.)'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a helyi többlettömeget a sűrűségkülönbséggel (ρ − ρ₀) számoljuk, és mivel T ∝ 1/√g, a nehézségi gyorsulás relatív változása a periódusidőének kétszerese.</p><p>Gyakori hibák: az érc teljes sűrűségével számolni, és elfelejteni a 2-es szorzót.</p>'},
+
+{id:'z126',no:126,title:'Csillapodó rezgés teljes útja',
+ units:{A:'m',q:'',lam:''},
+ text:`<p>Mekkora a teljes út, amelyet egy csillapodó rezgést végző anyagi pont a megállásig megtesz, ha a kezdeti amplitúdó 1 mm, a csillapítás logaritmikus dekrementuma pedig 0,002? A pont az egyensúlyi helyzetből indul.</p>`,
+ data:[['kezdeti amplitúdó','A = 1 mm'],['logaritmikus dekrementum','λ = 0,002'],['kezdőpont','egyensúlyi helyzet']],
+ svg:`<svg viewBox="0 0 310 190" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="15">
+ <line x1="20" y1="95" x2="295" y2="95" stroke="#9c8d94"/><line x1="28" y1="15" x2="28" y2="175" stroke="#9c8d94"/>
+ <path d="${Array.from({length:131},(_,i)=>{const X=28+i*2,Y=95-70*Math.exp(-i/80)*Math.sin(i*Math.PI/16);return (i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1)}).join('')}" fill="none" stroke="#7a1f3d" stroke-width="2.5"/>
+ <path d="${Array.from({length:131},(_,i)=>(i?'L':'M')+(28+i*2)+','+(95-70*Math.exp(-i/80)).toFixed(1)).join('')}" fill="none" stroke="#2b9ed8" stroke-dasharray="5 4"/>
+ <path d="${Array.from({length:131},(_,i)=>(i?'L':'M')+(28+i*2)+','+(95+70*Math.exp(-i/80)).toFixed(1)).join('')}" fill="none" stroke="#2b9ed8" stroke-dasharray="5 4"/>
+ <text x="8" y="32" font-style="italic">A</text><line x1="28" y1="27" x2="36" y2="27" stroke="#9c8d94"/>
+ <text x="294" y="114" font-style="italic">t</text>
+</svg>`,
+ finals:[3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Hogyan összegzed a megtett utat?',
+  opts:['Minden fél periódus alatt az amplitúdó ugyanannyiszorosára csökken (q = e<sup>−λ/2</sup>), ezért a szakaszok hosszai mértani sorozatot alkotnak; a végtelen mértani sor összege véges.',
+        'A megtett út végtelen, mert a csillapodó rezgés elvileg sosem áll meg.',
+        'Az út = amplitúdó · rezgések száma, és a rezgések száma 1/λ.',
+        'Minden periódusban ugyanakkora utat tesz meg, mert a periódusidő állandó.'],
+  correct:[0],ofb:{1:'Végtelen sok szakasz összege is lehet véges, ha mértani sorozatot alkotnak.',2:'Az amplitúdó folyamatosan csökken, nem állandó.',3:'A periódusidő állandó, de az amplitúdó csökken.'},
+  hints:['A logaritmikus dekrementum: λ = ln(A<sub>n</sub> / A<sub>n+1</sub>) egy teljes periódusra.'],
+  expl:'Csillapodó rezgésnél a kitérés-maximumok mértani sorozatot alkotnak.'},
+ {type:'symbolic',pts:3,q:'Hányszorosára csökken az amplitúdó egy <b>fél</b> periódus alatt? (λ-t <span class="m">lam</span>-mal jelöld.)',lhs:'q =',sym:['lam'],ans:'exp(-lam/2)',
+  wrong:[{e:'exp(-lam)',m:'Ez egy teljes periódusra vonatkozik. Fél periódusra a kitevő fele.'},{e:'exp(-2*lam)',m:'Fél periódusra a kitevő λ / 2.'},{e:'1-lam/2',m:'Ez csak közelítés; írd fel pontosan az exponenciális alakot.'}],
+  hints:['Egy teljes periódus alatt a csökkenés e<sup>−λ</sup>-szoros.'],
+  expl:'q = e<sup>−λ/2</sup> = e<sup>−0,001</sup> ≈ 0,999'},
+ {type:'symbolic',pts:5,q:'Fejezd ki a teljes utat A-val és q-val! (Az első szakasz az egyensúlyi helyzettől az első szélső helyzetig tart.)',lhs:'s =',sym:['A','q'],ans:'2*A/(1-q)',
+  wrong:[{e:'A/(1-q)',m:'Ez csak az amplitúdók összege. Két szélső helyzet között a pont A<sub>n</sub> + A<sub>n+1</sub> utat tesz meg, így minden amplitúdó kétszer szerepel (kivéve az első szakasz elejét).'},{e:'4*A/(1-q)',m:'Fél periódusonként számolj: a szélső helyzetek közötti utak A<sub>n</sub> + A<sub>n+1</sub>.'},{e:'A*(1+q)/(1-q)',m:'Majdnem jó, de kimaradt az első negyed periódus (az egyensúlyi helyzettől az első szélső helyzetig).'}],
+  hints:['s = A + (A + Aq) + (Aq + Aq²) + …','Rendezd: s = 2A·(1 + q + q² + …).'],
+  expl:`s = ${F('2A','1 − q')}`},
+ {type:'numeric',pts:5,final:true,q:'Mekkora a teljes út méterben?',lhs:'s ≈',unit:'m',val:2.0,tol:0.01,
+  wrong:[{v:1,m:'Ez az amplitúdók összege; két szélső helyzet között a pont kétszer annyit tesz meg.'},{v:4,m:'Fél periódusonként számolj, ne negyedenként.'},{v:2000,m:'Ez milliméterben van; méterben kérjük.'}],
+  expl:'s ≈ 2 m — kétezerszer több a kezdeti amplitúdónál!'},
+ {type:'symbolic',pts:3,q:'<b>Közelítés.</b> Kis λ esetén 1 − e<sup>−λ/2</sup> ≈ λ / 2. Írd fel így a teljes utat A-val és λ-val!',lhs:'s ≈',sym:['A','lam'],ans:'4*A/lam',
+  wrong:[{e:'2*A/lam',m:'1 − q ≈ λ / 2, tehát s ≈ 2A / (λ / 2).'},{e:'A/lam',m:'Helyettesíts be: s = 2A / (1 − q), 1 − q ≈ λ / 2.'}],
+  expl:'s ≈ 4A / λ: gyenge csillapításnál a megtett út fordítottan arányos a dekrementummal.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a csillapodó rezgés szélső kitérései mértani sorozatot alkotnak (hányados e<sup>−λ/2</sup> fél periódusonként), ezért a megtett út egy végtelen mértani sor összege: s = 2A / (1 − q) ≈ 4A / λ.</p><p>Gyakori hiba: csak az amplitúdókat összeadni (1 m), és elfelejteni, hogy két szélső helyzet között a pont két amplitúdónyi utat tesz meg.</p>'},
+
+{id:'z130',no:130,title:'Lökésekkel fenntartott rezgés',
+ units:{p:'kg m/s',m:'kg',beta:'1/s',omega:'1/s'},
+ text:`<p>Egy csillapodó oszcillátor impulzusa minden alkalommal, amikor pozitív sebességgel halad át az egyensúlyi helyzeten, egy rövid ütéstől <i>p</i>-vel megnő. Mekkora lesz a végső (állandósult) maximális sebessége? Az oszcillátor tömege <i>m</i>, csillapítási tényezője <i>β</i>, körfrekvenciája <i>ω</i>.</p><p>Vizsgáld meg a két határesetet: 2π·β ≫ ω és 2π·β ≪ ω.</p>`,
+ data:[['egy ütés impulzusa','p'],['tömeg','m'],['csillapítási tényező','β'],['körfrekvencia','ω']],
+ svg:`<svg viewBox="0 0 310 190" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="15">${AR('c1')}
+ <line x1="20" y1="100" x2="295" y2="100" stroke="#9c8d94"/><line x1="28" y1="15" x2="28" y2="180" stroke="#9c8d94"/>
+ <path d="${(()=>{let s='',v=0;const T=48;for(let k=0;k<5;k++){v=v*Math.exp(-0.6)+1;for(let j=0;j<=T;j++){const tt=j/T,X=28+(k*T+j)*1.1,Y=100-34*v*Math.exp(-0.6*tt)*Math.cos(2*Math.PI*tt);s+=(s?'L':'M')+X.toFixed(1)+','+Y.toFixed(1)}}return s})()}" fill="none" stroke="#7a1f3d" stroke-width="2.5"/>
+ <line x1="28" y1="24.7" x2="290" y2="24.7" stroke="#2b9ed8" stroke-dasharray="5 4"/><text x="262" y="17" font-style="italic">v<tspan font-size="11" dy="4">v</tspan></text>
+ <text x="8" y="22" font-style="italic">v</text><text x="298" y="118" font-style="italic">t</text>
+ <text x="40" y="187" font-size="13">ütések: minden periódus elején</text>
+</svg>`,
+ finals:[2,4],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Mikor áll be az állandósult állapot?',
+  opts:['Két ütés között (egy periódus alatt) a sebesség-amplitúdó e<sup>−βT</sup>-szeresére csökken. Állandósult állapotban az egy periódus alatti csökkenést éppen pótolja az ütés: v = v·e<sup>−βT</sup> + p / m.',
+        'Soha, mert minden ütés növeli a sebességet, így az a végtelenségig nő.',
+        'Azonnal az első ütés után, és v = p / m.',
+        'Amikor a csillapítás eltűnik.'],
+  correct:[0],ofb:{1:'A csillapítás a sebességgel arányos veszteséget okoz; nagyobb sebességnél a veszteség is nagyobb.',2:'Ez csak nagyon erős csillapításnál igaz (lásd a határeseteket).',3:'A csillapítás állandó; az egyensúly a veszteség és a pótlás között áll be.'},
+  hints:['Írd fel a sebességet közvetlenül az n-edik ütés után: v<sub>n</sub> = v<sub>n−1</sub>·e<sup>−βT</sup> + p / m.'],
+  expl:'Ugyanez a sor: v = (p / m)(1 + q + q² + …) — mértani sor, q = e<sup>−βT</sup>.'},
+ {type:'symbolic',pts:3,q:'Hányszorosára csökken a sebesség-amplitúdó két ütés között? (T = 2π / ω; β-t <span class="m">beta</span>-val, ω-t <span class="m">omega</span>-val jelöld.)',lhs:'q =',sym:['beta','omega'],ans:'exp(-2*pi*beta/omega)',
+  wrong:[{e:'exp(-pi*beta/omega)',m:'Az ütések egy teljes periódusonként követik egymást (csak a pozitív sebességű áthaladáskor).'},{e:'exp(-beta/omega)',m:'Két ütés között T = 2π / ω idő telik el.'}],
+  hints:['q = e<sup>−βT</sup>, T = 2π / ω.'],
+  expl:'q = e<sup>−2πβ/ω</sup>'},
+ {type:'symbolic',pts:5,final:true,q:'Mekkora az állandósult maximális sebesség?',lhs:'v<sub>v</sub> =',sym:['p','m','beta','omega'],ans:'p/(m*(1-exp(-2*pi*beta/omega)))',
+  wrong:[{e:'p/m',m:'Ez csak az egyetlen ütés hatása; a korábbi ütésekből „megmaradt” sebesség is hozzáadódik.'},{e:'p/(m*(1-exp(-pi*beta/omega)))',m:'Két ütés között egy teljes periódus telik el.'},{e:'p*exp(-2*pi*beta/omega)/(m*(1-exp(-2*pi*beta/omega)))',m:'A maximális sebesség közvetlenül az ütés után van, tehát a sor első tagja p / m.'}],
+  hints:['v = qv + p / m.'],
+  expl:`v<sub>v</sub> = ${F('p','m')}·${F('1','1 − e<sup>−2πβ/ω</sup>')}`},
+ {type:'choice',pts:2,q:'<b>Határeset:</b> 2π·β ≫ ω (erős csillapítás). Mekkora v<sub>v</sub>?',opts:['v<sub>v</sub> ≈ p / m: két ütés között a rezgés szinte teljesen elhal.','v<sub>v</sub> → ∞','v<sub>v</sub> → 0'],correct:[0],
+  ofb:{1:'Erős csillapításnál e<sup>−2πβ/ω</sup> → 0, a nevező 1-hez tart.',2:'Az utolsó ütés hatása megmarad: p / m.'},
+  expl:'Erős csillapításnál „nincs memória”: minden ütés elölről kezdi a mozgást.'},
+ {type:'symbolic',pts:5,final:true,q:'<b>Határeset:</b> 2π·β ≪ ω (gyenge csillapítás). Írd fel a közelítő végső sebességet! (Használd: 1 − e<sup>−x</sup> ≈ x kis x-re.)',lhs:'v<sub>v</sub> ≈',sym:['p','m','beta','omega'],ans:'p*omega/(2*pi*m*beta)',
+  wrong:[{e:'p*omega/(m*beta)',m:'x = 2πβ / ω, tehát a nevezőben 2π is szerepel.'},{e:'2*pi*p*beta/(m*omega)',m:'Fordítva: v<sub>v</sub> ≈ (p / m) / x, ahol x = 2πβ / ω.'}],
+  hints:['1 − e<sup>−x</sup> ≈ x, ahol x = 2πβ / ω.'],
+  expl:`v<sub>v</sub> ≈ ${F('p·ω','2π·m·β')} ≫ p / m: gyenge csillapításnál sok ütés hatása halmozódik.`}
+ ],
+ osvrt:'<p>Kulcsgondolat: periodikus lökéseknél az állandósult állapotban a két lökés közötti csillapodás és a lökés egyensúlyt tart; a sebesség egy mértani sor összege.</p><p>Gyakori hiba: fél periódussal számolni, pedig a lökés csak a pozitív sebességű áthaladáskor, tehát periódusonként egyszer jön.</p>'},
+
+{id:'z144',no:144,title:'Két rezgés összege',
+ units:{},
+ text:`<p>Határozd meg annak a rezgésnek a sebesség-amplitúdóját, amely a következő két, azonos irányú rezgés összeadásával jön létre:</p><p><span class="m">x₁ = 3·sin(6t + π/4)</span>,<br><span class="m">x₂ = 4·sin(6t − π/4)</span>.</p><p>(Minden mennyiség SI-mértékegységben van.)</p>`,
+ data:[['első rezgés','x₀₁ = 3 m, φ₁ = π/4'],['második rezgés','x₀₂ = 4 m, φ₂ = −π/4'],['körfrekvencia','ω = 6 s⁻¹']],
+ svg:`<svg viewBox="0 0 310 200" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="15">${AR('c2')}
+ <defs><marker id="c3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#7a1f3d"/></marker></defs>
+ <line x1="20" y1="110" x2="295" y2="110" stroke="#9c8d94"/><text x="283" y="128" font-style="italic">x</text>
+ <line x1="40" y1="110" x2="89.5" y2="60.5" stroke="#7a1f3d" stroke-width="2.5" marker-end="url(#c3)"/>
+ <line x1="40" y1="110" x2="106" y2="176" stroke="#7a1f3d" stroke-width="2.5" marker-end="url(#c3)"/>
+ <line x1="89.5" y1="60.5" x2="155.5" y2="126.5" stroke="#9c8d94" stroke-dasharray="4 4"/><line x1="106" y1="176" x2="155.5" y2="126.5" stroke="#9c8d94" stroke-dasharray="4 4"/>
+ <line x1="40" y1="110" x2="155.5" y2="126.5" stroke="#2b9ed8" stroke-width="3" marker-end="url(#c2)"/>
+ <text x="28" y="78" font-style="italic">x₀₁</text><text x="50" y="164" font-style="italic">x₀₂</text><text x="164" y="142" font-style="italic" fill="#1b6f9e">x₀</text>
+ <path d="M70,110 A30,30 0 0 0 61.2,88.8" fill="none" stroke="#24151b"/><text x="74" y="100" font-size="13">45°</text>
+</svg>`,
+ finals:[3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Hogyan adod össze a két rezgést?',
+  opts:['Azonos frekvenciájú, azonos irányú rezgések összege is ugyanilyen frekvenciájú harmonikus rezgés; az amplitúdót forgóvektorokkal (vektordiagrammal) kapjuk meg.',
+        'Az amplitúdók egyszerűen összeadódnak: x₀ = 3 + 4 = 7.',
+        'Az összeg nem harmonikus rezgés, mert a fázisok különböznek.',
+        'Az amplitúdók különbsége adja az eredőt: x₀ = 4 − 3 = 1.'],
+  correct:[0],ofb:{1:'Ez csak azonos fázisú rezgéseknél igaz.',2:'Azonos frekvenciánál az összeg mindig harmonikus.',3:'Ez csak ellentétes fázisnál igaz.'},
+  hints:['Ábrázold mindkét rezgést egy-egy forgóvektorral.'],
+  expl:'A forgóvektorok együtt forognak ω szögsebességgel, így az eredőjük is.'},
+ {type:'choice',pts:3,q:'Mekkora a két rezgés közötti fáziskülönbség?',opts:['π/4','π/2','π','0'],correct:[1],
+  ofb:{0:'φ₁ − φ₂ = π/4 − (−π/4).',2:'Számold ki újra: π/4 + π/4.',3:'A két kezdőfázis különböző.'},
+  expl:'Δφ = π/2: a két forgóvektor merőleges egymásra.'},
+ {type:'numeric',pts:4,q:'Mekkora az eredő rezgés amplitúdója?',lhs:'x₀ =',unit:'m',val:5,tol:0.01,
+  wrong:[{v:7,m:'Csak azonos fázisnál adódnának össze az amplitúdók. Merőleges vektoroknál Pitagorasz-tétel kell.'},{v:1,m:'Ez ellentétes fázisnál lenne így.'}],
+  hints:['Merőleges vektorok: x₀ = √(x₀₁² + x₀₂²).'],
+  expl:'x₀ = √(3² + 4²) = 5 m'},
+ {type:'numeric',pts:5,final:true,q:'Mekkora az eredő rezgés sebesség-amplitúdója?',lhs:'v₀ =',unit:'m/s',val:30,tol:0.01,
+  wrong:[{v:42,m:'Az amplitúdó nem 7 m: a fáziskülönbség π/2.'},{v:5,m:'Ez az elmozdulás-amplitúdó; a sebességhez szorozd ω-val.'},{v:180,m:'v₀ = x₀·ω, nem x₀·ω².'}],
+  hints:['v₀ = x₀·ω.'],
+  expl:'v₀ = 5 m · 6 s⁻¹ = 30 m/s'},
+ {type:'numeric',pts:4,q:'<b>Ráadás.</b> Az eredő rezgés x = x₀·sin(6t + φ) alakú. Mekkora φ (radiánban)?',lhs:'φ ≈',unit:'rad',val:-0.1419,tol:0.03,
+  wrong:[{v:0.1419,m:'Nézd meg az előjelet: a nagyobb amplitúdójú x₂ fázisa negatív.'},{v:-0.785,m:'Ez x₂ fázisa; az eredőé a két vektor összegéből adódik.'}],
+  hints:['tg φ = (3·sin 45° + 4·sin(−45°)) / (3·cos 45° + 4·cos(−45°)).'],
+  expl:'tg φ = −1/7 ⇒ φ ≈ −0,142 rad'}
+ ],
+ osvrt:'<p>Kulcsgondolat: azonos frekvenciájú rezgéseket forgóvektorokkal adunk össze; merőleges vektoroknál (Δφ = π/2) az amplitúdó Pitagorasz-tétellel adódik. A sebesség-amplitúdó v₀ = x₀·ω.</p><p>Gyakori hiba: az amplitúdók egyszerű összeadása (7 m), ami csak azonos fázisnál helyes.</p>'},
+
+{id:'z148',no:148,title:'Két merőleges rezgés',
+ units:{x:'m'},
+ text:`<p>Egy anyagi pont egyszerre vesz részt két, egymásra merőleges harmonikus rezgésben:</p><p><span class="m">x = 4·cos(π·t)</span>,&nbsp;&nbsp;<span class="m">y = 8·cos(π·t + π)</span>.</p><p>Határozd meg a pont pályájának egyenletét! (Minden mennyiség SI-mértékegységben van.)</p>`,
+ data:[['x irányú rezgés','4·cos(πt)'],['y irányú rezgés','8·cos(πt + π)'],['fáziskülönbség','π']],
+ svg:`<svg viewBox="0 0 310 210" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="15">${AR('c4')}
+ <line x1="60" y1="105" x2="255" y2="105" stroke="#9c8d94" marker-end="url(#c4)"/><line x1="155" y1="198" x2="155" y2="12" stroke="#9c8d94" marker-end="url(#c4)"/>
+ <text x="248" y="124" font-style="italic">x</text><text x="163" y="20" font-style="italic">y</text>
+ <g stroke="#9c8d94">${[-4,-2,2,4].map(k=>`<line x1="${155+k*20}" y1="101" x2="${155+k*20}" y2="109"/>`).join('')}${[-8,-4,4,8].map(k=>`<line x1="151" y1="${105-k*11}" x2="159" y2="${105-k*11}"/>`).join('')}</g>
+ <text x="229" y="124" font-size="13">4</text><text x="68" y="124" font-size="13">−4</text><text x="138" y="22" font-size="13">8</text><text x="128" y="197" font-size="13">−8</text>
+ <circle cx="195" cy="149" r="5" fill="#7a1f3d"/><text x="203" y="160" font-style="italic" font-size="14">P(x, y)</text>
+</svg>`,
+ finals:[1,2],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Mit jelent a π fáziskülönbség az összetett mozgásra?',
+  opts:['A két rezgés azonos frekvenciájú és ellentétes fázisú, tehát y mindig −2-szerese x-nek: a pálya egy origón átmenő, negatív meredekségű egyenes szakasza.',
+        'A pálya ellipszis, mert a két amplitúdó különböző.',
+        'A pálya kör, mert a két rezgés frekvenciája egyenlő.',
+        'A pálya pozitív meredekségű egyenes szakasz.'],
+  correct:[0],ofb:{1:'Ellipszis π/2 (vagy általános) fáziskülönbségnél jön létre; 0 vagy π esetén egyenes.',2:'Kör csak egyenlő amplitúdóknál és π/2 fáziskülönbségnél.',3:'Ez azonos fázisnál (Δφ = 0) lenne így.'},
+  hints:['cos(α + π) = −cos α.'],
+  expl:'Δφ = 0 vagy π: egyenes; Δφ = π/2: ellipszis (egyenlő amplitúdóknál kör).'},
+ {type:'symbolic',pts:5,final:true,q:'Írd fel a pálya egyenletét y = f(x) alakban!',lhs:'y =',sym:['x'],ans:'-2*x',
+  wrong:[{e:'2*x',m:'A fáziskülönbség π, ezért y = −8cos(πt): az előjel negatív.'},{e:'-x/2',m:'Fordítva: y / x = 8 / (−4).'},{e:'x/2',m:'Ellenőrizd az arányt és az előjelet: y = −2x.'}],
+  hints:['y = 8·cos(πt + π) = −8·cos(πt), és cos(πt) = x / 4.'],
+  expl:'y = −2x'},
+ {type:'choice',pts:4,final:true,q:'Milyen alakzat a pálya pontosan?',opts:['A (−4; 8) és a (4; −8) pontokat összekötő szakasz','A teljes y = −2x egyenes','Az y = −2x egyenes x ≥ 0 része','Ellipszis'],correct:[0],
+  ofb:{1:'x értéke nem lehet nagyobb az amplitúdónál: |x| ≤ 4.',2:'A koszinusz negatív értékeket is felvesz.',3:'A fáziskülönbség π, a pálya egyenes.'},
+  expl:'|x| ≤ 4, |y| ≤ 8: a pont a szakaszon ide-oda rezeg.'},
+ {type:'numeric',pts:5,q:'Mekkora a pont legnagyobb sebessége?',lhs:'v<sub>max</sub> ≈',unit:'m/s',val:28.1,tol:0.02,
+  wrong:[{v:37.7,m:'A két sebesség-összetevő merőleges egymásra: nem összeadódnak, hanem Pitagorasz-tétellel.'},{v:25.1,m:'Ez csak az y összetevő; az x irányú sebesség is számít.'},{v:12.6,m:'Ez csak az x összetevő.'}],
+  hints:['v<sub>x,max</sub> = 4π, v<sub>y,max</sub> = 8π, és egyszerre érik el a maximumot.'],
+  expl:'v<sub>max</sub> = π·√(4² + 8²) = 4π√5 ≈ 28,1 m/s (az origón áthaladva).'}
+ ],
+ osvrt:'<p>Kulcsgondolat: azonos frekvenciájú, merőleges rezgéseknél a pálya alakját a fáziskülönbség dönti el; 0 vagy π esetén egyenes szakasz, amelynek végpontjait az amplitúdók határozzák meg.</p><p>Gyakori hibák: az előjel elvesztése (cos(α + π) = −cos α) és a teljes egyenes megadása szakasz helyett.</p>'},
+
+{id:'z153',no:153,title:'Rezgés felbontása harmonikusokra',
+ units:{},
+ text:`<p>Egy anyagi pont a következő törvény szerint rezeg:</p><p><span class="m">x = (1 + cos²t + cos⁴t)·sin(500t)</span>.</p><p>Bontsd fel ezt a mozgást harmonikus összetevőkre, és add meg a spektrumát! (Minden mennyiség SI-mértékegységben van.)</p>`,
+ data:[['vivőrezgés','sin(500t)'],['moduláló tényező','1 + cos²t + cos⁴t'],['hasznos azonosságok','cos²t = (1 + cos 2t)/2, sin a·cos b = ½[sin(a+b) + sin(a−b)]']],
+ svg:`<svg viewBox="0 0 310 190" font-family="Atkinson Hyperlegible, Arial, sans-serif" font-size="15">
+ <line x1="20" y1="95" x2="295" y2="95" stroke="#9c8d94"/>
+ <path d="${Array.from({length:521},(_,i)=>{const tt=i/520*2*Math.PI,c=Math.cos(tt),env=1+c*c+c**4,X=28+i*0.5,Y=95-21*env*Math.sin(i*1.1);return (i?'L':'M')+X.toFixed(1)+','+Y.toFixed(1)}).join('')}" fill="none" stroke="#7a1f3d" stroke-width="1"/>
+ <path d="${Array.from({length:131},(_,i)=>{const tt=i/130*2*Math.PI,c=Math.cos(tt);return (i?'L':'M')+(28+i*2).toFixed(1)+','+(95-21*(1+c*c+c**4)).toFixed(1)}).join('')}" fill="none" stroke="#2b9ed8" stroke-width="2" stroke-dasharray="5 3"/>
+ <text x="300" y="186" font-size="13" text-anchor="end">burkológörbe: 1 + cos²t + cos⁴t</text>
+ <text x="294" y="112" font-style="italic">t</text>
+</svg>`,
+ finals:[4,5,6,7],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Hogyan bontod fel a mozgást?',
+  opts:['A cos²t-t és a cos⁴t-t átírom cos 2t és cos 4t segítségével, majd a sin(500t)·cos(nt) szorzatokat szinuszok összegévé alakítom. Így csak tiszta szinuszos tagok maradnak.',
+        'A mozgás már harmonikus, 500 rad/s körfrekvenciával.',
+        'Fourier-sorba kell fejteni numerikusan, kézzel nem megy.',
+        'Csak a 0 és az 500 rad/s körfrekvencia szerepel.'],
+  correct:[0],ofb:{1:'Az amplitúdó időben változik (modulált rezgés), ezért több frekvencia szerepel.',2:'Trigonometriai azonosságokkal pontosan felbontható.',3:'A moduláló tényezőben cos 2t és cos 4t is van, ezek oldalsávokat hoznak létre.'},
+  hints:['cos⁴t = (cos²t)² = ((1 + cos 2t)/2)².'],
+  expl:'Ez az amplitúdómoduláció: a vivőfrekvencia körül oldalsávok jelennek meg.'},
+ {type:'numeric',pts:3,q:'Írd fel: 1 + cos²t + cos⁴t = a + b·cos 2t + c·cos 4t. Mekkora az <b>a</b> állandó tag?',lhs:'a =',val:1.875,tol:0.005,
+  wrong:[{v:1.5,m:'A cos⁴t-ből is származik állandó tag: 3/8.'},{v:2.5,m:'Számold újra: 1 + ½ + 3/8.'}],
+  hints:['cos²t = ½ + ½cos 2t; cos⁴t = 3/8 + ½cos 2t + ⅛cos 4t.'],
+  expl:'a = 1 + ½ + 3/8 = 15/8'},
+ {type:'numeric',pts:2,q:'Mekkora a cos 2t együtthatója, <b>b</b>?',lhs:'b =',val:1,tol:0.005,
+  wrong:[{v:0.5,m:'A cos²t-ből és a cos⁴t-ből is származik ½·cos 2t.'}],
+  expl:'b = ½ + ½ = 1'},
+ {type:'numeric',pts:2,q:'Mekkora a cos 4t együtthatója, <b>c</b>?',lhs:'c =',val:0.125,tol:0.01,
+  wrong:[{v:0.25,m:'cos²2t = ½(1 + cos 4t), és még egy ¼-es szorzó van előtte.'}],
+  expl:'c = 1/8'},
+ {type:'choice',pts:4,final:true,q:'Mely körfrekvenciák (rad/s) szerepelnek a spektrumban?',opts:['496, 498, 500, 502, 504','500, 502, 504','0, 2, 4, 500','498, 500, 502'],correct:[0],
+  ofb:{1:'sin a·cos b = ½[sin(a + b) + sin(a − b)]: a különbségi frekvenciák is megjelennek.',2:'A szorzás a frekvenciákat „eltolja” 500 köré, nem marad alacsony frekvenciás tag.',3:'A cos 4t tag is ad oldalsávokat: 496 és 504.'},
+  hints:['sin(500t)·cos(2t) = ½[sin(502t) + sin(498t)].'],
+  expl:'A vivő (500) körül két oldalsávpár: 498/502 és 496/504 rad/s.'},
+ {type:'numeric',pts:3,final:true,q:'Mekkora az 500 rad/s-os összetevő amplitúdója?',lhs:'x₀(500) =',unit:'m',val:1.875,tol:0.005,
+  wrong:[{v:3,m:'Ez a moduláló tényező legnagyobb értéke, nem a vivő amplitúdója.'},{v:1,m:'A vivő amplitúdója az a állandó tag.'}],
+  expl:'x₀(500) = 15/8 m'},
+ {type:'numeric',pts:2,final:true,q:'Mekkora a 498 rad/s-os összetevő amplitúdója?',lhs:'x₀(498) =',unit:'m',val:0.5,tol:0.005,
+  wrong:[{v:1,m:'A szorzat felbontásakor ½-es szorzó keletkezik: b / 2.'}],
+  expl:'x₀(498) = x₀(502) = b / 2 = ½ m'},
+ {type:'numeric',pts:1,final:true,q:'Mekkora a 504 rad/s-os összetevő amplitúdója?',lhs:'x₀(504) =',unit:'m',val:0.0625,tol:0.01,
+  wrong:[{v:0.125,m:'Itt is ½-es szorzó jön a szorzat felbontásából: c / 2.'}],
+  expl:'x₀(496) = x₀(504) = c / 2 = 1/16 m. A spektrum: 1/16, ½, 15/8, ½, 1/16 — szimmetrikus a vivő körül.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: amplitúdómodulált rezgésnél a moduláló függvény minden harmonikusa két oldalsávot hoz létre a vivőfrekvencia körül (ω₀ ± nω), feleakkora amplitúdóval.</p><p>Gyakori hibák: a cos⁴t állandó tagjának (3/8) elhagyása, és a ½-es szorzó elfelejtése az oldalsávoknál.</p>'}
+];
+
+
+function app(){return{
+ P,cur:0,S:[],
+ init(){this.S=P.map(p=>({mode:'c',done:false,review:false,compScore:null,st:p.steps.map(()=>this.blank()),comp:p.finals.map(()=>this.blank())}))},
+ blank(){return{in:'',rel:'',sel:null,ok:false,gave:false,fb:'',tries:0,h:0,pts:0}},
+ fmt(x){return(Math.round(x*10)/10).toString().replace('.',',')},
+ items(pi){const p=P[pi],S=this.S[pi];
+  if(S.mode==='c')return p.finals.map((k,j)=>({key:'c'+k,st:p.steps[k],s:S.comp[j],label:'Végeredmény',comp:true}));
+  const out=[];for(let k=0;k<p.steps.length;k++){const s=S.st[k];out.push({key:'g'+k,st:p.steps[k],s,label:(k+1)+'. lépés'});if(!(s.ok||s.gave)&&!S.review)break}
+  return out},
+ total(){return this.S.reduce((a,S)=>a+(S.compScore!=null?S.compScore:0),0)+this.S.reduce((a,S)=>a+(S.compScore==null?S.st.reduce((b,s)=>b+(s.ok?s.pts:0),0):0),0)},
+ norm(t){return t.replace(/·|×/g,'*').replace(/,/g,'.').replace(/ε/g,'eps').replace(/ω/g,'omega').replace(/α/g,'alpha').replace(/Δ/g,'').replace(/\btg\(/g,'tan(').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3')},
+ vars(n){const s=new Set();n.traverse((x,path,par)=>{if(x.isSymbolNode&&!(par&&par.isFunctionNode&&par.fn===x))s.add(x.name)});return[...s]},
+ equiv(a,b,syms){let ok=0;for(let t=0;t<40&&ok<6;t++){const sc={};syms.forEach(v=>sc[v]=0.5+Math.random()*2.5);let x,y;
+   try{y=b.evaluate(sc)}catch(e){continue}if(typeof y!=='number'||!isFinite(y))continue;
+   try{x=a.evaluate(sc)}catch(e){return false}
+   if(typeof x!=='number'||!isFinite(x)||Math.abs(x-y)>1e-7*Math.max(1,Math.abs(y)))return false;ok++}return ok>0},
+ dim(n,syms,U){const sc={};syms.forEach(v=>sc[v]=U[v]?math.unit(1+Math.random(),U[v]):1.1+Math.random()*.3);try{return n.evaluate(sc)}catch(e){return'ERR'}},
+ dimMsg(u,e){if(u==='ERR')return'A kifejezésed különböző dimenziójú mennyiségeket ad össze vagy von ki — nézd meg tagonként.';
+  const isU=x=>x&&x.type==='Unit';if(isU(u)&&isU(e)?u.equalBase(e):(!isU(u)&&!isU(e)))return'';
+  const nm=[['V/m','elektromos térerősség'],['1/m^3','koncentráció'],['V','feszültség'],['W','teljesítmény'],['J','energia'],['m/s','sebesség'],['s','idő'],['A','áramerősség'],['T','mágneses indukció'],['C','töltés'],['1/s','szögsebesség'],['Wb','mágneses fluxus'],['m','hossz'],['N','erő']];
+  const f=isU(e)?nm.find(n=>math.unit(1,n[0]).equalBase(e)):null;
+  return isU(e)?'A kifejezésed nem '+(f?f[1]:'a keresett mennyiség')+' dimenziójú — valahol hiányzik vagy fölösleges egy tényező.':'Az eredménynek dimenzió nélkülinek kellene lennie — valahol hiányzik vagy fölösleges egy tényező.'},
+ check(pi,it){const st=it.st,s=it.s,p=P[pi];s.fb='';
+  if(['choice','limit'].includes(st.type)){
+   if(st.correct.includes(s.sel)){s.fb='Helyes!';this.pass(pi,it)}else{s.tries++;s.fb=(st.ofb||{})[s.sel]||'Nem ez, gondold át újra.';this.after(it)}return}
+  if(st.type==='numeric'){let x;try{x=math.evaluate(this.norm(s.in))}catch(e){x=NaN}if(typeof x!=='number'||isNaN(x)){s.fb='Írj be egy számot.';return}if(Math.abs(x-st.val)<=st.tol*Math.abs(st.val)){s.fb='Helyes!';this.pass(pi,it);return}s.tries++;const w=(st.wrong||[]).find(w=>Math.abs(x-w.v)<=0.02*Math.abs(w.v));s.fb=w?w.m:'Nem helyes. Ellenőrizd a számolást és a mértékegységet.';this.after(it);return}
+  if(st.type==='condition'&&!s.rel){s.fb='Válaszd ki a reláció jelét.';return}
+  let n;try{n=math.parse(this.norm(s.in))}catch(e){s.fb='Nem tudom értelmezni a kifejezést — ellenőrizd a zárójeleket és a jeleket.';return}
+  const bad=this.vars(n).filter(v=>v!=='pi'&&!st.sym.includes(v));
+  if(bad.length){s.fb='Ismeretlen jelölés: <b>'+bad.join(', ')+'</b>. Használható: '+st.sym.join(', ')+'.';return}
+  const ans=math.parse(st.ans);
+  if(this.equiv(n,ans,st.sym)||(st.alt||[]).some(a=>this.equiv(n,math.parse(a),st.sym))){if(st.type==='condition'&&s.rel!==st.rel){s.tries++;s.fb='A határérték jó, de a reláció iránya nem.';this.after(it);return}
+   s.fb='Helyes!';this.pass(pi,it);return}
+  s.tries++;const w=(st.wrong||[]).find(w=>this.equiv(n,math.parse(w.e),st.sym));
+  s.fb=w?w.m:(this.dimMsg(this.dim(n,st.sym,st.units||p.units),this.dim(ans,st.sym,st.units||p.units))||'A dimenzió rendben van, de a kifejezés nem helyes.');
+  this.after(it)},
+ after(it){if(it.comp){it.s.fb+='<br><i>Verseny módban nincs tipp — a „Bontsd lépésekre” gombbal vezetett megoldásra válthatsz.</i>';return}
+  if(it.s.tries>=3&&it.s.h===0&&it.st.hints)it.s.h=1},
+ pass(pi,it){const s=it.s,S=this.S[pi];s.ok=true;
+  if(it.comp){if(S.comp.every(c=>c.ok)){S.done=true;S.compScore=Math.max(0,20-2*S.comp.reduce((a,c)=>a+c.tries,0))}return}
+  if(S.review){s.pts=0;return}
+  s.pts=Math.max(0,it.st.pts*(1-0.3*s.h-0.1*Math.min(s.tries,4)));this.fin(pi)},
+ giveUp(pi,it){const st=it.st;it.s.gave=true;it.s.pts=0;
+  it.s.fb='Megoldás: '+(st.type==='numeric'?String(st.val).replace('.',',')+' '+st.unit:st.ans?'<span class="m">'+(st.rel?'F '+st.rel+' ':'')+st.ans+'</span>':st.opts.filter((_,k)=>st.correct.includes(k)).join('<br>'));this.fin(pi)},
+ fin(pi){const p=P[pi],S=this.S[pi];if(S.st.every(s=>s.ok||s.gave)){S.done=true;
+  const tot=p.steps.reduce((a,st)=>a+st.pts,0),got=S.st.reduce((a,s)=>a+(s.ok?s.pts:0),0);S.compScore=20*got/tot}}
+}}
+</script>
+</body>
+</html>

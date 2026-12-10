@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rezgőkör és váltakozó áram – versenyfeladatok</title>
+<meta name="claude:search" content="rezgőkör, váltakozó áram, Thomson-képlet, rezonancia, impedancia, fazorábra, versenyfeladatok, 3. szint">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Karla:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.1/lib/browser/math.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js"></script>
+<style>
+/* VOICE: réz és türkiz – áramköri tábla, szögletes négyszögjel a fejlécben */
+:root{color-scheme:light;--bg:#faf7f4;--card:#fff;--ink:#231a14;--pl:#8a4b1f;--pl2:#f6ebe2;--mu:#0a9bb0;--mu2:#e0f4f7;--ok:#22744a;--bad:#b3261e;--mut:#6e6158;--line:#e6dcd3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Karla",sans-serif;overflow-x:clip}
+header{background:var(--pl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cpath d='M0,70 H40 V30 H90 V70 H140 V30 H190 V70 H240 V30 H290 V70 H340 V30 H400' fill='none' stroke='%230a9bb0' stroke-width='4' opacity='.55'/%3E%3C/svg%3E") right center/420px 100% no-repeat;color:#fff;padding:24px max(5vw,16px) 20px}
+header h1{font:800 clamp(1.5rem,3.2vw,2.1rem)/1.1 "Lexend",sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.85}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(3vw,14px)}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+nav button{font:700 1rem "Karla";min-height:44px;border:0;border-bottom:3px solid var(--line);background:transparent;color:var(--pl);padding:6px 14px;border-radius:0;cursor:pointer}
+nav button.on{border-bottom-color:var(--mu);color:var(--ink)}
+nav .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:var(--line)}
+nav .d.ok{background:var(--mu)}
+.score{margin-left:auto;font:500 .95rem "JetBrains Mono";background:var(--mu2);border:2px solid var(--mu);padding:8px 14px;border-radius:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:0 2px 0 var(--line);padding:20px 22px 20px 34px;margin-bottom:16px;position:relative}
+.card::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid #a9dde5}
+.card h2{font:800 1.3rem "Lexend",sans-serif;margin:0 0 10px;color:var(--pl)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+@media(max-width:760px){.task{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+table.data{border-collapse:collapse;margin-top:10px;font-size:.95rem}
+table.data td{border:1px solid var(--line);padding:3px 10px}
+.modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.tag{font:600 .85rem "Lexend";color:#fff;background:var(--mu);padding:4px 10px;border-radius:4px}
+.tag.g{background:var(--pl)}
+.btn{font:600 1rem "Karla";min-height:44px;border:none;background:var(--pl);color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--pl);border:2px solid var(--pl)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.step{border:1px solid var(--line);border-radius:8px;background:#fff;padding:16px;margin:14px 0;position:relative}
+.step.solved{border-color:#9fcdb2;background:#f5fbf7}
+.step .no{position:absolute;top:-11px;left:12px;background:var(--bg);font:500 .8rem "JetBrains Mono";padding:0 6px;color:var(--pl)}
+.step .pts{float:right;font:500 .82rem "JetBrains Mono";color:var(--mut)}
+.q{margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.ex{font:500 16px "JetBrains Mono";padding:10px;border:2px solid var(--line);border-radius:6px;min-width:220px;flex:1}
+select{font:500 16px "JetBrains Mono";padding:9px;border-radius:6px}
+.opt{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--pl)}
+.opt.sel{border-color:var(--pl);background:var(--pl2)}
+.opt.right{border-color:var(--ok);background:#e8f5ec}
+.fb{margin-top:8px;padding:8px 12px;border-radius:4px;font-size:.96rem}
+.fb.bad{background:#fbecea;border-left:4px solid var(--bad)}
+.fb.ok{background:#e8f5ec;border-left:4px solid var(--ok)}
+.hint{margin-top:8px;padding:8px 12px;background:var(--mu2);border-left:4px solid var(--mu);font-size:.96rem}
+.expl{margin-top:8px;padding:8px 12px;background:var(--pl2);border-left:4px solid var(--pl);font-size:.96rem}
+.osvrt{background:var(--pl);color:#fff;padding:16px 20px;margin-top:14px;border-radius:8px}
+.osvrt h3{font:800 1.05rem "Lexend",sans-serif;margin:0 0 6px;color:var(--mu)}
+.small{font-size:.88rem;color:var(--mut)}
+.syms{font:500 .85rem "JetBrains Mono";color:var(--mut);margin-bottom:6px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em}
+.f>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.f>span:last-child{padding:0 3px}
+.m{font-family:"JetBrains Mono";white-space:nowrap}
+.sq{border-top:1.5px solid currentColor;padding-top:1px}
+.card,.task{border-radius:10px}
+</style>
+</head>
+<body x-data="app()" x-init="init()">
+<header>
+ <h1>Rezgőkör és váltakozó áram · 3. szint</h1>
+ <p>Versenyfeladatok: először próbáld meg egyedül, és ha elakadsz, bontsd lépésekre a feladatot.</p>
+</header>
+<div class="wrap">
+ <nav>
+  <template x-for="(p,i) in P" :key="p.id">
+   <button :class="cur===i&&'on'" @click="cur=i"><span x-text="p.no+'. feladat'"></span><span class="d" :class="S[i].done&&'ok'"></span></button>
+  </template>
+  <div class="score">Pontszám: <span x-text="total().toFixed(1).replace('.',',')"></span> / <span x-text="P.length*20"></span></div>
+ </nav>
+
+ <template x-for="(p,pi) in P" :key="p.id">
+ <div x-show="cur===pi">
+  <div class="card">
+   <h2 x-text="p.no+'. feladat – '+p.title"></h2>
+   <div class="task">
+    <div><div x-html="p.text"></div>
+     <table class="data"><template x-for="d in p.data"><tr><td x-html="d[0]"></td><td x-html="d[1]"></td></tr></template></table>
+    </div>
+    <div x-html="p.svg"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="modebar">
+    <span class="tag" :class="S[pi].mode==='g'&&'g'" x-text="S[pi].mode==='c'?'Verseny mód':'Vezetett mód'"></span>
+    <span class="small" x-show="S[pi].mode==='c'">Írd be a végeredményeket segítség nélkül. Ha minden helyes, teljes pontszámot kapsz.</span>
+    <button class="btn alt" x-show="S[pi].mode==='c'" @click="S[pi].mode='g'">Bontsd lépésekre</button>
+   </div>
+
+   <template x-for="it in items(pi)" :key="it.key">
+    <div class="step" :class="it.s.ok&&'solved'">
+     <span class="no" x-text="it.label"></span>
+     <span class="pts" x-show="S[pi].mode==='g'" x-text="it.s.ok ? ('+'+fmt(it.s.pts)+' / '+it.st.pts) : (it.st.pts+' p')"></span>
+     <div class="q" x-html="it.st.q"></div>
+     <template x-if="it.st.sym"><div class="syms">Jelölések: <span x-text="it.st.sym.join(', ')"></span></div></template>
+
+     <template x-if="['symbolic','numeric'].includes(it.st.type)">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs||''"></span>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" :placeholder="it.st.type==='numeric'?'pl. 12,5':'pl. a*b/(c*d), sqrt(z), z^2'" @keydown.enter="check(pi,it)">
+       <span class="m" x-show="it.st.unit" x-text="it.st.unit"></span>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="it.st.type==='condition'">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs"></span>
+       <select x-model="it.s.rel" :disabled="it.s.ok||it.s.gave" aria-label="reláció"><option value="">?</option><option>&lt;</option><option>&gt;</option></select>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" placeholder="pl. a*b/c" @keydown.enter="check(pi,it)">
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="['choice','limit'].includes(it.st.type)">
+      <div>
+       <template x-for="(o,k) in it.st.opts">
+        <label class="opt" tabindex="0" :class="{sel:it.s.sel===k, right:it.s.ok&&it.st.correct.includes(k)}" @click="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" @keydown.enter="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" x-html="o"></label>
+       </template>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave||it.s.sel===null">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <div class="fb" :class="it.s.ok?'ok':'bad'" x-show="it.s.fb" x-html="it.s.fb"></div>
+
+     <template x-if="S[pi].mode==='g' && it.st.hints && !it.s.ok && !it.s.gave">
+      <div class="row" style="margin-top:8px">
+       <button class="btn alt" x-show="it.s.h<it.st.hints.length" @click="it.s.h++" x-text="(it.s.h+1)+'. tipp (−30% a lépés pontjaiból)'"></button>
+       <button class="btn alt" x-show="it.s.h>=it.st.hints.length" @click="giveUp(pi,it)">Megoldás mutatása (0 p)</button>
+      </div>
+     </template>
+     <template x-for="hh in (it.st.hints||[]).slice(0,it.s.h)"><div class="hint" x-html="'Tipp: '+hh"></div></template>
+     <div class="expl" x-show="(it.s.ok||it.s.gave) && it.st.expl" x-html="it.st.expl"></div>
+    </div>
+   </template>
+
+   <template x-if="S[pi].mode==='c' && S[pi].done">
+    <div class="row"><button class="btn alt" @click="S[pi].mode='g';S[pi].review=true">A lépésenkénti megoldás megtekintése (pontok nélkül)</button></div>
+   </template>
+
+   <div class="osvrt" x-show="S[pi].done"><h3>Összegzés</h3><div x-html="p.osvrt"></div></div>
+  </div>
+ </div>
+ </template>
+ <p class="small">A szimbolikus válaszokat a program véletlen értékek behelyettesítésével ellenőrzi, így minden algebrailag egyenértékű alak elfogadható. A görög betűket szóval írd: ε → <span class="m">eps</span>, ω → <span class="m">omega</span>, α → <span class="m">alpha</span>. Indexek: x₁ → <span class="m">x1</span>, v₀ → <span class="m">v0</span>, ε₀ → <span class="m">eps0</span>. Szögfüggvények: <span class="m">sin( ), cos( ), tan( )</span> vagy <span class="m">tg( )</span>. Szorzás <span class="m">*</span>, osztás <span class="m">/</span>, hatvány <span class="m">^</span>, gyök <span class="m">sqrt( )</span>. A tizedesvessző és a tizedespont egyaránt jó.</p>
+</div>
+
+<script>
+const F=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const X=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#231a14" stroke-width="1.5"/><path d="M${cx-8},${cy-8}l16,16M${cx+8},${cy-8}l-16,16" stroke="#231a14" stroke-width="1.5"/>`;
+const AR=id=>`<defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#0a9bb0"/></marker></defs>`;
+
+const K='#8a4b1f',A='#0a9bb0',I='#231a14',GR='#9a8f86';
+const cap=(x,y,v)=>v?`<line x1="${x-14}" y1="${y-4}" x2="${x+14}" y2="${y-4}" stroke="${I}" stroke-width="2.5"/><line x1="${x-14}" y1="${y+4}" x2="${x+14}" y2="${y+4}" stroke="${I}" stroke-width="2.5"/>`:`<line x1="${x-4}" y1="${y-14}" x2="${x-4}" y2="${y+14}" stroke="${I}" stroke-width="2.5"/><line x1="${x+4}" y1="${y-14}" x2="${x+4}" y2="${y+14}" stroke="${I}" stroke-width="2.5"/>`;
+const coilV=(x,y,n)=>`<path d="M${x},${y} ${Array.from({length:n},()=>'a7,6 0 1 1 0,11').join(' ')}" fill="none" stroke="${K}" stroke-width="2.2"/>`;
+const coilH=(x,y,n)=>`<path d="M${x},${y} ${Array.from({length:n},()=>'a6,7 0 1 1 11,0').join(' ')}" fill="none" stroke="${K}" stroke-width="2.2"/>`;
+const meter=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${I}" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-weight="700" font-size="14">${t}</text>`;
+const src=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="${I}" stroke-width="2"/><path d="M${x-7},${y} q3.5,-7 7,0 t7,0" fill="none" stroke="${I}" stroke-width="1.8"/>`;
+const P=[
+{id:'z155',no:155,title:'Rezgőkör a feszültség egyenletéből',
+ units:{C:'F',omega:'1/s',U0:'V',L:'H'},
+ text:`<p>Egy rezgőkörben a kondenzátor feszültsége az időben az <span class="m">u = 50·cos(10⁴·π·t)</span> törvény szerint változik (SI-mértékegységek). A kondenzátor kapacitása 10⁻⁷ F. Határozd meg</p><p>a) a rezgés periódusidejét;<br>b) a tekercs induktivitását;<br>c) az áramerősség időbeli változásának törvényét!</p><p>(A kör ellenállása elhanyagolható.)</p>`,
+ data:[['feszültség','u = 50·cos(10⁴πt) V'],['kapacitás','C = 10⁻⁷ F'],['ellenállás','R ≈ 0']],
+ svg:`<svg viewBox="0 0 310 200" font-family="Karla, Arial, sans-serif" font-size="15">
+ <path d="M90,40H220V75M220,130V160H90V114M90,86V40" fill="none" stroke="${I}" stroke-width="2"/>
+ ${cap(90,100,true)}${coilV(220,75,5)}
+ <text x="50" y="106" font-style="italic">C</text><text x="236" y="106" font-style="italic">L</text>
+ <text x="112" y="106" font-size="14" font-style="italic">u(t)</text>
+ <text x="118" y="186" font-size="13" fill="${GR}">R ≈ 0</text>
+</svg>`,
+ finals:[1,3,4,5],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Mit olvashatsz ki közvetlenül a feszültség egyenletéből?',
+  opts:['A feszültség amplitúdóját (U₀ = 50 V) és a körfrekvenciát (ω = 10⁴π s⁻¹); ebből T = 2π / ω, az induktivitás ω = 1 / √(LC)-ből, az áram pedig i = C·du/dt-ből adódik.',
+        'Csak a periódusidőt; az induktivitáshoz ismerni kellene az áramerősséget.',
+        'A frekvenciát: f = 10⁴π Hz.',
+        'Az áram amplitúdóját: I₀ = 50 A.'],
+  correct:[0],ofb:{1:'Az ω = 1 / √(LC) összefüggésből L kiszámítható, ha C ismert.',2:'A koszinusz argumentumában ω·t áll; ω = 2πf, tehát f = ω / (2π).',3:'50 V a feszültség amplitúdója, nem áramerősség.'},
+  hints:['Hasonlítsd össze: u = U₀·cos(ωt).'],
+  expl:'U₀ = 50 V, ω = 10⁴π s⁻¹ ≈ 31 400 s⁻¹.'},
+ {type:'numeric',pts:3,final:true,q:'a) Mekkora a periódusidő?',lhs:'T =',unit:'s',val:2e-4,tol:0.01,
+  wrong:[{v:3.18e-5,m:'Ez 1 / (2π·10⁴π)? Nézd meg újra: T = 2π / ω = 2π / (10⁴π).'},{v:6.28e-4,m:'ω = 10⁴π, nem 10⁴: T = 2 / 10⁴.'},{v:1e-4,m:'T = 2π / ω — a π-k kiesnek, de a 2 megmarad.'}],
+  expl:'T = 2π / (10⁴π) = 2·10⁻⁴ s'},
+ {type:'symbolic',pts:3,q:'b) Fejezd ki az induktivitást ω-val és C-vel!',lhs:'L =',sym:['omega','C'],ans:'1/(omega^2*C)',
+  wrong:[{e:'1/(omega*C)',m:'ω = 1 / √(LC) ⇒ ω² = 1 / (LC).'},{e:'omega^2*C',m:'Rendezd át újra: L = 1 / (ω²C).'}],
+  hints:['Thomson-képlet: ω = 1 / √(LC).'],
+  expl:`L = ${F('1','ω²·C')}`},
+ {type:'numeric',pts:3,final:true,q:'b) Mekkora az induktivitás?',lhs:'L ≈',unit:'H',val:0.01013,tol:0.02,
+  wrong:[{v:3.18e-4,m:'ω-t négyzetre kell emelni: L = 1 / (ω²C).'},{v:1e-7,m:'Ez a kapacitás értéke.'}],
+  expl:'L = 1 / (10⁸π²·10⁻⁷) ≈ 0,01 H'},
+ {type:'numeric',pts:3,final:true,q:'c) Mekkora az áramerősség amplitúdója?',lhs:'I₀ ≈',unit:'A',val:0.157,tol:0.02,
+  wrong:[{v:5e-6,m:'Szorozd ω-val is: I₀ = ω·C·U₀.'},{v:1.57e-2,m:'Nézd meg ω értékét: 10⁴π ≈ 3,14·10⁴.'}],
+  hints:['I₀ = ω·C·U₀, vagy energiamegmaradásból: ½CU₀² = ½LI₀².'],
+  expl:'I₀ = 10⁴π·10⁻⁷·50 ≈ 0,157 A'},
+ {type:'choice',pts:3,final:true,q:'c) Melyik az áramerősség törvénye? (Az áram pozitív iránya a kondenzátor töltését növelő irány.)',
+  opts:['i = −0,157·sin(10⁴πt) A','i = 0,157·sin(10⁴πt) A','i = 0,157·cos(10⁴πt) A','i = 50·sin(10⁴πt) A'],correct:[0,1],
+  ofb:{2:'Az áram negyed periódussal eltolódik a feszültséghez képest: koszinuszból szinusz lesz.',3:'50 a feszültség amplitúdója, nem az áramé.'},
+  okfb:{0:'Pontosan: i = dq/dt = C·du/dt. (A gyűjtemény a pozitív irány másik választásával +0,157·sin alakot ír — a kettő csak az előjel-konvencióban tér el.)',1:'Elfogadható — ez a pozitív irány ellenkező választásának felel meg. A megadott konvencióval i = C·du/dt = −0,157·sin(10⁴πt).'},
+  expl:'Az áram és a kondenzátor feszültsége között π/2 fáziskülönbség van.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a feszültség egyenletéből közvetlenül kiolvasható ω és U₀; ebből T, L (Thomson-képlet) és I₀ = ωCU₀ adódik. Az áram negyed periódussal eltolódik a feszültséghez képest.</p><p>Gyakori hiba: ω-t frekvenciának venni (f = ω / 2π), vagy az L-képletben elfelejteni a négyzetet.</p>'},
+
+{id:'z157',no:157,title:'Rezgőkör bekapcsolt teleppel',
+ units:{eps:'V',r:'ohm',n:'',T:'s'},
+ text:`<p>Egy tekercsből és kondenzátorból álló rezgőkör egy <i>K</i> kapcsolón keresztül <i>ε</i> elektromotoros erejű, <i>r</i> belső ellenállású teleppel van összekötve (ábra). Kezdetben a kapcsoló zárva van. Az állandósult állapot beállta után a kapcsolót nyitjuk, és a körben <i>T</i> periódusú rezgések jönnek létre. A kondenzátor feszültségének amplitúdója ekkor <i>n</i>-szer nagyobb a telep elektromotoros erejénél.</p><p>Határozd meg a tekercs induktivitását és a kondenzátor kapacitását! A tekercs ohmos ellenállása elhanyagolható.</p>`,
+ data:[['telep','ε, r'],['rezgés periódusideje','T'],['feszültség-amplitúdó','U₀ = n·ε'],['a tekercs ellenállása','≈ 0']],
+ svg:`<svg viewBox="0 0 310 210" font-family="Karla, Arial, sans-serif" font-size="15">
+ <path d="M40,95V40H78M112,40H270V86M270,114V180H40V160M40,130V108M160,40V77M160,132V180" fill="none" stroke="${I}" stroke-width="2"/>
+ <circle cx="78" cy="40" r="3" fill="${I}"/><circle cx="112" cy="40" r="3" fill="${I}"/><line x1="78" y1="40" x2="108" y2="24" stroke="${I}" stroke-width="2"/>
+ <text x="88" y="18" font-style="italic">K</text>
+ <line x1="26" y1="95" x2="54" y2="95" stroke="${I}" stroke-width="2"/><line x1="33" y1="104" x2="47" y2="104" stroke="${I}" stroke-width="5"/>
+ <line x1="40" y1="104" x2="40" y2="108" stroke="${I}" stroke-width="2"/>
+ <rect x="32" y="130" width="16" height="30" fill="#fff" stroke="${I}" stroke-width="1.5"/>
+ <text x="60" y="104" font-style="italic">ε</text><text x="58" y="150" font-style="italic">r</text>
+ ${coilV(160,77,5)}<text x="178" y="110" font-style="italic">L</text>
+ ${cap(270,100,true)}<text x="292" y="106" font-style="italic">C</text>
+</svg>`,
+ finals:[4,5],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Mi a helyzet az állandósult állapotban (zárt kapcsolónál)?',
+  opts:['Az ideális tekercs rövidre zárja a kondenzátort: a tekercsen I₀ = ε / r áram folyik, a kondenzátor feszültsége nulla. Nyitás után a tekercs ½LI₀² energiája átalakul a kondenzátor ½CU₀² energiájává.',
+        'A kondenzátor feltöltődik ε feszültségre, a tekercsen nem folyik áram.',
+        'Egyenáramnál a tekercs szakadásként viselkedik.',
+        'Az áram nulla, mert a kondenzátor nem vezeti az egyenáramot.'],
+  correct:[0],ofb:{1:'Fordítva: egyenáramnál a kondenzátor szakadás, az ideális tekercs rövidzár.',2:'Egyenáramnál az ideális tekercs rövidzárként viselkedik (nincs feszültség rajta).',3:'A tekercses ágon folyik áram, csak a kondenzátoros ágon nem.'},
+  hints:['Egyenáramnál mekkora feszültség esik egy ellenállás nélküli tekercsen?'],
+  expl:'Állandósult egyenáramnál: tekercs = rövidzár, kondenzátor = szakadás.'},
+ {type:'symbolic',pts:2,q:'Mekkora áram folyik a tekercsen az állandósult állapotban?',lhs:'I₀ =',sym:['eps','r'],ans:'eps/r',
+  wrong:[{e:'0',m:'A tekercs ellenállása nulla, rajta keresztül záródik a telep köre.'}],
+  expl:'I₀ = ε / r — csak a belső ellenállás korlátozza.'},
+ {type:'choice',pts:2,q:'Mekkora a kondenzátor feszültsége közvetlenül a kapcsoló nyitása előtt?',opts:['0','ε','n·ε','ε / 2'],correct:[0],
+  ofb:{1:'A kondenzátor párhuzamosan van kötve a nulla ellenállású tekercssel.',2:'Ez a nyitás utáni rezgés amplitúdója.',3:'A tekercsen nincs feszültség, így a vele párhuzamos kondenzátoron sem.'},
+  expl:'A rezgés tehát a tekercs mágneses energiájából indul.'},
+ {type:'symbolic',pts:4,q:'Az energiamegmaradásból fejezd ki az L / C hányadost!',lhs:'L / C =',sym:['n','r'],ans:'n^2*r^2',
+  wrong:[{e:'n*r',m:'½L(ε / r)² = ½C(nε)² — a négyzetek megmaradnak.'},{e:'n^2/r^2',m:'Rendezd át újra: L / C = n²ε² / I₀² = n²r².'}],
+  hints:['½·L·I₀² = ½·C·(n·ε)², I₀ = ε / r.'],
+  expl:'L / C = n²·r²'},
+ {type:'symbolic',pts:5,final:true,q:'Mekkora az induktivitás?',lhs:'L =',sym:['n','r','T'],ans:'n*r*T/(2*pi)',
+  wrong:[{e:'n^2*r^2*T/(2*pi)',m:'L / C = n²r² és LC = T² / (4π²): szorozd össze és vonj gyököt.'},{e:'n*r*T',m:'LC = (T / 2π)²: a 2π megmarad.'}],
+  hints:['T = 2π√(LC) ⇒ LC = T² / (4π²).','L² = (L / C)·(LC).'],
+  expl:`L = ${F('n·r·T','2π')}`},
+ {type:'symbolic',pts:4,final:true,q:'Mekkora a kapacitás?',lhs:'C =',sym:['n','r','T'],ans:'T/(2*pi*n*r)',
+  wrong:[{e:'n*r*T/(2*pi)',m:'Ez az induktivitás. C² = (LC) / (L / C).'},{e:'T/(n*r)',m:'Nézd meg a 2π-t: LC = T² / (4π²).'}],
+  hints:['C² = (LC) / (L / C).'],
+  expl:`C = ${F('T','2π·n·r')}`}
+ ],
+ osvrt:'<p>Kulcsgondolat: állandósult egyenáramnál az ideális tekercs rövidzár, így a rezgés a tekercs mágneses energiájából indul. Két egyenlet (energia és Thomson-képlet) két ismeretlenre.</p><p>Gyakori hiba: azt hinni, hogy a kondenzátor ε feszültségre töltődik fel.</p>'},
+
+{id:'z160',no:160,title:'Csillapítatlan rezgés fenntartása',
+ units:{P:'W',C:'F',U0:'V',L:'H',R:'ohm'},
+ text:`<p>Határozd meg egy 2,2·10⁻⁹ F kapacitású és 1,5·10⁻⁴ H induktivitású rezgőkör csillapításának logaritmikus dekrementumát, ha a csillapítatlan rezgések fenntartásához 10⁻⁵ W teljesítmény szükséges! A kondenzátor maximális feszültsége a körben 0,9 V.</p>`,
+ data:[['kapacitás','C = 2,2·10⁻⁹ F'],['induktivitás','L = 1,5·10⁻⁴ H'],['fenntartó teljesítmény','P = 10⁻⁵ W'],['feszültség-amplitúdó','U₀ = 0,9 V']],
+ svg:`<svg viewBox="0 0 310 200" font-family="Karla, Arial, sans-serif" font-size="15">
+ <path d="M80,40H230V75M230,130V160H80V114M80,86V40" fill="none" stroke="${I}" stroke-width="2"/>
+ ${cap(80,100,true)}${coilV(230,75,5)}
+ <rect x="138" y="152" width="34" height="16" fill="#fff" stroke="${GR}" stroke-width="1.5" stroke-dasharray="4 3"/>
+ <text x="40" y="106" font-style="italic">C</text><text x="246" y="106" font-style="italic">L</text>
+ <text x="143" y="190" font-style="italic" fill="${GR}">R</text>
+ <text x="96" y="82" font-size="14" font-style="italic">U₀</text>
+ <path d="M150,20h12" stroke="${A}" stroke-width="2"/><text x="166" y="25" font-size="13" fill="#076e7d">P pótolja a veszteséget</text>
+</svg>`,
+ finals:[4,5],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Hogyan kapcsolódik a fenntartó teljesítmény a csillapításhoz?',
+  opts:['A csillapítást a kör (kis) R ellenállása okozza. Csillapítatlan rezgésnél a táplálás éppen az átlagos Joule-veszteséget pótolja: P = ½·I₀²·R. R ismeretében δ = β·T, β = R / (2L).',
+        'A fenntartó teljesítmény a kondenzátor maximális energiája osztva a periódusidővel.',
+        'P = U₀·I₀, mert a teljes energia minden periódusban elvész.',
+        'A csillapítás független az ellenállástól.'],
+  correct:[0],ofb:{1:'Periódusonként csak az energia kis része vész el.',2:'Ez a pillanatnyi maximumok szorzata, nem az átlagos veszteség.',3:'A rezgőkörben éppen az ellenállás okozza a csillapítást.'},
+  hints:['Az átlagos Joule-teljesítmény: I<sub>eff</sub>²·R = ½·I₀²·R.'],
+  expl:'Csillapítatlan rezgés: P<sub>táp</sub> = P<sub>veszteség</sub>.'},
+ {type:'symbolic',pts:3,q:'Mekkora az áramerősség amplitúdója?',lhs:'I₀ =',sym:['U0','C','L'],ans:'U0*sqrt(C/L)',
+  wrong:[{e:'U0*sqrt(L/C)',m:'½CU₀² = ½LI₀² ⇒ I₀ = U₀√(C / L).'}],
+  hints:['Energiamegmaradás: ½CU₀² = ½LI₀².'],
+  expl:'I₀ = U₀√(C / L)'},
+ {type:'symbolic',pts:3,q:'Mekkora a kör ellenállása?',lhs:'R =',sym:['P','L','C','U0'],ans:'2*P*L/(C*U0^2)',
+  wrong:[{e:'P*L/(C*U0^2)',m:'Az átlagos teljesítmény ½I₀²R (effektív érték!), ezért R = 2P / I₀².'}],
+  hints:['P = ½·I₀²·R.'],
+  expl:`R = ${F('2P·L','C·U₀²')}`},
+ {type:'symbolic',pts:3,q:'Írd fel a logaritmikus dekrementumot R-rel (gyenge csillapítás, T ≈ 2π√(LC))!',lhs:'δ =',sym:['R','C','L'],ans:'pi*R*sqrt(C/L)',
+  wrong:[{e:'2*pi*R*sqrt(C/L)',m:'β = R / (2L), nem R / L.'},{e:'R*sqrt(C/L)',m:'δ = β·T = (R / 2L)·2π√(LC).'}],
+  hints:['δ = β·T, β = R / (2L).'],
+  expl:'δ = π·R·√(C / L)'},
+ {type:'symbolic',pts:4,final:true,q:'Fejezd ki δ-t a megadott mennyiségekkel!',lhs:'δ =',sym:['P','U0','L','C'],ans:'2*pi*P/U0^2*sqrt(L/C)',
+  wrong:[{e:'pi*P/U0^2*sqrt(L/C)',m:'Kimaradt a 2-es szorzó R-ből.'},{e:'2*pi*P/U0^2*sqrt(C/L)',m:'Egyszerűsíts újra: √(C / L)·(L / C) = √(L / C).'}],
+  hints:['Helyettesítsd be R-et δ = πR√(C / L)-be.'],
+  expl:`δ = ${F('2π·P','U₀²')}·√(${F('L','C')})`},
+ {type:'numeric',pts:4,final:true,q:'Mekkora a logaritmikus dekrementum?',lhs:'δ ≈',val:0.0203,tol:0.02,
+  wrong:[{v:0.0101,m:'Kimaradt a 2-es szorzó (effektív érték).'},{v:0.0405,m:'β = R / (2L) — itt egy 2-es szorzó sok.'}],
+  expl:'δ ≈ 0,02 — gyengén csillapított kör.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: csillapítatlan rezgésnél a táplálás az átlagos Joule-veszteséget (½I₀²R) pótolja. Ebből R, majd δ = βT = πR√(C / L).</p><p>Gyakori hiba: a csúcsértékkel számolni az effektív érték helyett (elveszik a 2-es szorzó).</p>'},
+
+{id:'z167',no:167,title:'Feszültség a tekercsen rezonanciában',
+ units:{},
+ text:`<p>Az ábrán látható kör bemenetére 220 V effektív értékű, 50 Hz frekvenciájú váltakozó feszültséget kapcsolunk. A kör hatásos ellenállása 22 Ω, a tekercs induktivitása 0,318 H. A kondenzátor kapacitását úgy állítjuk be, hogy a voltmérő (amely a tekercsre van kapcsolva) maximális feszültséget mutasson.</p><p>Mekkora ez a feszültség, és mekkora áramot mutat ekkor az ampermérő? Az ampermérő belső ellenállása, a tekercs hatásos ellenállása és a voltmérőn átfolyó áram elhanyagolható.</p>`,
+ data:[['feszültség (effektív)','U = 220 V'],['frekvencia','f = 50 Hz'],['hatásos ellenállás','R = 22 Ω'],['induktivitás','L = 0,318 H']],
+ svg:`<svg viewBox="0 0 310 210" font-family="Karla, Arial, sans-serif" font-size="15">
+ <path d="M60,130V40H136M164,40H208M232,40H270V80M270,124V145H232M196,145H170M120,145H60V130" fill="none" stroke="${I}" stroke-width="2"/>
+ ${src(150,40)}${meter(220,40,'A')}
+ <rect x="262" y="80" width="16" height="44" fill="#fff" stroke="${I}" stroke-width="1.5"/><text x="286" y="107" font-style="italic">R</text>
+ ${coilH(120,145,4)}<text x="135" y="128" font-style="italic">L</text>
+ ${cap(214,145,false)}<line x1="200" y1="160" x2="230" y2="128" stroke="${A}" stroke-width="1.8"/><text x="222" y="124" font-style="italic">C</text>
+ <path d="M112,145V182H137M163,182H180V145" fill="none" stroke="${I}" stroke-width="1.6"/>${meter(150,182,'V')}
+ <circle cx="112" cy="145" r="2.5" fill="${I}"/><circle cx="180" cy="145" r="2.5" fill="${I}"/>
+</svg>`,
+ finals:[3,4],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Mikor mutat a tekercsre kapcsolt voltmérő maximális feszültséget?',
+  opts:['U<sub>L</sub> = I·X<sub>L</sub>, és X<sub>L</sub> nem függ C-től. Ezért U<sub>L</sub> akkor maximális, amikor az áram maximális, vagyis rezonanciában: X<sub>C</sub> = X<sub>L</sub>, I = U / R.',
+        'Amikor a kondenzátor kapacitása a lehető legnagyobb.',
+        'Amikor X<sub>C</sub> = 0, mert akkor nincs feszültség a kondenzátoron.',
+        'A tekercs feszültsége sosem lehet nagyobb a forrás feszültségénél.'],
+  correct:[0],ofb:{1:'Nagyon nagy C esetén X<sub>C</sub> → 0, de akkor X<sub>L</sub> nincs kompenzálva.',2:'X<sub>C</sub> = 0-nál az impedancia √(R² + X<sub>L</sub>²), nem minimális.',3:'Rezonanciában a tekercs és a kondenzátor feszültsége sokszorosa lehet a forrásénak.'},
+  hints:['Melyik mennyiség változik C hangolásakor: X<sub>L</sub> vagy I?'],
+  expl:'A voltmérő a tekercsen mér: maximum az áram maximumánál, azaz rezonanciában.'},
+ {type:'numeric',pts:3,q:'Mekkora a tekercs induktív ellenállása?',lhs:'X<sub>L</sub> ≈',unit:'Ω',val:99.9,tol:0.01,
+  wrong:[{v:15.9,m:'X<sub>L</sub> = ω·L = 2πf·L, nem f·L.'},{v:0.00318,m:'X<sub>L</sub> = ωL; ezt 1 / (ωL)-ként számoltad?'}],
+  expl:'X<sub>L</sub> = 2π·50·0,318 ≈ 100 Ω'},
+ {type:'numeric',pts:3,q:'Mekkora kapacitásnál áll be a rezonancia? (µF-ban)',lhs:'C ≈',unit:'µF',val:31.9,tol:0.02,
+  wrong:[{v:3.19e-5,m:'Ez faradban van; µF-ban kérjük.'}],
+  hints:['X<sub>C</sub> = 1 / (ωC) = X<sub>L</sub>.'],
+  expl:'C = 1 / (ω·X<sub>L</sub>) ≈ 31,9 µF'},
+ {type:'numeric',pts:4,final:true,q:'Mekkora áramot mutat az ampermérő?',lhs:'I =',unit:'A',val:10,tol:0.01,
+  wrong:[{v:2.2,m:'Rezonanciában az impedancia csak R = 22 Ω, nem √(R² + X<sub>L</sub>²).'},{v:2.15,m:'Rezonanciában X<sub>L</sub> − X<sub>C</sub> = 0, Z = R.'}],
+  expl:'I = U / R = 220 / 22 = 10 A'},
+ {type:'numeric',pts:4,final:true,q:'Mekkora feszültséget mutat a voltmérő?',lhs:'U<sub>L</sub> ≈',unit:'V',val:999,tol:0.015,
+  wrong:[{v:220,m:'Rezonanciában a tekercs feszültsége a forrásénak Q-szorosa lehet: U<sub>L</sub> = I·X<sub>L</sub>.'},{v:215,m:'Rezonanciában I = U / R = 10 A.'}],
+  expl:'U<sub>L</sub> = I·X<sub>L</sub> ≈ 10·100 ≈ 1000 V'},
+ {type:'choice',pts:2,q:'Hogyan lehet a tekercs feszültsége (≈ 1000 V) nagyobb a forrás feszültségénél (220 V)?',
+  opts:['Rezonanciában U<sub>L</sub> és U<sub>C</sub> ellentétes fázisú, kioltják egymást; a forrásnak csak az R-en eső feszültséget kell fedeznie. A feszültség-felnagyítás Q = X<sub>L</sub> / R ≈ 4,5.','Mérési hiba, ez nem lehetséges.','A tekercs önindukciója energiát termel.'],correct:[0],
+  ofb:{1:'Ez valós jelenség (feszültségrezonancia), veszélyes is lehet.',2:'Energia nem keletkezik; a tekercs és a kondenzátor között ingázik.'},
+  expl:'Feszültségrezonancia: Q = U<sub>L</sub> / U = X<sub>L</sub> / R.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: ha a voltmérő a tekercsen mér, U<sub>L</sub> = I·X<sub>L</sub>, és mivel X<sub>L</sub> állandó, a maximum az áram maximumánál, azaz rezonanciában van. Ekkor U<sub>L</sub> a forrásfeszültség Q-szorosa.</p><p>Gyakori hiba: azt hinni, hogy a részfeszültség nem lehet nagyobb a teljes feszültségnél.</p>'},
+
+{id:'z168',no:168,title:'Sorosan kapcsolt kondenzátorok',
+ units:{},
+ text:`<p>Két, 0,4 µF és 0,1 µF kapacitású, sorosan kapcsolt kondenzátort 310 V amplitúdójú, 50 Hz frekvenciájú váltakozó feszültségre kapcsolunk. Mekkora az áramerősség amplitúdója a körben, és mekkora a kondenzátorokon a feszültség amplitúdója?</p>`,
+ data:[['kapacitások','C₁ = 0,4 µF, C₂ = 0,1 µF'],['feszültség-amplitúdó','U₀ = 310 V'],['frekvencia','f = 50 Hz']],
+ svg:`<svg viewBox="0 0 310 180" font-family="Karla, Arial, sans-serif" font-size="15">
+ <path d="M60,90V40H136M144,40H216M224,40H260V140H60V104" fill="none" stroke="${I}" stroke-width="2"/>
+ ${src(60,90)}${cap(140,40,false)}${cap(220,40,false)}
+ <text x="126" y="22" font-style="italic">C₁</text><text x="206" y="22" font-style="italic">C₂</text>
+ <text x="84" y="96" font-size="14">U₀, f</text>
+</svg>`,
+ finals:[2,3,4],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Mi közös a két sorosan kapcsolt kondenzátorban?',
+  opts:['Ugyanaz az áram folyik rajtuk (ugyanakkora töltés), ezért a feszültségek a kapacitásokkal fordítottan arányosak; az eredő kapacitás 1 / C = 1 / C₁ + 1 / C₂.',
+        'Ugyanaz a feszültség van rajtuk.',
+        'Az eredő kapacitás C₁ + C₂.',
+        'A nagyobb kapacitású kondenzátoron nagyobb a feszültség.'],
+  correct:[0],ofb:{1:'Ez párhuzamos kapcsolásra igaz.',2:'Ez párhuzamos kapcsolásra igaz; sorosnál az eredő kisebb a legkisebbnél.',3:'Fordítva: U = Q / C, kisebb C-n nagyobb a feszültség.'},
+  hints:['Soros kapcsolás: azonos áram, összeadódó feszültségek.'],
+  expl:'Soros kapcsolás: Q közös, U<sub>i</sub> = Q / C<sub>i</sub>.'},
+ {type:'numeric',pts:3,q:'Mekkora az eredő kapacitás? (µF-ban)',lhs:'C<sub>e</sub> =',unit:'µF',val:0.08,tol:0.01,
+  wrong:[{v:0.5,m:'Ez a párhuzamos kapcsolás eredője.'},{v:0.04,m:'1 / C = 1 / 0,4 + 1 / 0,1 = 12,5 ⇒ C = 0,08 µF.'}],
+  expl:'C<sub>e</sub> = (0,4·0,1) / 0,5 = 0,08 µF'},
+ {type:'numeric',pts:4,final:true,q:'Mekkora az áramerősség amplitúdója? (mA-ben)',lhs:'I₀ ≈',unit:'mA',val:7.79,tol:0.02,
+  wrong:[{v:48.7,m:'Az eredő kapacitás nem 0,5 µF (az párhuzamos lenne).'},{v:1.24,m:'ω = 2πf = 314 s⁻¹, nem 50.'},{v:0.00779,m:'Ez amperben van; mA-ben kérjük.'}],
+  hints:['I₀ = U₀·ω·C<sub>e</sub>.'],
+  expl:'I₀ = 310·314·0,08·10⁻⁶ ≈ 7,8 mA'},
+ {type:'numeric',pts:4,final:true,q:'Mekkora a feszültség amplitúdója a 0,4 µF-os kondenzátoron?',lhs:'U₀₁ =',unit:'V',val:62,tol:0.015,
+  wrong:[{v:248,m:'Ez a kisebb kapacitásúé; a nagyobb kapacitáson kisebb a feszültség.'},{v:155,m:'A feszültség nem egyenlően oszlik meg.'}],
+  hints:['U₀₁ = I₀ / (ωC₁), vagy U₀₁ / U₀₂ = C₂ / C₁.'],
+  expl:'U₀₁ = 310·(0,1 / 0,5) = 62 V'},
+ {type:'numeric',pts:4,final:true,q:'Mekkora a feszültség amplitúdója a 0,1 µF-os kondenzátoron?',lhs:'U₀₂ =',unit:'V',val:248,tol:0.015,
+  wrong:[{v:62,m:'Ez a nagyobb kapacitásúé.'}],
+  expl:'U₀₂ = 310·(0,4 / 0,5) = 248 V'},
+ {type:'choice',pts:2,q:'<b>Ellenőrzés.</b> Igaz-e, hogy U₀₁ + U₀₂ = U₀ (62 + 248 = 310)?',opts:['Igen, mert a két kondenzátor feszültsége azonos fázisú, így az amplitúdók is összeadódnak.','Nem, váltakozó áramnál az amplitúdók sosem adódnak össze.','Csak véletlenül jött ki.'],correct:[0],
+  ofb:{1:'Akkor nem adódnak össze, ha a feszültségek között fáziskülönbség van (pl. R és C). Két kondenzátor esetén nincs.',2:'Nem véletlen: két kondenzátor feszültsége mindig azonos fázisú.'},
+  expl:'Azonos fázisú feszültségeknél (csak kondenzátorok) az amplitúdók egyszerűen összeadódnak.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: soros kapcsolásban az áram közös, a kapacitív ellenállások (1 / ωC) összeadódnak, a feszültség a kisebb kapacitású kondenzátoron nagyobb.</p><p>Gyakori hiba: a párhuzamos képlet (C₁ + C₂) használata, és fordítva elosztani a feszültséget.</p>'},
+
+{id:'z170',no:170,title:'Három egyenlő feszültség',
+ units:{R:'ohm',nu:'Hz'},
+ text:`<p>Egy <i>R</i> hatásos ellenállású és <i>L</i> induktivitású tekercset és egy <i>C</i> kapacitású kondenzátort sorosan kapcsolunk egy <i>ν</i> frekvenciájú váltakozó feszültségű forrásra. Méréssel megállapították, hogy a forrás, a tekercs és a kondenzátor feszültsége egyenlő. Határozd meg <i>L</i>-et és <i>C</i>-t <i>R</i> és <i>ν</i> függvényében!</p>`,
+ data:[['a tekercs','R, L (együtt)'],['kondenzátor','C'],['frekvencia','ν'],['mérés','U = U<sub>tekercs</sub> = U<sub>C</sub>']],
+ svg:`<svg viewBox="0 0 310 190" font-family="Karla, Arial, sans-serif" font-size="15">
+ <path d="M40,95V50H70M106,50H120M164,50H226M234,50H270V150H40V109" fill="none" stroke="${I}" stroke-width="2"/>
+ ${src(40,95)}
+ <rect x="62" y="30" width="114" height="40" rx="5" fill="none" stroke="${GR}" stroke-dasharray="4 3"/>
+ <rect x="70" y="43" width="36" height="14" fill="#fff" stroke="${I}" stroke-width="1.5"/>${coilH(120,50,4)}
+ ${cap(230,50,false)}
+ <text x="80" y="24" font-size="13" fill="${GR}">tekercs (R, L)</text><text x="222" y="30" font-style="italic">C</text>
+ <text x="64" y="102" font-style="italic">U, ν</text>
+</svg>`,
+ finals:[3,4],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Hogyan írod fel a három feszültséget?',
+  opts:['Közös I árammal: U<sub>C</sub> = I·X<sub>C</sub>, U<sub>tekercs</sub> = I·√(R² + X<sub>L</sub>²), U = I·√(R² + (X<sub>L</sub> − X<sub>C</sub>)²). A három kifejezés egyenlő — két egyenlet két ismeretlenre (X<sub>L</sub>, X<sub>C</sub>).',
+        'U = U<sub>tekercs</sub> + U<sub>C</sub>, tehát mindkettő U / 2.',
+        'Egyenlő feszültségek esetén rezonancia van: X<sub>L</sub> = X<sub>C</sub>.',
+        'A tekercs feszültsége I·X<sub>L</sub>, R nem számít.'],
+  correct:[0],ofb:{1:'Váltakozó áramnál a feszültségek fázisban eltérnek; nem adódnak össze egyszerűen.',2:'Rezonanciában U = I·R, ami kisebb lenne U<sub>C</sub>-nél; itt nem ez a helyzet.',3:'A tekercsnek hatásos ellenállása is van: impedanciája √(R² + X<sub>L</sub>²).'},
+  hints:['Rajzold fel a fazorábrát.'],
+  expl:'Fazorokkal: U<sub>tekercs</sub> és U<sub>C</sub> vektorösszege U.'},
+ {type:'choice',pts:4,q:'Mi következik az U = U<sub>tekercs</sub> egyenlőségből?',opts:['(X<sub>L</sub> − X<sub>C</sub>)² = X<sub>L</sub>², tehát X<sub>C</sub> = 2X<sub>L</sub>','X<sub>C</sub> = X<sub>L</sub>','X<sub>C</sub> = 0','R = X<sub>L</sub>'],correct:[0],
+  ofb:{1:'Akkor U = IR < U<sub>tekercs</sub> lenne.',2:'C véges, X<sub>C</sub> nem nulla.',3:'Ez nem következik ebből az egyenlőségből.'},
+  hints:['R² + (X<sub>L</sub> − X<sub>C</sub>)² = R² + X<sub>L</sub>².'],
+  expl:'X<sub>L</sub> − X<sub>C</sub> = −X<sub>L</sub> ⇒ X<sub>C</sub> = 2X<sub>L</sub>.'},
+ {type:'symbolic',pts:3,q:'Az U<sub>C</sub> = U<sub>tekercs</sub> feltételből fejezd ki X<sub>L</sub>-t R-rel!',lhs:'X<sub>L</sub> =',sym:['R'],ans:'R/sqrt(3)',
+  wrong:[{e:'R*sqrt(3)',m:'(2X<sub>L</sub>)² = R² + X<sub>L</sub>² ⇒ 3X<sub>L</sub>² = R².'},{e:'R',m:'X<sub>C</sub>² = R² + X<sub>L</sub>², X<sub>C</sub> = 2X<sub>L</sub>.'}],
+  expl:'X<sub>L</sub> = R / √3, X<sub>C</sub> = 2R / √3.'},
+ {type:'symbolic',pts:5,final:true,q:'Mekkora a tekercs induktivitása? (ν-t <span class="m">nu</span>-val jelöld.)',lhs:'L =',sym:['R','nu'],ans:'R/(2*pi*nu*sqrt(3))',
+  wrong:[{e:'R/(nu*sqrt(3))',m:'X<sub>L</sub> = ωL = 2πν·L.'},{e:'R*sqrt(3)/(2*pi*nu)',m:'X<sub>L</sub> = R / √3.'}],
+  expl:`L = ${F('R','2√3·π·ν')}`},
+ {type:'symbolic',pts:5,final:true,q:'Mekkora a kapacitás?',lhs:'C =',sym:['R','nu'],ans:'sqrt(3)/(4*pi*nu*R)',
+  wrong:[{e:'sqrt(3)/(2*pi*nu*R)',m:'X<sub>C</sub> = 2R / √3, tehát C = 1 / (2πν·2R / √3).'},{e:'2*R/(sqrt(3)*2*pi*nu)',m:'Ez X<sub>C</sub> / ω; C = 1 / (ω·X<sub>C</sub>).'}],
+  hints:['C = 1 / (2πν·X<sub>C</sub>), X<sub>C</sub> = 2R / √3.'],
+  expl:`C = ${F('√3','4π·ν·R')}`},
+ {type:'choice',pts:0,q:'<b>Ráadás.</b> Mekkora a fáziskülönbség a forrás feszültsége és az áram között?',opts:['30°, az áram siet (kapacitív jelleg)','30°, az áram késik','60°','0°'],correct:[0],
+  ofb:{1:'X<sub>C</sub> > X<sub>L</sub>: a kör kapacitív, az áram siet.',2:'tg φ = (X<sub>L</sub> − X<sub>C</sub>) / R = −1 / √3.',3:'Nincs rezonancia.'},
+  expl:'tg φ = −1 / √3 ⇒ |φ| = 30°, a kör kapacitív.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: soros RLC-körben a feszültségeket fazorokkal kell kezelni; az „egyenlő feszültségek” két egyenletet adnak az X<sub>L</sub>, X<sub>C</sub> ismeretlenekre.</p><p>Gyakori hibák: a feszültségek algebrai összeadása, és a tekercs hatásos ellenállásának elhagyása.</p>'}
+];
+
+
+function app(){return{
+ P,cur:0,S:[],
+ init(){this.S=P.map(p=>({mode:'c',done:false,review:false,compScore:null,st:p.steps.map(()=>this.blank()),comp:p.finals.map(()=>this.blank())}))},
+ blank(){return{in:'',rel:'',sel:null,ok:false,gave:false,fb:'',tries:0,h:0,pts:0}},
+ fmt(x){return(Math.round(x*10)/10).toString().replace('.',',')},
+ items(pi){const p=P[pi],S=this.S[pi];
+  if(S.mode==='c')return p.finals.map((k,j)=>({key:'c'+k,st:p.steps[k],s:S.comp[j],label:'Végeredmény',comp:true}));
+  const out=[];for(let k=0;k<p.steps.length;k++){const s=S.st[k];out.push({key:'g'+k,st:p.steps[k],s,label:(k+1)+'. lépés'});if(!(s.ok||s.gave)&&!S.review)break}
+  return out},
+ total(){return this.S.reduce((a,S)=>a+(S.compScore!=null?S.compScore:0),0)+this.S.reduce((a,S)=>a+(S.compScore==null?S.st.reduce((b,s)=>b+(s.ok?s.pts:0),0):0),0)},
+ norm(t){return t.replace(/·|×/g,'*').replace(/,/g,'.').replace(/ε/g,'eps').replace(/ω/g,'omega').replace(/ν/g,'nu').replace(/λ/g,'lambda').replace(/φ/g,'phi').replace(/θ/g,'theta').replace(/α/g,'alpha').replace(/Δ/g,'').replace(/\btg\(/g,'tan(').replace(/π/g,'pi').replace(/ν/g,'nu').replace(/√(\d+(\.\d+)?|[a-zA-Z]\w*)/g,'sqrt($1)').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3')},
+ vars(n){const s=new Set();n.traverse((x,path,par)=>{if(x.isSymbolNode&&!(par&&par.isFunctionNode&&par.fn===x))s.add(x.name)});return[...s]},
+ equiv(a,b,syms){let ok=0;for(let t=0;t<40&&ok<6;t++){const sc={};syms.forEach(v=>sc[v]=0.5+Math.random()*2.5);let x,y;
+   try{y=b.evaluate(sc)}catch(e){continue}if(typeof y!=='number'||!isFinite(y))continue;
+   try{x=a.evaluate(sc)}catch(e){return false}
+   if(typeof x!=='number'||!isFinite(x)||Math.abs(x-y)>1e-7*Math.max(1,Math.abs(y)))return false;ok++}return ok>0},
+ dim(n,syms,U){const sc={};syms.forEach(v=>sc[v]=U[v]?math.unit(1+Math.random(),U[v]):1.1+Math.random()*.3);try{return n.evaluate(sc)}catch(e){return'ERR'}},
+ dimMsg(u,e){if(u==='ERR')return'A kifejezésed különböző dimenziójú mennyiségeket ad össze vagy von ki — nézd meg tagonként.';
+  const isU=x=>x&&x.type==='Unit';if(isU(u)&&isU(e)?u.equalBase(e):(!isU(u)&&!isU(e)))return'';
+  const nm=[['V/m','elektromos térerősség'],['1/m^3','koncentráció'],['V','feszültség'],['W','teljesítmény'],['J','energia'],['m/s','sebesség'],['s','idő'],['A','áramerősség'],['T','mágneses indukció'],['C','töltés'],['1/s','szögsebesség'],['Wb','mágneses fluxus'],['m','hossz'],['N','erő']];
+  const f=isU(e)?nm.find(n=>math.unit(1,n[0]).equalBase(e)):null;
+  return isU(e)?'A kifejezésed nem '+(f?f[1]:'a keresett mennyiség')+' dimenziójú — valahol hiányzik vagy fölösleges egy tényező.':'Az eredménynek dimenzió nélkülinek kellene lennie — valahol hiányzik vagy fölösleges egy tényező.'},
+ check(pi,it){const st=it.st,s=it.s,p=P[pi];s.fb='';
+  if(['choice','limit'].includes(st.type)){
+   if(st.correct.includes(s.sel)){s.fb='Helyes!';this.pass(pi,it)}else{s.tries++;s.fb=(st.ofb||{})[s.sel]||'Nem ez, gondold át újra.';this.after(it)}return}
+  if(st.type==='numeric'){let x;try{x=math.evaluate(this.norm(s.in))}catch(e){x=NaN}if(typeof x!=='number'||isNaN(x)){s.fb='Írj be egy számot.';return}if(Math.abs(x-st.val)<=st.tol*Math.abs(st.val)){s.fb='Helyes!';this.pass(pi,it);return}s.tries++;const w=(st.wrong||[]).find(w=>Math.abs(x-w.v)<=0.02*Math.abs(w.v));s.fb=w?w.m:'Nem helyes. Ellenőrizd a számolást és a mértékegységet.';this.after(it);return}
+  if(st.type==='condition'&&!s.rel){s.fb='Válaszd ki a reláció jelét.';return}
+  let n;try{n=math.parse(this.norm(s.in))}catch(e){s.fb='Nem tudom értelmezni a kifejezést — ellenőrizd a zárójeleket és a jeleket.';return}
+  const bad=this.vars(n).filter(v=>v!=='pi'&&!st.sym.includes(v));
+  if(bad.length){s.fb='Ismeretlen jelölés: <b>'+bad.join(', ')+'</b>. Használható: '+st.sym.join(', ')+'.';return}
+  const ans=math.parse(st.ans);
+  if(this.equiv(n,ans,st.sym)||(st.alt||[]).some(a=>this.equiv(n,math.parse(a),st.sym))){if(st.type==='condition'&&s.rel!==st.rel){s.tries++;s.fb='A határérték jó, de a reláció iránya nem.';this.after(it);return}
+   s.fb='Helyes!';this.pass(pi,it);return}
+  s.tries++;const w=(st.wrong||[]).find(w=>this.equiv(n,math.parse(w.e),st.sym));
+  s.fb=w?w.m:(this.dimMsg(this.dim(n,st.sym,st.units||p.units),this.dim(ans,st.sym,st.units||p.units))||'A dimenzió rendben van, de a kifejezés nem helyes.');
+  this.after(it)},
+ after(it){if(it.comp){it.s.fb+='<br><i>Verseny módban nincs tipp — a „Bontsd lépésekre” gombbal vezetett megoldásra válthatsz.</i>';return}
+  if(it.s.tries>=3&&it.s.h===0&&it.st.hints)it.s.h=1},
+ pass(pi,it){const s=it.s,S=this.S[pi];s.ok=true;
+  if(it.comp){if(S.comp.every(c=>c.ok)){S.done=true;S.compScore=Math.max(0,20-2*S.comp.reduce((a,c)=>a+c.tries,0))}return}
+  if(S.review){s.pts=0;return}
+  s.pts=Math.max(0,it.st.pts*(1-0.3*s.h-0.1*Math.min(s.tries,4)));this.fin(pi)},
+ giveUp(pi,it){const st=it.st;it.s.gave=true;it.s.pts=0;
+  it.s.fb='Megoldás: '+(st.type==='numeric'?String(st.val).replace('.',',')+' '+st.unit:st.ans?'<span class="m">'+(st.rel?'F '+st.rel+' ':'')+st.ans+'</span>':st.opts.filter((_,k)=>st.correct.includes(k)).join('<br>'));this.fin(pi)},
+ fin(pi){const p=P[pi],S=this.S[pi];if(S.st.every(s=>s.ok||s.gave)){S.done=true;
+  const tot=p.steps.reduce((a,st)=>a+st.pts,0),got=S.st.reduce((a,s)=>a+(s.ok?s.pts:0),0);S.compScore=20*got/tot}}
+}}
+</script>
+</body>
+</html>

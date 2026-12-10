@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mechanikai hullámok – versenyfeladatok</title>
+<meta name="claude:search" content="mechanikai hullámok, hullámegyenlet, húr, állóhullám, lebegés, Doppler-effektus, versenyfeladatok, 3. szint">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Mulish:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.1/lib/browser/math.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js"></script>
+<style>
+/* VOICE: indigó és narancs – terjedő impulzus a fejlécben */
+:root{color-scheme:light;--bg:#f6f7fb;--card:#fff;--ink:#1b1d2b;--pl:#2d3a8c;--pl2:#e8eaf6;--mu:#d9480f;--mu2:#fdeee6;--ok:#22744a;--bad:#b3261e;--mut:#5d6178;--line:#dcdeea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Mulish",sans-serif;overflow-x:clip}
+header{background:var(--pl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cpath d='M0,50 C20,50 30,50 40,50 C55,50 60,10 75,10 C90,10 95,50 110,50 H170 C185,50 190,18 205,18 C220,18 225,50 240,50 H300 C315,50 320,26 335,26 C350,26 355,50 370,50 H400' fill='none' stroke='%23d9480f' stroke-width='4' opacity='.55'/%3E%3C/svg%3E") right center/420px 100% no-repeat;color:#fff;padding:24px max(5vw,16px) 20px}
+header h1{font:800 clamp(1.5rem,3.2vw,2.1rem)/1.1 "Red Hat Display",sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.85}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(3vw,14px)}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+nav button{font:700 1rem "Mulish";min-height:44px;border:0;border-bottom:3px solid var(--line);background:transparent;color:var(--pl);padding:6px 14px;border-radius:0;cursor:pointer}
+nav button.on{border-bottom-color:var(--mu);color:var(--ink)}
+nav .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:var(--line)}
+nav .d.ok{background:var(--mu)}
+.score{margin-left:auto;font:500 .95rem "JetBrains Mono";background:var(--mu2);border:2px solid var(--mu);padding:8px 14px;border-radius:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:0 2px 0 var(--line);padding:20px 22px 20px 34px;margin-bottom:16px;position:relative}
+.card::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid #f7c6ac}
+.card h2{font:800 1.3rem "Red Hat Display",sans-serif;margin:0 0 10px;color:var(--pl)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+@media(max-width:760px){.task{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+table.data{border-collapse:collapse;margin-top:10px;font-size:.95rem}
+table.data td{border:1px solid var(--line);padding:3px 10px}
+.modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.tag{font:600 .85rem "Red Hat Display";color:#fff;background:var(--mu);padding:4px 10px;border-radius:4px}
+.tag.g{background:var(--pl)}
+.btn{font:600 1rem "Mulish";min-height:44px;border:none;background:var(--pl);color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--pl);border:2px solid var(--pl)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.step{border:1px solid var(--line);border-radius:8px;background:#fff;padding:16px;margin:14px 0;position:relative}
+.step.solved{border-color:#9fcdb2;background:#f5fbf7}
+.step .no{position:absolute;top:-11px;left:12px;background:var(--bg);font:500 .8rem "JetBrains Mono";padding:0 6px;color:var(--pl)}
+.step .pts{float:right;font:500 .82rem "JetBrains Mono";color:var(--mut)}
+.q{margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.ex{font:500 16px "JetBrains Mono";padding:10px;border:2px solid var(--line);border-radius:6px;min-width:220px;flex:1}
+select{font:500 16px "JetBrains Mono";padding:9px;border-radius:6px}
+.opt{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--pl)}
+.opt.sel{border-color:var(--pl);background:var(--pl2)}
+.opt.right{border-color:var(--ok);background:#e8f5ec}
+.fb{margin-top:8px;padding:8px 12px;border-radius:4px;font-size:.96rem}
+.fb.bad{background:#fbecea;border-left:4px solid var(--bad)}
+.fb.ok{background:#e8f5ec;border-left:4px solid var(--ok)}
+.hint{margin-top:8px;padding:8px 12px;background:var(--mu2);border-left:4px solid var(--mu);font-size:.96rem}
+.expl{margin-top:8px;padding:8px 12px;background:var(--pl2);border-left:4px solid var(--pl);font-size:.96rem}
+.osvrt{background:var(--pl);color:#fff;padding:16px 20px;margin-top:14px;border-radius:8px}
+.osvrt h3{font:800 1.05rem "Red Hat Display",sans-serif;margin:0 0 6px;color:var(--mu)}
+.small{font-size:.88rem;color:var(--mut)}
+.syms{font:500 .85rem "JetBrains Mono";color:var(--mut);margin-bottom:6px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em}
+.f>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.f>span:last-child{padding:0 3px}
+.m{font-family:"JetBrains Mono";white-space:nowrap}
+.sq{border-top:1.5px solid currentColor;padding-top:1px}
+.card,.task{border-radius:14px}
+</style>
+</head>
+<body x-data="app()" x-init="init()">
+<header>
+ <h1>Mechanikai hullámok · 3. szint</h1>
+ <p>Versenyfeladatok: először próbáld meg egyedül, és ha elakadsz, bontsd lépésekre a feladatot.</p>
+</header>
+<div class="wrap">
+ <nav>
+  <template x-for="(p,i) in P" :key="p.id">
+   <button :class="cur===i&&'on'" @click="cur=i"><span x-text="p.no+'. feladat'"></span><span class="d" :class="S[i].done&&'ok'"></span></button>
+  </template>
+  <div class="score">Pontszám: <span x-text="total().toFixed(1).replace('.',',')"></span> / <span x-text="P.length*20"></span></div>
+ </nav>
+
+ <template x-for="(p,pi) in P" :key="p.id">
+ <div x-show="cur===pi">
+  <div class="card">
+   <h2 x-text="p.no+'. feladat – '+p.title"></h2>
+   <div class="task">
+    <div><div x-html="p.text"></div>
+     <table class="data"><template x-for="d in p.data"><tr><td x-html="d[0]"></td><td x-html="d[1]"></td></tr></template></table>
+    </div>
+    <div x-html="p.svg"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="modebar">
+    <span class="tag" :class="S[pi].mode==='g'&&'g'" x-text="S[pi].mode==='c'?'Verseny mód':'Vezetett mód'"></span>
+    <span class="small" x-show="S[pi].mode==='c'">Írd be a végeredményeket segítség nélkül. Ha minden helyes, teljes pontszámot kapsz.</span>
+    <button class="btn alt" x-show="S[pi].mode==='c'" @click="S[pi].mode='g'">Bontsd lépésekre</button>
+   </div>
+
+   <template x-for="it in items(pi)" :key="it.key">
+    <div class="step" :class="it.s.ok&&'solved'">
+     <span class="no" x-text="it.label"></span>
+     <span class="pts" x-show="S[pi].mode==='g'" x-text="it.s.ok ? ('+'+fmt(it.s.pts)+' / '+it.st.pts) : (it.st.pts+' p')"></span>
+     <div class="q" x-html="it.st.q"></div>
+     <template x-if="it.st.sym"><div class="syms">Jelölések: <span x-text="it.st.sym.join(', ')"></span></div></template>
+
+     <template x-if="['symbolic','numeric'].includes(it.st.type)">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs||''"></span>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" :placeholder="it.st.type==='numeric'?'pl. 12,5':'pl. a*b/(c*d), sqrt(z), z^2'" @keydown.enter="check(pi,it)">
+       <span class="m" x-show="it.st.unit" x-text="it.st.unit"></span>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="it.st.type==='condition'">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs"></span>
+       <select x-model="it.s.rel" :disabled="it.s.ok||it.s.gave" aria-label="reláció"><option value="">?</option><option>&lt;</option><option>&gt;</option></select>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" placeholder="pl. a*b/c" @keydown.enter="check(pi,it)">
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="['choice','limit'].includes(it.st.type)">
+      <div>
+       <template x-for="(o,k) in it.st.opts">
+        <label class="opt" tabindex="0" :class="{sel:it.s.sel===k, right:it.s.ok&&it.st.correct.includes(k)}" @click="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" @keydown.enter="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" x-html="o"></label>
+       </template>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave||it.s.sel===null">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <div class="fb" :class="it.s.ok?'ok':'bad'" x-show="it.s.fb" x-html="it.s.fb"></div>
+
+     <template x-if="S[pi].mode==='g' && it.st.hints && !it.s.ok && !it.s.gave">
+      <div class="row" style="margin-top:8px">
+       <button class="btn alt" x-show="it.s.h<it.st.hints.length" @click="it.s.h++" x-text="(it.s.h+1)+'. tipp (−30% a lépés pontjaiból)'"></button>
+       <button class="btn alt" x-show="it.s.h>=it.st.hints.length" @click="giveUp(pi,it)">Megoldás mutatása (0 p)</button>
+      </div>
+     </template>
+     <template x-for="hh in (it.st.hints||[]).slice(0,it.s.h)"><div class="hint" x-html="'Tipp: '+hh"></div></template>
+     <div class="expl" x-show="(it.s.ok||it.s.gave) && it.st.expl" x-html="it.st.expl"></div>
+    </div>
+   </template>
+
+   <template x-if="S[pi].mode==='c' && S[pi].done">
+    <div class="row"><button class="btn alt" @click="S[pi].mode='g';S[pi].review=true">A lépésenkénti megoldás megtekintése (pontok nélkül)</button></div>
+   </template>
+
+   <div class="osvrt" x-show="S[pi].done"><h3>Összegzés</h3><div x-html="p.osvrt"></div></div>
+  </div>
+ </div>
+ </template>
+ <p class="small">A szimbolikus válaszokat a program véletlen értékek behelyettesítésével ellenőrzi, így minden algebrailag egyenértékű alak elfogadható. A görög betűket szóval írd: ε → <span class="m">eps</span>, ω → <span class="m">omega</span>, α → <span class="m">alpha</span>. Indexek: x₁ → <span class="m">x1</span>, v₀ → <span class="m">v0</span>, ε₀ → <span class="m">eps0</span>. Szögfüggvények: <span class="m">sin( ), cos( ), tan( )</span> vagy <span class="m">tg( )</span>. Szorzás <span class="m">*</span>, osztás <span class="m">/</span>, hatvány <span class="m">^</span>, gyök <span class="m">sqrt( )</span>. A tizedesvessző és a tizedespont egyaránt jó.</p>
+</div>
+
+<script>
+const F=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const X=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#1b1d2b" stroke-width="1.5"/><path d="M${cx-8},${cy-8}l16,16M${cx+8},${cy-8}l-16,16" stroke="#1b1d2b" stroke-width="1.5"/>`;
+const AR=id=>`<defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#d9480f"/></marker></defs>`;
+
+const K='#2d3a8c',A='#d9480f',I='#1b1d2b',GR='#8a8fa3';
+const pulse=(x0,y0,h,b)=>{let d='';for(let i=0;i<=120;i++){const x=x0-60+i,y=y0-h*b*b/(b*b+(x-x0)**2);d+=(i?'L':'M')+x+','+y.toFixed(1)}return d};
+const str=(x1,x2,y)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${K}" stroke-width="2.5"/>`;
+const peg=(x,y)=>`<path d="M${x-7},${y+12}L${x},${y}L${x+7},${y+12}Z" fill="${GR}"/>`;
+const dim=(x1,x2,y,t)=>`<path d="M${x1},${y}H${x2}M${x1},${y-5}V${y+5}M${x2},${y-5}V${y+5}" stroke="${GR}" stroke-width="1.3"/><text x="${(x1+x2)/2}" y="${y+18}" text-anchor="middle" font-size="14">${t}</text>`;
+const P=[
+{id:'z186',no:186,title:'Hullámegyenletből a terjedési sebesség',
+ units:{u:'m/s'},
+ text:`<p>Egy kifeszített kötél mentén egy alakváltozás (impulzus) terjed. A hullámot az</p><p class="m" style="text-align:center">y(x, t) = b² / (b² + (2x − u·t)²)</p><p>egyenlet írja le, ahol <i>b</i> és <i>u</i> állandók. Határozd meg a hullám terjedési sebességét és irányát!</p>`,
+ data:[['hullámegyenlet','y = b² / (b² + (2x − ut)²)'],['állandók','b, u']],
+ svg:`<svg viewBox="0 0 320 200" font-family="Mulish, Arial, sans-serif" font-size="15">
+ <line x1="16" y1="150" x2="306" y2="150" stroke="${I}" stroke-width="1.5"/><text x="292" y="172" font-style="italic">x</text>
+ <path d="${pulse(90,150,90,14)}" fill="none" stroke="${GR}" stroke-width="2" stroke-dasharray="5 4"/>
+ <path d="${pulse(220,150,90,14)}" fill="none" stroke="${K}" stroke-width="2.5"/>
+ <text x="62" y="46" font-size="14" fill="${GR}">t = 0</text><text x="236" y="46" font-size="14" fill="${K}">t &gt; 0</text>
+ <path d="M112,90H190" stroke="${A}" stroke-width="2.2"/><path d="M190,84l10,6l-10,6z" fill="${A}"/><text x="140" y="80" font-style="italic" fill="${A}">c = ?</text>
+ <text x="96" y="172" font-size="13" fill="${GR}">csúcs: 2x = ut</text>
+</svg>`,
+ finals:[2,3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Milyen alakú egy haladó hullám egyenlete?',
+  opts:['y = f(x − c·t), ha a hullám a +x irányba halad, és y = f(x + c·t), ha −x irányba. A megadott kifejezést ilyen alakra kell hozni.',
+        'y = A·sin(ωt − kx) — csak szinuszos függvény lehet hullám.',
+        'A terjedési sebesség mindig u, mert t szorzója u.',
+        'A hullám sebessége b-től függ.'],
+  correct:[0],ofb:{1:'Bármilyen alakú impulzus terjedhet; a lényeg, hogy x és t csak x ∓ ct kombinációban szerepeljen.',2:'Nézd meg x szorzóját is: 2x − ut = 2(x − ut/2).',3:'b az impulzus szélességét határozza meg, nem a sebességét.'},
+  hints:['Emeld ki a 2-t: 2x − ut = 2·(x − …).'],
+  expl:'Haladó hullám: x és t csak az x − ct kombinációban fordul elő.'},
+ {type:'choice',pts:4,q:'Hogyan írható át a nevezőben álló 2x − u·t?',opts:['2·(x − (u/2)·t)','2·(x − 2u·t)','(x − u·t)','u·(2x/u − t)'],correct:[0,3],
+  ofb:{1:'2·2u·t = 4ut ≠ ut.',2:'A 2-es szorzó nem tűnhet el.'},
+  okfb:{0:'Pontosan: így közvetlenül látszik az x − ct alak, c = u/2.',3:'Helyes: u·(2x/u − t) = −u·(t − x/(u/2)), vagyis f(t − x/c) alak c = u/2-vel (a gyűjtemény is így írja).'},
+  expl:'2x − ut = 2(x − ut/2): a függvény csak x − (u/2)t-től függ.'},
+ {type:'symbolic',pts:6,final:true,q:'Mekkora a terjedési sebesség?',lhs:'c =',sym:['u'],ans:'u/2',
+  wrong:[{e:'u',m:'x szorzója 2: 2x − ut = 2(x − ut/2).'},{e:'2*u',m:'Fordítva: x − ct alakban c = u / 2.'}],
+  hints:['A csúcs ott van, ahol 2x − ut = 0, vagyis x = ut / 2.'],
+  expl:'c = u / 2'},
+ {type:'choice',pts:6,final:true,q:'Merre terjed a hullám? (u > 0)',opts:['A pozitív x irányba','A negatív x irányba','Nem halad, állóhullám','Az irány b előjelétől függ'],correct:[0],
+  ofb:{1:'Az x + ct alak jelentene −x irányt; itt x − ct szerepel.',2:'Állóhullámban x és t külön tényezőkben szerepelnének.',3:'b négyzeten szerepel, nem befolyásolja az irányt.'},
+  hints:['Kövesd a csúcsot: x<sub>csúcs</sub> = ut / 2 nő az idővel.'],
+  expl:'A csúcs helye x = ut / 2 nő az idővel: +x irány.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: minden haladó hullám y = f(x ∓ ct) alakú. A kifejezést úgy alakítjuk, hogy x szorzója 1 legyen; ekkor t szorzója a sebesség.</p><p>Gyakori hiba: t szorzóját (u) közvetlenül sebességnek venni, figyelmen kívül hagyva x szorzóját.</p>'},
+
+{id:'z193',no:193,title:'Rövidebb húr, magasabb hang',
+ units:{d:'m',n:''},
+ text:`<p>Mekkora egy húr hossza, ha 10 cm-rel megrövidítve a rezgési frekvenciája 1,5-szeresére nő? Tekintsd úgy, hogy a rövidítés során a húr feszítőereje nem változik.</p>`,
+ data:[['rövidítés','d = 10 cm'],['frekvenciaarány','n = f′ / f = 1,5'],['feszítőerő','állandó']],
+ svg:`<svg viewBox="0 0 320 190" font-family="Mulish, Arial, sans-serif" font-size="15">
+ ${peg(30,60)}${peg(290,60)}${str(30,290,60)}<path d="M30,60 Q160,30 290,60" fill="none" stroke="${K}" stroke-width="1.3" stroke-dasharray="4 3"/>
+ ${dim(30,290,84,'L')}<text x="156" y="34" font-size="14" fill="${GR}">f</text>
+ ${peg(30,130)}${peg(240,130)}${str(30,240,130)}<line x1="240" y1="130" x2="290" y2="130" stroke="${GR}" stroke-width="2" stroke-dasharray="3 3"/>
+ <path d="M30,130 Q135,104 240,130" fill="none" stroke="${K}" stroke-width="1.3" stroke-dasharray="4 3"/>
+ ${dim(30,240,154,'L − d')}${dim(240,290,154,'d')}<text x="226" y="112" font-size="14" fill="${A}">1,5 f</text>
+</svg>`,
+ finals:[2],
+ steps:[
+ {type:'choice',pts:5,q:'<b>Terv.</b> Hogyan függ az alapfrekvencia a húr hosszától, ha a feszítőerő állandó?',
+  opts:['f = c / (2L), a hullámsebesség c = √(F/μ) nem változik, így f fordítottan arányos L-lel.','f egyenesen arányos L-lel.','f ∝ 1 / L², mert a tömeg is változik.','A frekvencia csak a feszítőerőtől függ.'],correct:[0],
+  ofb:{1:'Rövidebb húr magasabb hangot ad.',2:'A hosszegységre jutó tömeg (μ) nem változik, így c sem.',3:'f = c / (2L): a hossz is számít.'},
+  hints:['Alaphangnál a húr hossza fél hullámhossz.'],
+  expl:'f = c / (2L) ⇒ f′ / f = L / L′.'},
+ {type:'symbolic',pts:7,q:'Fejezd ki a húr eredeti hosszát d-vel és n-nel!',lhs:'L =',sym:['n','d'],ans:'n*d/(n-1)',
+  wrong:[{e:'d/(n-1)',m:'L / (L − d) = n ⇒ L = nL − nd ⇒ L(n − 1) = nd.'},{e:'n*d',m:'Rendezd: L = n(L − d).'},{e:'d*(n-1)/n',m:'Ez a megrövidített és eredeti hossz különbségéből adódna, ellenőrizd az arányt: f′ / f = L / (L − d).'}],
+  hints:['n = f′ / f = L / (L − d).'],
+  expl:`L = ${F('n·d','n − 1')}`},
+ {type:'numeric',pts:8,final:true,q:'Mekkora a húr hossza? (cm-ben)',lhs:'L =',unit:'cm',val:30,tol:0.01,
+  wrong:[{v:20,m:'Ez a megrövidített hossz (L − d).'},{v:15,m:'L = n·d / (n − 1) = 1,5·10 / 0,5.'},{v:0.3,m:'Ez méterben van; cm-ben kérjük.'}],
+  expl:'L = 1,5·10 / 0,5 = 30 cm'}
+ ],
+ osvrt:'<p>Kulcsgondolat: azonos feszítőerő mellett a hullámsebesség állandó, ezért az alapfrekvencia fordítottan arányos a rezgő hosszal.</p><p>Gyakori hiba: a megrövidített hossz (20 cm) megadása az eredeti helyett.</p>'},
+
+{id:'z194',no:194,title:'Hol fogjuk le a húrt?',
+ units:{},
+ text:`<p>Egy kifeszített húr 400 Hz frekvenciával rezeg (alaphang). Melyik helyen kell lefogni (megállítani) a húrt, hogy</p><p>a) 800 Hz-es;<br>b) 1200 Hz-es hangot adjon?</p><p>Lehet-e a húr rezgési frekvenciáját csökkenteni azzal, hogy egyes helyeken megállítjuk a mozgását?</p>`,
+ data:[['alaphang','f₀ = 400 Hz'],['kívánt hangok','800 Hz, 1200 Hz']],
+ svg:`<svg viewBox="0 0 320 200" font-family="Mulish, Arial, sans-serif" font-size="15">
+ ${peg(30,60)}${peg(290,60)}${str(30,290,60)}<path d="M30,60 Q160,26 290,60 Q160,94 30,60" fill="none" stroke="${K}" stroke-width="1.3" stroke-dasharray="4 3"/>
+ <text x="160" y="20" text-anchor="middle" font-size="14" fill="${GR}">400 Hz</text>
+ ${peg(30,150)}${peg(290,150)}${str(30,290,150)}
+ <circle cx="160" cy="150" r="5" fill="${A}"/><circle cx="117" cy="150" r="5" fill="#fff" stroke="${A}" stroke-width="2"/>
+ <path d="M160,140V118" stroke="${A}" stroke-width="1.5"/><text x="168" y="122" font-size="14" fill="${A}">? (800 Hz)</text>
+ <path d="M117,160V176" stroke="${A}" stroke-width="1.5"/><text x="125" y="186" font-size="14" fill="${A}">? (1200 Hz)</text>
+</svg>`,
+ finals:[1,2,3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Mi történik, ha egy ponton lefogjuk a húrt?',
+  opts:['Csak a lefogott pont és a húr vége közötti rész rezeg; ennek alapfrekvenciája f = c / (2L′), ahol c (azonos feszítés miatt) változatlan. Így f′ / f₀ = L / L′.','A teljes húr tovább rezeg, de magasabb felharmonikussal.','A frekvencia a lefogás helyétől függetlenül megduplázódik.','A húr tömege csökken, ezért nő a frekvencia.'],correct:[0],
+  ofb:{1:'Ha a lefogás csomópontban történik és a húr mindkét része rezeg, az is felharmonikust ad — a végeredmény ugyanaz a hely. A legegyszerűbb leírás: a rezgő hossz megváltozik.',2:'A frekvencia a rezgő hossztól függ.',3:'A hosszegységre jutó tömeg nem változik, csak a rezgő hossz.'},
+  expl:'f ∝ 1 / L′ (állandó c mellett).'},
+ {type:'choice',pts:5,final:true,q:'a) Hol kell lefogni a húrt a 800 Hz-es hanghoz?',opts:['A húr felénél (L / 2)','A húr harmadánál (L / 3)','A húr negyedénél (L / 4)','Sehol, a frekvencia csak a feszítéstől függ'],correct:[0],
+  ofb:{1:'L / 3 vagy 2L / 3 hosszú rész 1200 vagy 600 Hz-et adna.',2:'L / 4 hosszú rész 1600 Hz-et adna.',3:'f = c / (2L′): a rezgő hossz számít.'},
+  hints:['800 / 400 = 2 ⇒ L′ = L / 2.'],
+  expl:'L′ = L / 2: a húr közepén.'},
+ {type:'choice',pts:5,final:true,q:'b) Hol kell lefogni a 1200 Hz-es hanghoz?',opts:['A húr egyik végétől L / 3 távolságra, és a rövidebb (L / 3) rész rezeg','A húr felénél','A végétől 2L / 3 távolságra úgy, hogy a hosszabb rész rezeg','L / 6-nál'],correct:[0],
+  ofb:{1:'Az 800 Hz-et adna.',2:'A 2L / 3 hosszú rész 600 Hz-et adna.',3:'L / 6 hosszú rész 2400 Hz-et adna.'},
+  okfb:{0:'Pontosan: 1200 / 400 = 3 ⇒ L′ = L / 3. (A lefogás L / 3-nál csomópontot is létrehoz, így a hosszabb rész a harmadik harmonikuson szintén 1200 Hz-cel rezeghet.)'},
+  expl:'L′ = L / 3.'},
+ {type:'choice',pts:6,final:true,q:'Csökkenthető-e a frekvencia lefogással?',opts:['Nem: lefogással a rezgő hossz csak rövidülhet, így a frekvencia csak nőhet (vagy marad).','Igen, ha a húr közepén fogjuk le.','Igen, ha két helyen fogjuk le.','Igen, ha a lefogás nagyon gyenge.'],correct:[0],
+  ofb:{1:'Középen lefogva 800 Hz-et kapunk, ami nagyobb.',2:'Két lefogás még rövidebb rezgő részt ad.',3:'A lefogás erőssége nem növeli a rezgő hosszt.'},
+  expl:'L′ ≤ L ⇒ f′ ≥ f₀: lefogással csak magasabb hangot kaphatunk.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a lefogás a rezgő hosszt rövidíti, azonos feszítésnél f ∝ 1 / L′. A frekvenciaarány megmondja a hosszarányt.</p><p>Gyakori hiba: azt hinni, hogy lefogással mélyebb hang is előállítható.</p>'},
+
+{id:'z195',no:195,title:'Lebegés két húrdarab között',
+ units:{F:'N',m:'kg',l1:'m',l2:'m',l:'m'},
+ text:`<p>Egy 1 m hosszú, 1 g tömegű húrt két részre vágunk: az egyik 51 cm, a másik 49 cm hosszú. Mindkét darabot 200 N erővel feszítjük ki.</p><p>Mekkora lesz a lebegés frekvenciája, ha a két darab egyszerre rezeg (saját alapfrekvenciáján)?</p>`,
+ data:[['a húr','l = 1 m, m = 1 g'],['darabok','l₁ = 51 cm, l₂ = 49 cm'],['feszítőerő','F = 200 N']],
+ svg:`<svg viewBox="0 0 320 190" font-family="Mulish, Arial, sans-serif" font-size="15">
+ ${peg(30,56)}${peg(290,56)}${str(30,290,56)}<path d="M30,56 Q160,30 290,56" fill="none" stroke="${K}" stroke-width="1.3" stroke-dasharray="4 3"/>
+ ${dim(30,290,80,'l₁ = 51 cm')}
+ ${peg(30,136)}${peg(280,136)}${str(30,280,136)}<path d="M30,136 Q155,110 280,136" fill="none" stroke="${K}" stroke-width="1.3" stroke-dasharray="4 3"/>
+ ${dim(30,280,160,'l₂ = 49 cm')}<text x="232" y="22" font-size="14" fill="${A}">F = 200 N</text>
+</svg>`,
+ finals:[1,4],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Mitől függ a két darab alapfrekvenciája?',
+  opts:['Mindkettőben ugyanaz a hullámsebesség c = √(F / μ) (azonos F és μ = m / l), csak a hosszuk más: f<sub>i</sub> = c / (2l<sub>i</sub>). A lebegés frekvenciája f₂ − f₁.','A rövidebb darab tömege kisebb, ezért benne kisebb a hullámsebesség.','A lebegés frekvenciája a két frekvencia átlaga.','A lebegés frekvenciája f₁ + f₂.'],correct:[0],
+  ofb:{1:'μ (hosszegységre jutó tömeg) ugyanaz mindkét darabban, a sebesség is.',2:'Az átlag a hallott hang frekvenciája, nem a lebegésé.',3:'A lebegés a különbségi frekvencia.'},
+  expl:'c közös, f<sub>i</sub> = c / (2l<sub>i</sub>), f<sub>leb</sub> = |f₁ − f₂|.'},
+ {type:'numeric',pts:4,final:true,q:'Mekkora a hullám terjedési sebessége a húrban?',lhs:'c ≈',unit:'m/s',val:447.2,tol:0.01,
+  wrong:[{v:14.1,m:'μ = 1 g / 1 m = 10⁻³ kg/m — grammot kilogrammra kell váltani.'},{v:200000,m:'Vonj gyököt: c = √(F / μ).'}],
+  hints:['μ = m / l = 10⁻³ kg/m.'],
+  expl:'c = √(200 / 10⁻³) ≈ 447 m/s'},
+ {type:'numeric',pts:3,q:'Mekkora az 51 cm-es darab alapfrekvenciája?',lhs:'f₁ ≈',unit:'Hz',val:438.4,tol:0.01,
+  wrong:[{v:876.9,m:'Alaphangnál l = λ / 2, tehát f = c / (2l).'}],
+  expl:'f₁ = 447,2 / 1,02 ≈ 438,4 Hz'},
+ {type:'numeric',pts:3,q:'Mekkora a 49 cm-es darab alapfrekvenciája?',lhs:'f₂ ≈',unit:'Hz',val:456.3,tol:0.01,
+  wrong:[{v:912.7,m:'f = c / (2l).'}],
+  expl:'f₂ = 447,2 / 0,98 ≈ 456,3 Hz'},
+ {type:'numeric',pts:7,final:true,q:'Mekkora a lebegés frekvenciája?',lhs:'f<sub>leb</sub> ≈',unit:'Hz',val:17.9,tol:0.03,
+  wrong:[{v:35.8,m:'Alaphangnál f = c / (2l); valahol kimaradt a 2-es osztó.'},{v:447.4,m:'Ez az átlagfrekvencia (a hallott hang), a lebegés a különbség.'},{v:0.57,m:'μ = 10⁻³ kg/m — ellenőrizd a sebességet.'}],
+  hints:['f<sub>leb</sub> = f₂ − f₁ = (c / 2)·(1 / l₂ − 1 / l₁).'],
+  expl:'f<sub>leb</sub> ≈ 456,3 − 438,4 ≈ 17,9 Hz'}
+ ],
+ osvrt:'<p>Kulcsgondolat: azonos anyagú és feszítésű húrokban a hullámsebesség közös; a frekvenciakülönbség csak a hosszkülönbségből adódik. A lebegés frekvenciája a két frekvencia különbsége.</p><p>Gyakori hibák: a tömeg grammban hagyása, illetve f = c / l használata f = c / (2l) helyett.</p>'},
+
+{id:'z204',no:204,title:'Mozdony két fal között',
+ units:{nu:'Hz',c:'m/s',v:'m/s'},
+ text:`<p>Egy vasúti pálya két magas, függőleges, párhuzamos fal között halad. A pálya egyik szakasza merőleges a falak síkjára. Egy mozdony ezen a szakaszon <i>v</i> sebességgel halad, és <i>ν</i> frekvenciájú hangjelzést ad.</p><p>Milyen frekvenciájú visszhangokat hall a mozdonyvezető? A hang sebessége levegőben <i>c</i>.</p>`,
+ data:[['a mozdony sebessége','v'],['a sípszó frekvenciája','ν'],['hangsebesség','c']],
+ svg:`<svg viewBox="0 0 320 190" font-family="Mulish, Arial, sans-serif" font-size="15">
+ <rect x="14" y="30" width="16" height="130" fill="${GR}"/><rect x="290" y="30" width="16" height="130" fill="${GR}"/>
+ <line x1="30" y1="150" x2="290" y2="150" stroke="${I}" stroke-width="2"/>
+ <rect x="130" y="118" width="58" height="26" rx="4" fill="${K}"/><rect x="172" y="104" width="16" height="16" fill="${K}"/>
+ <circle cx="142" cy="146" r="5" fill="${I}"/><circle cx="176" cy="146" r="5" fill="${I}"/>
+ <path d="M196,126H236" stroke="${A}" stroke-width="2.2"/><path d="M236,120l10,6l-10,6z" fill="${A}"/><text x="208" y="114" font-style="italic" fill="${A}">v</text>
+ <path d="M206,70a14,14 0 0 1 0,22M216,62a26,26 0 0 1 0,38" fill="none" stroke="${K}" stroke-width="1.6"/>
+ <path d="M112,70a14,14 0 0 0 0,22M102,62a26,26 0 0 0 0,38" fill="none" stroke="${K}" stroke-width="1.6"/>
+ <text x="306" y="20" text-anchor="end" font-size="13">elülső fal</text><text x="14" y="20" font-size="13">hátsó fal</text>
+ <text x="150" y="80" font-style="italic">ν</text>
+</svg>`,
+ finals:[3,4],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Hogyan kezeled a visszaverődést?',
+  opts:['Két lépésben: (1) a fal nyugvó megfigyelőként fogadja a mozgó forrás hangját; (2) a fal nyugvó forrásként ezt a frekvenciát veri vissza a mozgó megfigyelő (mozdonyvezető) felé.','A visszavert hang frekvenciája mindig ν.','Elég egyszer alkalmazni a Doppler-képletet 2v sebességgel.','A falnál a hang sebessége megváltozik.'],correct:[0],
+  ofb:{1:'A mozgás miatt mindkét lépésben fellép Doppler-effektus.',2:'Ez csak közelítésként (v ≪ c) jó; pontosan két lépés kell.',3:'A hang sebessége a levegőben c marad.'},
+  hints:['Doppler: f′ = f·(c ± v<sub>megf</sub>) / (c ∓ v<sub>forr</sub>).'],
+  expl:'Fal = először vevő, aztán (nyugvó) forrás.'},
+ {type:'symbolic',pts:4,q:'Milyen frekvenciájú hangot „kap” az elülső fal (amelyhez a mozdony közeledik)? (ν-t <span class="m">nu</span>-val írd.)',lhs:'ν₁ =',sym:['nu','c','v'],ans:'nu*c/(c-v)',
+  wrong:[{e:'nu*c/(c+v)',m:'A forrás közeledik a falhoz: a frekvencia nő.'},{e:'nu*(c+v)/c',m:'Ez mozgó megfigyelőre igaz; itt a forrás mozog.'}],
+  expl:'ν₁ = ν·c / (c − v)'},
+ {type:'symbolic',pts:4,q:'A mozdonyvezető a fal felé halad. Milyen frekvenciát hall a visszavert ν₁ hangból? (ν₁-et <span class="m">nu1</span>-gyel írd.)',lhs:'ν₂ =',sym:['nu1','c','v'],units:{nu1:'Hz',c:'m/s',v:'m/s'},ans:'nu1*(c+v)/c',
+  wrong:[{e:'nu1*c/(c-v)',m:'Most a megfigyelő mozog, a forrás (fal) nyugszik: f′ = f(c + v) / c.'},{e:'nu1*(c-v)/c',m:'A megfigyelő közeledik a forráshoz: a frekvencia nő.'}],
+  expl:'ν₂ = ν₁·(c + v) / c'},
+ {type:'symbolic',pts:5,final:true,q:'Mekkora frekvenciájú visszhangot hall a vezető az elülső falról?',lhs:'ν′ =',sym:['nu','c','v'],ans:'nu*(c+v)/(c-v)',
+  wrong:[{e:'nu*c/(c-v)',m:'Ez csak a falhoz érkező frekvencia; a mozgó vezető még egyszer Doppler-eltolást észlel.'},{e:'nu*(c-v)/(c+v)',m:'Ez a hátsó falról jövő visszhang.'}],
+  hints:['Szorozd össze a két lépés tényezőit.'],
+  expl:`ν′ = ν·${F('c + v','c − v')}`},
+ {type:'symbolic',pts:4,final:true,q:'Mekkora frekvenciájú visszhangot hall a vezető a hátsó falról?',lhs:'ν″ =',sym:['nu','c','v'],ans:'nu*(c-v)/(c+v)',
+  wrong:[{e:'nu*(c+v)/(c-v)',m:'A mozdony távolodik a hátsó faltól: a frekvencia csökken.'},{e:'nu*c/(c+v)',m:'Ez csak a falhoz érkező frekvencia.'}],
+  hints:['Távolodó forrás és távolodó megfigyelő.'],
+  expl:`ν″ = ν·${F('c − v','c + v')}`}
+ ],
+ osvrt:'<p>Kulcsgondolat: visszaverődésnél a fal előbb nyugvó vevő, majd nyugvó forrás — a Doppler-képletet kétszer alkalmazzuk. Közeledéskor (c + v) / (c − v), távolodáskor a reciproka.</p><p>Gyakori hiba: csak egyszer alkalmazni a Doppler-képletet.</p>'},
+
+{id:'z206',no:206,title:'Ultrahangforrás ember és fal között',
+ units:{},
+ text:`<p>Egy 40 kHz frekvenciájú ultrahangforrás egy normális hallású ember és egy fal között van. A forrás 20 m/s sebességgel mozog az ember felé, és elég nagy intenzitású szinuszos hullámokat bocsát ki. Hallhat-e az ember hangot vagy legalább annak egy részét? A hang sebessége levegőben 340 m/s.</p>`,
+ data:[['a forrás frekvenciája','f = 40 kHz'],['a forrás sebessége','v = 20 m/s (az ember felé)'],['hangsebesség','c = 340 m/s'],['hallástartomány','≈ 20 Hz – 20 kHz']],
+ svg:`<svg viewBox="0 0 320 190" font-family="Mulish, Arial, sans-serif" font-size="15">
+ <rect x="290" y="30" width="16" height="130" fill="${GR}"/>
+ <circle cx="40" cy="70" r="11" fill="none" stroke="${I}" stroke-width="2"/><path d="M40,81V122M40,92L24,108M40,92L56,108M40,122L28,150M40,122L52,150" stroke="${I}" stroke-width="2" fill="none"/>
+ <rect x="160" y="88" width="30" height="22" rx="4" fill="${K}"/><text x="166" y="132" font-size="13">40 kHz</text>
+ <path d="M150,99H112" stroke="${A}" stroke-width="2.2"/><path d="M112,93l-10,6l10,6z" fill="${A}"/><text x="114" y="86" font-style="italic" fill="${A}">v</text>
+ <path d="M86,82a24,24 0 0 0 0,34M76,74a36,36 0 0 0 0,50" fill="none" stroke="${K}" stroke-width="1.5"/>
+ <path d="M214,84a20,20 0 0 1 0,30M228,74a36,36 0 0 1 0,50" fill="none" stroke="${K}" stroke-width="1.5"/>
+ <path d="M280,150H100" stroke="${GR}" stroke-width="1.3" stroke-dasharray="5 4"/><path d="M100,145l-8,5l8,5z" fill="${GR}"/>
+ <text x="150" y="172" font-size="13" fill="${GR}">visszavert hullám</text>
+</svg>`,
+ finals:[1,2,3,4],
+ steps:[
+ {type:'choice',pts:2,q:'<b>Terv.</b> Milyen hullámok érkeznek az emberhez?',
+  opts:['Kettő: a közeledő forrásból közvetlenül érkező (f₁ > f), és a fal felől visszavert (a fal a távolodó forrás hangját kapja, f₂ < f). A két hullám összegződik, lebegés jön létre.','Csak a közvetlen hullám, a visszavert elnyelődik.','Egy hullám 40 kHz-cel, ami nem hallható, tehát semmit sem hall.','A forrás mozgása nem változtat a frekvencián.'],correct:[0],
+  ofb:{1:'A feladat szerint a fal visszaveri a hangot.',2:'Mindkét hang ultrahang, de a kettő szuperpozíciója lebegést ad.',3:'Doppler-effektus lép fel.'},
+  expl:'Két, kissé eltérő frekvenciájú hullám → lebegés.'},
+ {type:'numeric',pts:4,final:true,q:'Mekkora a közvetlenül érkező hang frekvenciája? (kHz-ben)',lhs:'f₁ =',unit:'kHz',val:42.5,tol:0.005,
+  wrong:[{v:37.78,m:'A forrás közeledik az emberhez: a frekvencia nő.'}],
+  expl:'f₁ = 40·340 / 320 = 42,5 kHz'},
+ {type:'numeric',pts:4,final:true,q:'Mekkora a falról visszavert hang frekvenciája? (kHz-ben)',lhs:'f₂ ≈',unit:'kHz',val:37.78,tol:0.005,
+  wrong:[{v:42.5,m:'A fal felől a forrás távolodik: f₂ = f·c / (c + v).'}],
+  hints:['A fal nyugszik, a forrás távolodik tőle; a fal ugyanezt a frekvenciát veri vissza a nyugvó emberhez.'],
+  expl:'f₂ = 40·340 / 360 ≈ 37,78 kHz'},
+ {type:'numeric',pts:5,final:true,q:'Mekkora a lebegés frekvenciája? (kHz-ben)',lhs:'f<sub>leb</sub> ≈',unit:'kHz',val:4.72,tol:0.01,
+  wrong:[{v:40.14,m:'Ez az átlag; a lebegés a különbség.'},{v:2.5,m:'Ez csak f₁ − f; a lebegés f₁ − f₂.'}],
+  expl:'f<sub>leb</sub> = 42,5 − 37,78 ≈ 4,72 kHz'},
+ {type:'choice',pts:5,final:true,q:'Hallhat-e az ember valamit?',opts:['Igen: a két ultrahang külön nem hallható, de a ≈ 4,7 kHz-es lebegés a hallástartományba esik.','Nem, mert mindkét frekvencia 20 kHz fölött van.','Igen, a 42,5 kHz-es hangot hallja.','Nem, mert a lebegés frekvenciája túl kicsi.'],correct:[0],
+  ofb:{1:'Az eltérő frekvenciák összegződése lebegést ad, ami hallható tartományba eshet.',2:'42,5 kHz ultrahang, az ember nem hallja.',3:'4,7 kHz jól hallható.'},
+  expl:'A ≈ 4,7 kHz-es lebegés hallható.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a falról visszavert hang a távolodó forrás frekvenciáját hordozza; a közvetlen és a visszavert hang lebegése (több kHz) már hallható.</p><p>Gyakori hiba: a Doppler-képletet mozgó megfigyelőre felírni mozgó forrás helyett.</p>'}
+];
+
+
+function app(){return{
+ P,cur:0,S:[],
+ init(){this.S=P.map(p=>({mode:'c',done:false,review:false,compScore:null,st:p.steps.map(()=>this.blank()),comp:p.finals.map(()=>this.blank())}))},
+ blank(){return{in:'',rel:'',sel:null,ok:false,gave:false,fb:'',tries:0,h:0,pts:0}},
+ fmt(x){return(Math.round(x*10)/10).toString().replace('.',',')},
+ items(pi){const p=P[pi],S=this.S[pi];
+  if(S.mode==='c')return p.finals.map((k,j)=>({key:'c'+k,st:p.steps[k],s:S.comp[j],label:'Végeredmény',comp:true}));
+  const out=[];for(let k=0;k<p.steps.length;k++){const s=S.st[k];out.push({key:'g'+k,st:p.steps[k],s,label:(k+1)+'. lépés'});if(!(s.ok||s.gave)&&!S.review)break}
+  return out},
+ total(){return this.S.reduce((a,S)=>a+(S.compScore!=null?S.compScore:0),0)+this.S.reduce((a,S)=>a+(S.compScore==null?S.st.reduce((b,s)=>b+(s.ok?s.pts:0),0):0),0)},
+ norm(t){return t.replace(/·|×/g,'*').replace(/,/g,'.').replace(/ε/g,'eps').replace(/ω/g,'omega').replace(/ν/g,'nu').replace(/λ/g,'lambda').replace(/φ/g,'phi').replace(/θ/g,'theta').replace(/α/g,'alpha').replace(/Δ/g,'').replace(/\btg\(/g,'tan(').replace(/π/g,'pi').replace(/ν/g,'nu').replace(/√(\d+(\.\d+)?|[a-zA-Z]\w*)/g,'sqrt($1)').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3')},
+ vars(n){const s=new Set();n.traverse((x,path,par)=>{if(x.isSymbolNode&&!(par&&par.isFunctionNode&&par.fn===x))s.add(x.name)});return[...s]},
+ equiv(a,b,syms){let ok=0;for(let t=0;t<40&&ok<6;t++){const sc={};syms.forEach(v=>sc[v]=0.5+Math.random()*2.5);let x,y;
+   try{y=b.evaluate(sc)}catch(e){continue}if(typeof y!=='number'||!isFinite(y))continue;
+   try{x=a.evaluate(sc)}catch(e){return false}
+   if(typeof x!=='number'||!isFinite(x)||Math.abs(x-y)>1e-7*Math.max(1,Math.abs(y)))return false;ok++}return ok>0},
+ dim(n,syms,U){const sc={};syms.forEach(v=>sc[v]=U[v]?math.unit(1+Math.random(),U[v]):1.1+Math.random()*.3);try{return n.evaluate(sc)}catch(e){return'ERR'}},
+ dimMsg(u,e){if(u==='ERR')return'A kifejezésed különböző dimenziójú mennyiségeket ad össze vagy von ki — nézd meg tagonként.';
+  const isU=x=>x&&x.type==='Unit';if(isU(u)&&isU(e)?u.equalBase(e):(!isU(u)&&!isU(e)))return'';
+  const nm=[['V/m','elektromos térerősség'],['1/m^3','koncentráció'],['V','feszültség'],['W','teljesítmény'],['J','energia'],['m/s','sebesség'],['s','idő'],['A','áramerősség'],['T','mágneses indukció'],['C','töltés'],['1/s','szögsebesség'],['Wb','mágneses fluxus'],['m','hossz'],['N','erő']];
+  const f=isU(e)?nm.find(n=>math.unit(1,n[0]).equalBase(e)):null;
+  return isU(e)?'A kifejezésed nem '+(f?f[1]:'a keresett mennyiség')+' dimenziójú — valahol hiányzik vagy fölösleges egy tényező.':'Az eredménynek dimenzió nélkülinek kellene lennie — valahol hiányzik vagy fölösleges egy tényező.'},
+ check(pi,it){const st=it.st,s=it.s,p=P[pi];s.fb='';
+  if(['choice','limit'].includes(st.type)){
+   if(st.correct.includes(s.sel)){s.fb='Helyes!';this.pass(pi,it)}else{s.tries++;s.fb=(st.ofb||{})[s.sel]||'Nem ez, gondold át újra.';this.after(it)}return}
+  if(st.type==='numeric'){let x;try{x=math.evaluate(this.norm(s.in))}catch(e){x=NaN}if(typeof x!=='number'||isNaN(x)){s.fb='Írj be egy számot.';return}if(Math.abs(x-st.val)<=st.tol*Math.abs(st.val)){s.fb='Helyes!';this.pass(pi,it);return}s.tries++;const w=(st.wrong||[]).find(w=>Math.abs(x-w.v)<=0.02*Math.abs(w.v));s.fb=w?w.m:'Nem helyes. Ellenőrizd a számolást és a mértékegységet.';this.after(it);return}
+  if(st.type==='condition'&&!s.rel){s.fb='Válaszd ki a reláció jelét.';return}
+  let n;try{n=math.parse(this.norm(s.in))}catch(e){s.fb='Nem tudom értelmezni a kifejezést — ellenőrizd a zárójeleket és a jeleket.';return}
+  const bad=this.vars(n).filter(v=>v!=='pi'&&!st.sym.includes(v));
+  if(bad.length){s.fb='Ismeretlen jelölés: <b>'+bad.join(', ')+'</b>. Használható: '+st.sym.join(', ')+'.';return}
+  const ans=math.parse(st.ans);
+  if(this.equiv(n,ans,st.sym)||(st.alt||[]).some(a=>this.equiv(n,math.parse(a),st.sym))){if(st.type==='condition'&&s.rel!==st.rel){s.tries++;s.fb='A határérték jó, de a reláció iránya nem.';this.after(it);return}
+   s.fb='Helyes!';this.pass(pi,it);return}
+  s.tries++;const w=(st.wrong||[]).find(w=>this.equiv(n,math.parse(w.e),st.sym));
+  s.fb=w?w.m:(this.dimMsg(this.dim(n,st.sym,st.units||p.units),this.dim(ans,st.sym,st.units||p.units))||'A dimenzió rendben van, de a kifejezés nem helyes.');
+  this.after(it)},
+ after(it){if(it.comp){it.s.fb+='<br><i>Verseny módban nincs tipp — a „Bontsd lépésekre” gombbal vezetett megoldásra válthatsz.</i>';return}
+  if(it.s.tries>=3&&it.s.h===0&&it.st.hints)it.s.h=1},
+ pass(pi,it){const s=it.s,S=this.S[pi];s.ok=true;
+  if(it.comp){if(S.comp.every(c=>c.ok)){S.done=true;S.compScore=Math.max(0,20-2*S.comp.reduce((a,c)=>a+c.tries,0))}return}
+  if(S.review){s.pts=0;return}
+  s.pts=Math.max(0,it.st.pts*(1-0.3*s.h-0.1*Math.min(s.tries,4)));this.fin(pi)},
+ giveUp(pi,it){const st=it.st;it.s.gave=true;it.s.pts=0;
+  it.s.fb='Megoldás: '+(st.type==='numeric'?String(st.val).replace('.',',')+' '+st.unit:st.ans?'<span class="m">'+(st.rel?'F '+st.rel+' ':'')+st.ans+'</span>':st.opts.filter((_,k)=>st.correct.includes(k)).join('<br>'));this.fin(pi)},
+ fin(pi){const p=P[pi],S=this.S[pi];if(S.st.every(s=>s.ok||s.gave)){S.done=true;
+  const tot=p.steps.reduce((a,st)=>a+st.pts,0),got=S.st.reduce((a,s)=>a+(s.ok?s.pts:0),0);S.compScore=20*got/tot}}
+}}
+</script>
+</body>
+</html>

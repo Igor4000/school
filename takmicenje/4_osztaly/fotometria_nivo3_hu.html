@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fotometria – versenyfeladatok</title>
+<meta name="claude:search" content="fotometria, megvilágítás, fényerősség, fényáram, fénysűrűség, tükörkép, lencse, versenyfeladatok, 3. szint">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@600;800&family=Albert+Sans:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.1/lib/browser/math.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js"></script>
+<style>
+/* VOICE: palaszürke és arany – szétsugárzó fénysugarak a fejlécben */
+:root{color-scheme:light;--bg:#f7f8fa;--card:#fff;--ink:#161b26;--pl:#33415c;--pl2:#e6eaf1;--mu:#c98a0c;--mu2:#fbefd5;--ok:#22744a;--bad:#b3261e;--mut:#5b6475;--line:#dde1e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Albert Sans",sans-serif;overflow-x:clip}
+header{background:var(--pl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cpath d='M200,50 L0,10 M200,50 L0,90 M200,50 L60,0 M200,50 L60,100 M200,50 L340,0 M200,50 L340,100 M200,50 L400,10 M200,50 L400,90 M200,50 L130,0 M200,50 L270,100' fill='none' stroke='%23c98a0c' stroke-width='4' opacity='.55'/%3E%3C/svg%3E") right center/420px 100% no-repeat;color:#fff;padding:24px max(5vw,16px) 20px}
+header h1{font:800 clamp(1.5rem,3.2vw,2.1rem)/1.1 "Chivo",sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.85}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(3vw,14px)}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+nav button{font:700 1rem "Albert Sans";min-height:44px;border:0;border-bottom:3px solid var(--line);background:transparent;color:var(--pl);padding:6px 14px;border-radius:0;cursor:pointer}
+nav button.on{border-bottom-color:var(--mu);color:var(--ink)}
+nav .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:var(--line)}
+nav .d.ok{background:var(--mu)}
+.score{margin-left:auto;font:500 .95rem "JetBrains Mono";background:var(--mu2);border:2px solid var(--mu);padding:8px 14px;border-radius:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:0 2px 0 var(--line);padding:20px 22px 20px 34px;margin-bottom:16px;position:relative}
+.card::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid #ecd08e}
+.card h2{font:800 1.3rem "Chivo",sans-serif;margin:0 0 10px;color:var(--pl)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+@media(max-width:760px){.task{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+table.data{border-collapse:collapse;margin-top:10px;font-size:.95rem}
+table.data td{border:1px solid var(--line);padding:3px 10px}
+.modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.tag{font:600 .85rem "Chivo";color:#fff;background:var(--mu);padding:4px 10px;border-radius:4px}
+.tag.g{background:var(--pl)}
+.btn{font:600 1rem "Albert Sans";min-height:44px;border:none;background:var(--pl);color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--pl);border:2px solid var(--pl)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.step{border:1px solid var(--line);border-radius:8px;background:#fff;padding:16px;margin:14px 0;position:relative}
+.step.solved{border-color:#9fcdb2;background:#f5fbf7}
+.step .no{position:absolute;top:-11px;left:12px;background:var(--bg);font:500 .8rem "JetBrains Mono";padding:0 6px;color:var(--pl)}
+.step .pts{float:right;font:500 .82rem "JetBrains Mono";color:var(--mut)}
+.q{margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.ex{font:500 16px "JetBrains Mono";padding:10px;border:2px solid var(--line);border-radius:6px;min-width:220px;flex:1}
+select{font:500 16px "JetBrains Mono";padding:9px;border-radius:6px}
+.opt{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--pl)}
+.opt.sel{border-color:var(--pl);background:var(--pl2)}
+.opt.right{border-color:var(--ok);background:#e8f5ec}
+.fb{margin-top:8px;padding:8px 12px;border-radius:4px;font-size:.96rem}
+.fb.bad{background:#fbecea;border-left:4px solid var(--bad)}
+.fb.ok{background:#e8f5ec;border-left:4px solid var(--ok)}
+.hint{margin-top:8px;padding:8px 12px;background:var(--mu2);border-left:4px solid var(--mu);font-size:.96rem}
+.expl{margin-top:8px;padding:8px 12px;background:var(--pl2);border-left:4px solid var(--pl);font-size:.96rem}
+.osvrt{background:var(--pl);color:#fff;padding:16px 20px;margin-top:14px;border-radius:8px}
+.osvrt h3{font:800 1.05rem "Chivo",sans-serif;margin:0 0 6px;color:var(--mu)}
+.small{font-size:.88rem;color:var(--mut)}
+.syms{font:500 .85rem "JetBrains Mono";color:var(--mut);margin-bottom:6px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em}
+.f>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.f>span:last-child{padding:0 3px}
+.m{font-family:"JetBrains Mono";white-space:nowrap}
+.sq{border-top:1.5px solid currentColor;padding-top:1px}
+.card,.task{border-radius:12px}
+</style>
+</head>
+<body x-data="app()" x-init="init()">
+<header>
+ <h1>Fotometria · 3. szint</h1>
+ <p>Versenyfeladatok: először próbáld meg egyedül, és ha elakadsz, bontsd lépésekre a feladatot.</p>
+</header>
+<div class="wrap">
+ <nav>
+  <template x-for="(p,i) in P" :key="p.id">
+   <button :class="cur===i&&'on'" @click="cur=i"><span x-text="p.no+'. feladat'"></span><span class="d" :class="S[i].done&&'ok'"></span></button>
+  </template>
+  <div class="score">Pontszám: <span x-text="total().toFixed(1).replace('.',',')"></span> / <span x-text="P.length*20"></span></div>
+ </nav>
+
+ <template x-for="(p,pi) in P" :key="p.id">
+ <div x-show="cur===pi">
+  <div class="card">
+   <h2 x-text="p.no+'. feladat – '+p.title"></h2>
+   <div class="task">
+    <div><div x-html="p.text"></div>
+     <table class="data"><template x-for="d in p.data"><tr><td x-html="d[0]"></td><td x-html="d[1]"></td></tr></template></table>
+    </div>
+    <div x-html="p.svg"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="modebar">
+    <span class="tag" :class="S[pi].mode==='g'&&'g'" x-text="S[pi].mode==='c'?'Verseny mód':'Vezetett mód'"></span>
+    <span class="small" x-show="S[pi].mode==='c'">Írd be a végeredményeket segítség nélkül. Ha minden helyes, teljes pontszámot kapsz.</span>
+    <button class="btn alt" x-show="S[pi].mode==='c'" @click="S[pi].mode='g'">Bontsd lépésekre</button>
+   </div>
+
+   <template x-for="it in items(pi)" :key="it.key">
+    <div class="step" :class="it.s.ok&&'solved'">
+     <span class="no" x-text="it.label"></span>
+     <span class="pts" x-show="S[pi].mode==='g'" x-text="it.s.ok ? ('+'+fmt(it.s.pts)+' / '+it.st.pts) : (it.st.pts+' p')"></span>
+     <div class="q" x-html="it.st.q"></div>
+     <template x-if="it.st.sym"><div class="syms">Jelölések: <span x-text="it.st.sym.join(', ')"></span></div></template>
+
+     <template x-if="['symbolic','numeric'].includes(it.st.type)">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs||''"></span>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" :placeholder="it.st.type==='numeric'?'pl. 12,5':'pl. a*b/(c*d), sqrt(z), z^2'" @keydown.enter="check(pi,it)">
+       <span class="m" x-show="it.st.unit" x-text="it.st.unit"></span>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="it.st.type==='condition'">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs"></span>
+       <select x-model="it.s.rel" :disabled="it.s.ok||it.s.gave" aria-label="reláció"><option value="">?</option><option>&lt;</option><option>&gt;</option></select>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" placeholder="pl. a*b/c" @keydown.enter="check(pi,it)">
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="['choice','limit'].includes(it.st.type)">
+      <div>
+       <template x-for="(o,k) in it.st.opts">
+        <label class="opt" tabindex="0" :class="{sel:it.s.sel===k, right:it.s.ok&&it.st.correct.includes(k)}" @click="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" @keydown.enter="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" x-html="o"></label>
+       </template>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave||it.s.sel===null">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <div class="fb" :class="it.s.ok?'ok':'bad'" x-show="it.s.fb" x-html="it.s.fb"></div>
+
+     <template x-if="S[pi].mode==='g' && it.st.hints && !it.s.ok && !it.s.gave">
+      <div class="row" style="margin-top:8px">
+       <button class="btn alt" x-show="it.s.h<it.st.hints.length" @click="it.s.h++" x-text="(it.s.h+1)+'. tipp (−30% a lépés pontjaiból)'"></button>
+       <button class="btn alt" x-show="it.s.h>=it.st.hints.length" @click="giveUp(pi,it)">Megoldás mutatása (0 p)</button>
+      </div>
+     </template>
+     <template x-for="hh in (it.st.hints||[]).slice(0,it.s.h)"><div class="hint" x-html="'Tipp: '+hh"></div></template>
+     <div class="expl" x-show="(it.s.ok||it.s.gave) && it.st.expl" x-html="it.st.expl"></div>
+    </div>
+   </template>
+
+   <template x-if="S[pi].mode==='c' && S[pi].done">
+    <div class="row"><button class="btn alt" @click="S[pi].mode='g';S[pi].review=true">A lépésenkénti megoldás megtekintése (pontok nélkül)</button></div>
+   </template>
+
+   <div class="osvrt" x-show="S[pi].done"><h3>Összegzés</h3><div x-html="p.osvrt"></div></div>
+  </div>
+ </div>
+ </template>
+ <p class="small">A szimbolikus válaszokat a program véletlen értékek behelyettesítésével ellenőrzi, így minden algebrailag egyenértékű alak elfogadható. A görög betűket szóval írd: ε → <span class="m">eps</span>, ω → <span class="m">omega</span>, α → <span class="m">alpha</span>. Indexek: x₁ → <span class="m">x1</span>, v₀ → <span class="m">v0</span>, ε₀ → <span class="m">eps0</span>. Szögfüggvények: <span class="m">sin( ), cos( ), tan( )</span> vagy <span class="m">tg( )</span>. Szorzás <span class="m">*</span>, osztás <span class="m">/</span>, hatvány <span class="m">^</span>, gyök <span class="m">sqrt( )</span>. A tizedesvessző és a tizedespont egyaránt jó.</p>
+</div>
+
+<script>
+const F=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const X=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#161b26" stroke-width="1.5"/><path d="M${cx-8},${cy-8}l16,16M${cx+8},${cy-8}l-16,16" stroke="#161b26" stroke-width="1.5"/>`;
+const AR=id=>`<defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#c98a0c"/></marker></defs>`;
+
+const K='#33415c',A='#c98a0c',I='#161b26',GR='#8b93a3',GL='#e6eaf1';
+const ar=(x1,y1,x2,y2,c,w)=>{const a=Math.atan2(y2-y1,x2-x1),s=7;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w||1.8}"/><path d="M${x2},${y2}L${(x2-s*Math.cos(a-0.4)).toFixed(1)},${(y2-s*Math.sin(a-0.4)).toFixed(1)}L${(x2-s*Math.cos(a+0.4)).toFixed(1)},${(y2-s*Math.sin(a+0.4)).toFixed(1)}Z" fill="${c}"/>`};
+const lens=(x,y,h)=>`<line x1="${x}" y1="${y-h}" x2="${x}" y2="${y+h}" stroke="${K}" stroke-width="2.5"/><path d="M${x-6},${y-h+8}L${x},${y-h}L${x+6},${y-h+8}M${x-6},${y+h-8}L${x},${y+h}L${x+6},${y+h-8}" fill="none" stroke="${K}" stroke-width="2"/>`;
+const mir=(x1,y1,x2,y2)=>{const n=Math.hypot(x2-x1,y2-y1),k=Math.floor(n/10);let h='';const ux=(x2-x1)/n,uy=(y2-y1)/n;for(let i=0;i<=k;i++){const x=x1+ux*i*10,y=y1+uy*i*10;h+=`M${x.toFixed(1)},${y.toFixed(1)}l${(-6*ux-6*uy).toFixed(1)},${(-6*uy+6*ux).toFixed(1)}`}return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${I}" stroke-width="2.5"/><path d="${h}" stroke="${GR}" stroke-width="1"/>`};
+const P=[
+{id:'z376',no:376,title:'Két tükör sarkában',
+ units:{},
+ text:`<p>Két síktükör 90°-os szöget zár be egymással: az egyik függőleges, a másik vízszintes. Közöttük pontszerű <i>S</i> fényforrás van, a függőleges tükörtől <i>l</i>, a vízszintes tükörtől 2<i>l</i> távolságra. A függőleges tükörrel párhuzamosan, tőle 2<i>l</i> távolságra ernyő áll. Az ernyő <i>A</i> pontja a vízszintes tükörtől <i>l</i> magasságban van (ábra).</p><p>Számítsd ki az <i>A</i> pont megvilágítását, ha a forrás fényerőssége <i>I</i>! A tükrök tökéletesen visszavernek.</p>`,
+ data:[['a forrás helye','l a függőleges, 2l a vízszintes tükörtől'],['az ernyő','2l-re a függőleges tükörtől'],['A pont magassága','l'],['fényerősség','I']],
+ svg:`<svg viewBox="0 0 320 210" font-family="Albert Sans, Arial, sans-serif" font-size="15">
+ ${mir(60,20,60,170)}${mir(60,170,270,170)}
+ <line x1="250" y1="30" x2="250" y2="170" stroke="${K}" stroke-width="4"/><text x="258" y="44" font-size="14">ernyő</text>
+ <circle cx="155" cy="70" r="5" fill="${A}"/><text x="140" y="60" font-size="14">S</text>
+ <circle cx="250" cy="120" r="4" fill="${I}"/><text x="258" y="125" font-size="14">A</text>
+ ${ar(160,73,244,117,A,1.8)}
+ <path d="M60,190H155M155,184V196M60,184V196" stroke="${GR}"/><text x="102" y="206" font-style="italic" font-size="14">l</text>
+ <path d="M66,16H244M244,10V22" stroke="${GR}"/><text x="150" y="12" font-size="13">2l</text>
+ <path d="M36,70V170M30,70h12" stroke="${GR}"/><text x="16" y="124" font-size="13">2l</text>
+ <path d="M282,120V170M276,120h12" stroke="${GR}"/><text x="290" y="150" font-style="italic" font-size="14">l</text>
+</svg>`,
+ finals:[3,4],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Honnan kap fényt az A pont?',
+  opts:['Négy forrásból: közvetlenül S-ből, a függőleges tükörben látszó S₁ képből, a vízszintes tükörben látszó S₂ képből, és a mindkét tükrön visszavert fényből (S₃ kettős kép). Mindegyik I fényerősségű; a megvilágításuk összeadódik: E = Σ I·cos α<sub>i</sub> / l<sub>i</sub>².','Csak közvetlenül S-ből.','S-ből és egyetlen képből.','A tükrök felezik a forrás fényerősségét.'],correct:[0],
+  ofb:{1:'A tükrök is vetnek fényt A-ra.',2:'Két tükör három képet ad (90°-os szögnél).',3:'Tökéletes tükrök: a képek fényerőssége I.'},
+  hints:['90°-os tükörpárnál 360° / 90° − 1 = 3 kép keletkezik.'],
+  expl:'E = I·Σ cos α<sub>i</sub> / l<sub>i</sub>², α<sub>i</sub> az ernyő normálisával bezárt szög.'},
+ {type:'numeric',pts:4,q:'Mekkora a közvetlen fény járuléka? Add meg az E₀·l² / I szorzót!',lhs:'E₀·l² / I ≈',val:0.3536,tol:0.01,
+  wrong:[{v:0.5,m:'Ne felejtsd el a cos α = √2 / 2 dőlési tényezőt.'},{v:0.7071,m:'l₀ = l√2, így l₀² = 2l²: (√2 / 2) / 2.'}],
+  hints:['S-től A-ig: vízszintesen l, függőlegesen l ⇒ l₀ = l√2, cos α = √2 / 2.'],
+  expl:'E₀ = I·(√2 / 2) / (2l²) = (√2 / 4)·I / l²'},
+ {type:'numeric',pts:4,q:'Mekkora az S₁ és S₂ képek együttes járuléka? (E·l² / I)',lhs:'(E₁ + E₂)·l² / I ≈',val:0.1265,tol:0.01,
+  wrong:[{v:0.0949,m:'Ez csak S₁; S₂ is hozzájárul (cos α₂ = 1 / √10).'},{v:0.2,m:'Mindkét távolság l√10, de a cos-tényezők különböznek: 3 / √10 és 1 / √10.'}],
+  hints:['S₁ = (−l; 2l): vízszintesen 3l, függőlegesen l. S₂ = (l; −2l): vízszintesen l, függőlegesen 3l.'],
+  expl:'(3 + 1) / (10√10) ≈ 0,1265'},
+ {type:'numeric',pts:4,final:true,q:'Mekkora a kétszer visszavert fény (S₃) járuléka? (E₃·l² / I)',lhs:'E₃·l² / I ≈',val:0.0393,tol:0.02,
+  wrong:[{v:0.0884,m:'S₃ = (−l; −2l): vízszintesen és függőlegesen is 3l, l₃ = 3√2·l. (A gyűjtemény szövegében elírás van: 2l√2.)'},{v:0.0556,m:'Szorozd a cos α₃ = √2 / 2 tényezővel.'}],
+  expl:'E₃ = I·(√2 / 2) / (18l²) = (√2 / 36)·I / l²'},
+ {type:'numeric',pts:4,final:true,q:'Mekkora az A pont teljes megvilágítása? Add meg az E·l² / I szorzót!',lhs:'E·l² / I ≈',val:0.5193,tol:0.01,
+  wrong:[{v:0.3536,m:'Ez csak a közvetlen fény.'},{v:0.4801,m:'Kimaradt a kétszer visszavert fény.'}],
+  expl:`E = ${F('I','l²')}·${F('25√5 + 18','45√10')} ≈ 0,519·I / l²`}
+ ],
+ osvrt:'<p>Kulcsgondolat: tökéletes tükrök esetén a képek ugyanakkora fényerősségű forrásként világítanak; a megvilágítások összeadódnak, mindegyiknél a távolság négyzetével és a beesési szög koszinuszával.</p><p>Gyakori hibák: a kettős kép (S₃) elhagyása, és a cos α tényező elfelejtése.</p>'},
+
+{id:'z379',no:379,title:'Tükör a forrás mögött',
+ units:{},
+ text:`<p>Egy pontszerű <i>S</i> fényforrás az ernyőtől <i>L</i> távolságra van, és az ernyő közepén 1 lx megvilágítást hoz létre. Hogyan változik ez a megvilágítás, ha a forrás másik oldalára, az ernyővel párhuzamosan, a forrástól <i>L</i> távolságra síktükröt teszünk? A tükör tökéletesen visszaver.</p>`,
+ data:[['megvilágítás tükör nélkül','E₁ = 1 lx'],['forrás–ernyő','L'],['forrás–tükör','L']],
+ svg:`<svg viewBox="0 0 320 180" font-family="Albert Sans, Arial, sans-serif" font-size="15">
+ ${mir(120,30,120,150)}<line x1="280" y1="30" x2="280" y2="150" stroke="${K}" stroke-width="4"/>
+ <circle cx="200" cy="90" r="5" fill="${A}"/><text x="194" y="78" font-size="14">S</text>
+ <circle cx="40" cy="90" r="5" fill="none" stroke="${A}" stroke-width="2"/><text x="32" y="78" font-size="14" fill="${GR}">S′</text>
+ ${ar(206,90,274,90,A,2)}<line x1="40" y1="90" x2="114" y2="90" stroke="${A}" stroke-width="1.3" stroke-dasharray="5 4"/>
+ <circle cx="280" cy="90" r="3.5" fill="${I}"/><text x="288" y="95" font-size="14">A</text>
+ <path d="M40,170H120M120,170H200M200,170H280M40,164V176M120,164V176M200,164V176M280,164V176" stroke="${GR}"/>
+ <text x="74" y="164" font-style="italic" font-size="14">L</text><text x="154" y="164" font-style="italic" font-size="14">L</text><text x="234" y="164" font-style="italic" font-size="14">L</text>
+ <text x="94" y="24" font-size="13">tükör</text><text x="258" y="24" font-size="13">ernyő</text>
+</svg>`,
+ finals:[3],
+ steps:[
+ {type:'choice',pts:5,q:'<b>Terv.</b> Hogyan hat a tükör?',
+  opts:['A tükör az S forrás S′ képét hozza létre a tükör mögött L távolságra; S′ ugyanakkora fényerősségű forrásként világítja meg az ernyőt, 3L távolságból. A két megvilágítás összeadódik.','A tükör megduplázza a megvilágítást.','A tükör nem változtat, mert a fény az ernyőtől elfelé indul.','A tükör a forrás fényerősségét felezi.'],correct:[0],
+  ofb:{1:'A kép messzebb van, mint a forrás.',2:'A tükörről visszavert fény eléri az ernyőt.',3:'Tökéletes visszaverődés: I′ = I.'},
+  expl:'S′ az ernyőtől L + L + L = 3L távolságra van.'},
+ {type:'numeric',pts:5,q:'Mekkora a tükörkép által létrehozott megvilágítás? (lx)',lhs:'E′ ≈',unit:'lx',val:0.111,tol:0.02,
+  wrong:[{v:0.25,m:'A kép az ernyőtől 3L-re van, nem 2L-re.'},{v:1,m:'A kép messzebb van: E ∝ 1 / r².'}],
+  hints:['E ∝ 1 / r², r = 3L.'],
+  expl:'E′ = E₁ / 9 ≈ 0,11 lx'},
+ {type:'choice',pts:3,q:'Miért ugyanakkora a kép fényerőssége, mint a forrásé?',opts:['A tükör minden fényt visszaver, és a visszavert fluxus ugyanakkora térszögben terjed, mintha S′-ből indulna: I′ = Φ / Ω = I.','Mert a tükör sík.','Nem ugyanakkora, hanem fele.'],correct:[0],
+  ofb:{1:'A síkság a kép helyét adja; a fényerősség a teljes visszaverődés miatt egyezik.',2:'100%-os visszaverődésnél nincs veszteség.'},
+  expl:'I′ = I (100% reflexió).'},
+ {type:'numeric',pts:7,final:true,q:'Mekkora lesz az ernyő közepének megvilágítása a tükörrel? (lx)',lhs:'E₂ ≈',unit:'lx',val:1.111,tol:0.01,
+  wrong:[{v:1.25,m:'A kép 3L-re van: 1 + 1/9.'},{v:2,m:'A kép messzebb van, kevesebbel járul hozzá.'}],
+  expl:'E₂ = E₁·(1 + 1/9) = 10/9 lx ≈ 1,11 lx'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a tökéletes tükör mögött ugyanakkora fényerősségű látszólagos forrás jelenik meg; a megvilágítása a távolság négyzetével csökken.</p><p>Gyakori hiba: a kép távolságát 2L-nek venni (a tükör–ernyő távolság helyett a kép–ernyő távolság számít).</p>'},
+
+{id:'z381',no:381,title:'Második lencse a nyalábban',
+ units:{},
+ text:`<p>Egy 6 cm fókusztávolságú (1) gyűjtőlencse az ernyőtől 24 cm-re van. A lencsére a tengelyével párhuzamos fénynyaláb esik. Hányszorosára változik az ernyő közepének megvilágítása, ha a fény útjába egy 12 cm fókusztávolságú (2) gyűjtőlencsét teszünk az (1) lencse elé úgy, hogy a két lencse fókusza egybeessen (a távolságuk <i>f</i>₁ + <i>f</i>₂)? A lencsék visszaverését és elnyelését hanyagold el; az (1) lencse a (2) lencsén áthaladt teljes nyalábot átengedi.</p>`,
+ data:[['(1) lencse','f₁ = 6 cm, 24 cm-re az ernyőtől'],['(2) lencse','f₂ = 12 cm'],['a lencsék távolsága','f₁ + f₂ = 18 cm']],
+ svg:`<svg viewBox="0 0 320 210" font-family="Albert Sans, Arial, sans-serif" font-size="15">
+ <line x1="10" y1="105" x2="310" y2="105" stroke="${GR}" stroke-dasharray="5 4"/>
+ ${lens(80,105,60)}${lens(170,105,40)}<line x1="290" y1="30" x2="290" y2="180" stroke="${I}" stroke-width="3"/>
+ ${ar(14,60,78,60,A,1.6)}${ar(14,150,78,150,A,1.6)}
+ <path d="M80,60 L140,105 L170,82.5 M80,150 L140,105 L170,127.5" fill="none" stroke="${A}" stroke-width="1.5"/>
+ <path d="M170,82.5 L288,82.5 M170,127.5 L288,127.5" stroke="${A}" stroke-width="1.5"/>
+ <circle cx="140" cy="105" r="3" fill="${I}"/><text x="132" y="126" font-size="13">F</text>
+ <text x="72" y="34" font-size="14">(2)</text><text x="162" y="54" font-size="14">(1)</text><text x="296" y="34" font-size="14">E</text>
+ <path d="M80,194H170M80,188V200M170,188V200" stroke="${GR}"/><text x="104" y="190" font-size="13">f₁ + f₂</text>
+ <path d="M170,194H290M290,188V200" stroke="${GR}"/><text x="214" y="190" font-size="13">24 cm</text>
+</svg>`,
+ finals:[3,4],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Mi határozza meg a megvilágítást az ernyőn?',
+  opts:['A lencsén áthaladt fluxus (E₀·S, ahol E₀ a beeső nyaláb megvilágítása és S a nyaláb keresztmetszete a lencsénél) eloszlik a megvilágított foltra: E = Φ / S<sub>folt</sub>.','Csak az ernyő távolsága.','A lencse fókusztávolsága, de a fluxus nem.','A megvilágítás a lencsék számától független.'],correct:[0],
+  ofb:{1:'A nyaláb alakja is számít.',2:'A fluxus és a folt területe együtt határozza meg.',3:'A második lencse megváltoztatja a nyaláb keresztmetszetét.'},
+  expl:'E = Φ / S<sub>folt</sub>'},
+ {type:'numeric',pts:5,q:'Csak az (1) lencsével: hányszorosa a folt sugara a lencse sugarának?',lhs:'r<sub>folt</sub> / R₁ =',val:3,tol:0.01,
+  wrong:[{v:4,m:'A nyaláb a fókuszban (6 cm) összefut, utána (24 − 6) = 18 cm-en szétterjed: 18 / 6.'},{v:0.25,m:'A folt nagyobb a lencsénél: (L − f₁) / f₁.'}],
+  hints:['Hasonló háromszögek: r / R₁ = (L − f₁) / f₁.'],
+  expl:'r / R₁ = 18 / 6 = 3 ⇒ E₁ = E₀ / 9'},
+ {type:'choice',pts:4,q:'Milyen nyaláb lép ki a két lencséből (közös fókusz esetén)?',opts:['Párhuzamos nyaláb, keresztmetszete (f₁ / f₂)²-szerese a (2) lencsére eső nyalábnak (Kepler-távcső fordítva).','Összetartó nyaláb.','Széttartó nyaláb.','Ugyanolyan széles párhuzamos nyaláb.'],correct:[0],
+  ofb:{1:'Közös fókusznál a második lencse párhuzamossá teszi.',2:'Közös fókusznál a második lencse párhuzamossá teszi.',3:'A szélesség az f₁ / f₂ aránnyal változik.'},
+  expl:'Sugárarány: f₁ / f₂ = 1/2 ⇒ terület ¼.'},
+ {type:'numeric',pts:4,final:true,q:'A két lencsével: hányszorosa az ernyő megvilágítása E₀-nak?',lhs:'E₂ / E₀ =',val:4,tol:0.01,
+  wrong:[{v:2,m:'A terület a sugár négyzetével arányos: (f₂ / f₁)².'},{v:0.25,m:'A nyaláb szűkül, tehát a megvilágítás nő.'}],
+  expl:'E₂ = E₀·(f₂ / f₁)² = 4E₀'},
+ {type:'numeric',pts:4,final:true,q:'Hányszorosára nő a megvilágítás az eredetihez (csak (1) lencse) képest?',lhs:'E₂ / E₁ =',val:36,tol:0.01,
+  wrong:[{v:4,m:'Ez E₂ / E₀; E₁ = E₀ / 9.'},{v:9,m:'E₂ / E₁ = 4 / (1/9).'}],
+  expl:'E₂ / E₁ = f₂²·(L − f₁)² / f₁⁴ = 36'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a megvilágítás a fluxus és a megvilágított terület hányadosa; lencsék a fluxust nem változtatják (veszteség nélkül), csak a nyaláb keresztmetszetét.</p><p>Gyakori hiba: a sugárarányt területarány helyett használni.</p>'},
+
+{id:'z383',no:383,title:'A Hold fényképezése',
+ units:{},
+ text:`<p>Telihold idején a Föld felszínének megvilágítása (a holdsugarakra merőlegesen) 0,1 lx. A Holdat távcsővel fényképezik: a fotólemez a távcső objektívjének fókuszsíkjában van, érzékenysége 1 lx·s (ennyi megvilágítás-idő szorzat kell a képhez), és a felvételt 0,1 s expozíciós idővel készítik. Határozd meg az objektív átmérőjének és fókusztávolságának arányát! A Hold átmérője 0,01 rad látószögben látszik.</p>`,
+ data:[['megvilágítás a Földön','E₀ = 0,1 lx'],['lemez érzékenysége','H = 1 lx·s'],['expozíció','τ = 0,1 s'],['a Hold látószöge','α = 0,01 rad']],
+ svg:`<svg viewBox="0 0 320 190" font-family="Albert Sans, Arial, sans-serif" font-size="15">
+ <circle cx="34" cy="95" r="20" fill="#f3efe0" stroke="${GR}"/><text x="24" y="134" font-size="13">Hold</text>
+ <line x1="60" y1="95" x2="300" y2="95" stroke="${GR}" stroke-dasharray="5 4"/>
+ ${lens(150,95,50)}<line x1="270" y1="60" x2="270" y2="130" stroke="${I}" stroke-width="4"/>
+ <path d="M60,48 L150,48 L270,92 M60,142 L150,142 L270,98" fill="none" stroke="${A}" stroke-width="1.5"/>
+ <path d="M266,92H274M266,98H274" stroke="${A}" stroke-width="2"/>
+ <text x="158" y="40" font-size="14">D</text><text x="276" y="68" font-size="13">lemez</text>
+ <path d="M150,170H270M150,164V176M270,164V176" stroke="${GR}"/><text x="204" y="186" font-style="italic" font-size="14">f</text>
+ <text x="276" y="100" font-size="13" font-style="italic">d = fα</text>
+</svg>`,
+ finals:[3],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Mitől függ a Hold képének megvilágítása a lemezen?',
+  opts:['Az objektívre eső fluxus Φ = E₀·πD² / 4 a Hold képére (d = f·α átmérőjű körre) koncentrálódik: E = Φ / (πd² / 4) = E₀·D² / (α²f²).','Csak a fókusztávolságtól.','Csak az objektív átmérőjétől.','A megvilágítás mindig E₀.'],correct:[0],
+  ofb:{1:'Az átmérő határozza meg az összegyűjtött fluxust.',2:'A kép mérete f-fel nő, ami csökkenti a megvilágítást.',3:'Az objektív összegyűjti a fényt: a kép sokkal világosabb.'},
+  expl:'E = E₀·(D / (αf))²'},
+ {type:'numeric',pts:4,q:'Mekkora megvilágítás kell a lemezen a 0,1 s-os felvételhez? (lx)',lhs:'E =',unit:'lx',val:10,tol:0.01,
+  wrong:[{v:0.1,m:'H = E·τ ⇒ E = H / τ = 1 / 0,1.'}],
+  expl:'E = H / τ = 10 lx'},
+ {type:'symbolic',pts:5,q:'Fejezd ki a D / f arányt! (τ → <span class="m">tau</span>, E₀ → <span class="m">E0</span>)',lhs:'D / f =',sym:['alpha','H','tau','E0'],units:{alpha:'',H:'cd*s/m^2',tau:'s',E0:'cd/m^2'},ans:'alpha*sqrt(H/(tau*E0))',
+  wrong:[{e:'alpha*H/(tau*E0)',m:'E / E₀ = (D / (αf))² — vonj gyököt.'},{e:'sqrt(H/(tau*E0))/alpha',m:'D / f = α·√(E / E₀).'}],
+  expl:'D / f = α·√(H / (τE₀))'},
+ {type:'numeric',pts:8,final:true,q:'Mekkora az objektív átmérőjének és fókusztávolságának aránya?',lhs:'D / f =',val:0.1,tol:0.01,
+  wrong:[{v:1,m:'Ez α nélkül: D / f = 0,01·10.'},{v:0.001,m:'Vonj gyököt: √(10 / 0,1) = 10.'},{v:10,m:'A látószöggel (0,01) szorozni kell.'}],
+  expl:'D / f = 0,01·√(1 / (0,1·0,1)) = 0,1 (azaz 1 : 10 fényerő)'}
+ ],
+ osvrt:'<p>Kulcsgondolat: kiterjedt tárgy (Hold) képének megvilágítása a (D / f)² aránnyal (a „fényerővel”) arányos, mert a gyűjtött fluxus D²-tel, a kép területe f²-tel nő.</p><p>Gyakori hiba: a kép méretét (d = fα) figyelmen kívül hagyni.</p>'},
+
+{id:'z387',no:387,title:'Holdfény és napfény',
+ units:{},
+ text:`<p>Hányszor kisebb a megvilágítás telihold idején, mint nappal? A Nap és a Hold a Földről nézve ugyanakkora szögben látszik. Tekintsd úgy, hogy a Hold a ráeső fény tizedét szórja vissza (egyenletesen a teljes félgömbbe). A Föld–Hold távolság 4·10⁸ m, a Hold sugara 2·10⁶ m. A Napot és a Holdat tekintsd pontszerű forrásnak.</p>`,
+ data:[['visszavert hányad','10% (félgömbbe, egyenletesen)'],['Föld–Hold távolság','L = 4·10⁸ m'],['a Hold sugara','r = 2·10⁶ m']],
+ svg:`<svg viewBox="0 0 320 180" font-family="Albert Sans, Arial, sans-serif" font-size="15">
+ <circle cx="40" cy="80" r="24" fill="#f6c453"/><text x="26" y="124" font-size="13">Nap</text>
+ <circle cx="270" cy="80" r="10" fill="#f3efe0" stroke="${GR}"/><text x="256" y="112" font-size="13">Hold</text>
+ <circle cx="170" cy="150" r="14" fill="#b9d3ea" stroke="${K}"/><text x="194" y="156" font-size="13">Föld</text>
+ ${ar(68,80,256,80,A,1.6)}${ar(262,90,182,140,K,1.6)}${ar(62,94,158,142,A,1.6)}
+ <text x="140" y="70" font-size="13" fill="${A}">E</text><text x="226" y="132" font-size="13" fill="${K}">E<tspan dy="3" font-size="10">1</tspan> = ?</text>
+ <path d="M270,64 A16,16 0 0 0 254,80" fill="none" stroke="${K}" stroke-dasharray="2 2"/><text x="276" y="60" font-size="12" fill="${K}">10%, 2π</text>
+</svg>`,
+ finals:[2,3],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Hogyan számolod a Hold fényerősségét?',
+  opts:['A Holdra E megvilágítás esik (ugyanannyi, mint a Földre), a Hold πr² keresztmetszetén Φ = E·πr² fluxus jut; ennek 10%-át 2π térszögbe szórja: I₁ = 0,1·E·πr² / (2π). A Földön E₁ = I₁ / L².','A Hold a ráeső fény 10%-át egy pontba veri vissza.','A Hold fényerőssége a Napénak 10%-a.','E₁ = 0,1·E, mert a Hold 10%-ot ver vissza.'],correct:[0],
+  ofb:{1:'A szórás egyenletes a félgömbbe.',2:'A Hold csak a ráeső fluxusból sugároz, ez sokkal kevesebb.',3:'A visszavert fény szétterjed, és a távolság is számít.'},
+  expl:'I₁ = 0,1·E·r² / 2'},
+ {type:'symbolic',pts:5,q:'Fejezd ki E₁ / E arányt! (r → <span class="m">r</span>, L → <span class="m">L</span>)',lhs:'E₁ / E =',sym:['r','L'],units:{r:'m',L:'m'},ans:'0.1*r^2/(2*L^2)',
+  wrong:[{e:'0.1*r^2/L^2',m:'A félgömb térszöge 2π, ezért I₁ = 0,1·Eπr² / (2π) = 0,05·E·r².'},{e:'0.1*r^2/(4*L^2)',m:'Félgömb (2π), nem teljes gömb (4π).'}],
+  expl:`E₁ / E = ${F('0,1·r²','2L²')}`},
+ {type:'numeric',pts:6,final:true,q:'Mennyi az E₁ / E arány?',lhs:'E₁ / E ≈',val:1.25e-6,tol:0.02,
+  wrong:[{v:2.5e-6,m:'Kimaradt a félgömb 2π térszögéből adódó 1/2.'},{v:6.25e-7,m:'Félgömb, nem teljes gömb.'}],
+  expl:'0,1·4·10¹² / (2·16·10¹⁶) = 1,25·10⁻⁶'},
+ {type:'numeric',pts:6,final:true,q:'Hányszor kisebb a holdfényes megvilágítás a nappalinál?',lhs:'E / E₁ ≈',val:8e5,tol:0.02,
+  wrong:[{v:4e5,m:'Ellenőrizd a félgömb tényezőt.'},{v:1.25e-6,m:'Ez E₁ / E; a reciproka kell.'}],
+  expl:'E / E₁ = 8·10⁵'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a Hold másodlagos forrás: fényerőssége a ráeső fluxus visszavert részéből és a kisugárzás térszögéből adódik. A Hold és a Föld gyakorlatilag ugyanolyan messze van a Naptól, ezért mindkettőt ugyanaz az E megvilágítás éri.</p><p>Gyakori hiba: a visszaverési hányadot közvetlenül a megvilágításra alkalmazni.</p>'},
+
+{id:'z389',no:389,title:'Bogár két távolságból',
+ units:{},
+ text:`<p>Egy bogarat fényképezőgéppel két felvételen rögzítenek: először 3<i>f</i>, majd 5<i>f</i> távolságból, ahol <i>f</i> az objektív fókusztávolsága. Hányszorosára kell változtatni a blende nyílását (átmérőjét), hogy a fotólemez megvilágítása mindkét esetben ugyanakkora legyen? A blende nyílása sokkal kisebb az objektív fókusztávolságánál.</p>`,
+ data:[['tárgytávolságok','p₁ = 3f, p₂ = 5f'],['feltétel','E₁ = E₂ a lemezen'],['ismeretlen','D₂ / D₁']],
+ svg:`<svg viewBox="0 0 320 180" font-family="Albert Sans, Arial, sans-serif" font-size="15">
+ <line x1="10" y1="90" x2="310" y2="90" stroke="${GR}" stroke-dasharray="5 4"/>
+ <ellipse cx="34" cy="82" rx="12" ry="7" fill="${K}"/><path d="M24,78l-6,-6M44,78l6,-6" stroke="${K}" stroke-width="1.5"/>
+ ${lens(190,90,40)}<rect x="186" y="44" width="8" height="26" fill="${I}"/><rect x="186" y="110" width="8" height="26" fill="${I}"/>
+ <line x1="290" y1="50" x2="290" y2="130" stroke="${I}" stroke-width="4"/>
+ <path d="M34,82 L190,74 L290,98 M34,82 L190,106 L290,96" fill="none" stroke="${A}" stroke-width="1.4"/>
+ <text x="198" y="40" font-size="14">D</text><text x="272" y="40" font-size="13">lemez</text>
+ <path d="M34,160H190M34,154V166M190,154V166" stroke="${GR}"/><text x="88" y="176" font-size="14">p = 3f vagy 5f</text>
+</svg>`,
+ finals:[2,3],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Mitől függ a kép megvilágítása?',
+  opts:['A bogár (B fénysűrűségű, S₀ felületű) felületéről az objektívre jutó fluxus Φ = B·S₀·S / p² (S a nyílás területe); ez a kép S₁ = S₀·(l / p)² területére esik. Így E = B·S / l², ahol l = pf / (p − f).','Csak a nyílástól; a tárgytávolság nem számít.','E ∝ 1 / p², mint pontforrásnál.','A tárgytávolság növelésével a kép világosabb lesz.'],correct:[0],
+  ofb:{1:'A képtávolság (l) a tárgytávolsággal változik.',2:'Kiterjedt tárgynál a kép területe is változik.',3:'Közeledve a tárgy fókuszhoz, l nő és a kép sötétebb lesz.'},
+  expl:'E = B·S·(p − f)² / (p²f²)'},
+ {type:'symbolic',pts:5,q:'Fejezd ki E-t a D átmérővel (S = πD² / 4), p-vel és f-fel (B → <span class="m">B</span>)!',lhs:'E =',sym:['B','D','p','f'],units:{B:'cd/m^2',D:'m',p:'m',f:'m'},ans:'B*pi*D^2/4*(p-f)^2/(p^2*f^2)',
+  wrong:[{e:'B*pi*D^2/4/p^2',m:'A kép területe (l / p)²-szerese a tárgyénak: E = B·S / l².'},{e:'B*pi*D^2/4/f^2',m:'Ez csak végtelen távoli tárgyra igaz (l = f).'}],
+  hints:['l = pf / (p − f), E = B·S / l².'],
+  expl:`E = ${F('B·πD²','4')}·${F('(p − f)²','p²f²')}`},
+ {type:'numeric',pts:6,final:true,q:'Mennyi a D₂ / D₁ arány (p₁ = 3f, p₂ = 5f)?',lhs:'D₂ / D₁ ≈',val:0.8333,tol:0.01,
+  wrong:[{v:1.2,m:'Fordítva: 5f-ről a kép világosabb lenne, ezért ott kisebb nyílás kell.'},{v:0.6944,m:'Ez (D₂ / D₁)²; vonj gyököt.'},{v:0.6,m:'Az (p − f) / p tényezők aránya: (2/3) / (4/5).'}],
+  hints:['D₁²·(2f)² / (3f)² = D₂²·(4f)² / (5f)².'],
+  expl:'D₂ / D₁ = (2/3) / (4/5) = 5/6 ≈ 0,83'},
+ {type:'choice',pts:6,final:true,q:'Mit kell tehát tenni a második (5f) felvételnél?',opts:['A blendét szűkíteni: az átmérőt az első érték 5/6-ára csökkenteni.','A blendét tágítani 6/5-szörösére.','A blendén nem kell változtatni.','A blendét felére csökkenteni.'],correct:[0],
+  ofb:{1:'Messzebbről a kép (kisebb l miatt) világosabb, nem sötétebb.',2:'A képtávolság változása miatt a megvilágítás változik.',3:'D₂ / D₁ = 5/6.'},
+  expl:'Szűkíteni kell: D₂ = (5/6)·D₁.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: kiterjedt tárgy képének megvilágítása E ∝ D² / l²; közeli tárgynál a képtávolság nő, és a kép sötétebb lesz (ezért makrofotózásnál több fény kell).</p><p>Gyakori hiba: pontforrásként 1 / p²-tel számolni.</p>'}
+];
+
+
+function app(){return{
+ P,cur:0,S:[],
+ init(){this.S=P.map(p=>({mode:'c',done:false,review:false,compScore:null,st:p.steps.map(()=>this.blank()),comp:p.finals.map(()=>this.blank())}))},
+ blank(){return{in:'',rel:'',sel:null,ok:false,gave:false,fb:'',tries:0,h:0,pts:0}},
+ fmt(x){return(Math.round(x*10)/10).toString().replace('.',',')},
+ items(pi){const p=P[pi],S=this.S[pi];
+  if(S.mode==='c')return p.finals.map((k,j)=>({key:'c'+k,st:p.steps[k],s:S.comp[j],label:'Végeredmény',comp:true}));
+  const out=[];for(let k=0;k<p.steps.length;k++){const s=S.st[k];out.push({key:'g'+k,st:p.steps[k],s,label:(k+1)+'. lépés'});if(!(s.ok||s.gave)&&!S.review)break}
+  return out},
+ total(){return this.S.reduce((a,S)=>a+(S.compScore!=null?S.compScore:0),0)+this.S.reduce((a,S)=>a+(S.compScore==null?S.st.reduce((b,s)=>b+(s.ok?s.pts:0),0):0),0)},
+ norm(t){return t.replace(/·|×/g,'*').replace(/,/g,'.').replace(/ε/g,'eps').replace(/ω/g,'omega').replace(/ν/g,'nu').replace(/λ/g,'lambda').replace(/φ/g,'phi').replace(/θ/g,'theta').replace(/α/g,'alpha').replace(/Δ/g,'').replace(/\btg\(/g,'tan(').replace(/π/g,'pi').replace(/ν/g,'nu').replace(/√(\d+(\.\d+)?|[a-zA-Z]\w*)/g,'sqrt($1)').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3')},
+ vars(n){const s=new Set();n.traverse((x,path,par)=>{if(x.isSymbolNode&&!(par&&par.isFunctionNode&&par.fn===x))s.add(x.name)});return[...s]},
+ equiv(a,b,syms){let ok=0;for(let t=0;t<40&&ok<6;t++){const sc={};syms.forEach(v=>sc[v]=0.5+Math.random()*2.5);let x,y;
+   try{y=b.evaluate(sc)}catch(e){continue}if(typeof y!=='number'||!isFinite(y))continue;
+   try{x=a.evaluate(sc)}catch(e){return false}
+   if(typeof x!=='number'||!isFinite(x)||Math.abs(x-y)>1e-7*Math.max(1,Math.abs(y)))return false;ok++}return ok>0},
+ dim(n,syms,U){const sc={};syms.forEach(v=>sc[v]=U[v]?math.unit(1+Math.random(),U[v]):1.1+Math.random()*.3);try{return n.evaluate(sc)}catch(e){return'ERR'}},
+ dimMsg(u,e){if(u==='ERR')return'A kifejezésed különböző dimenziójú mennyiségeket ad össze vagy von ki — nézd meg tagonként.';
+  const isU=x=>x&&x.type==='Unit';if(isU(u)&&isU(e)?u.equalBase(e):(!isU(u)&&!isU(e)))return'';
+  const nm=[['V/m','elektromos térerősség'],['1/m^3','koncentráció'],['V','feszültség'],['W','teljesítmény'],['J','energia'],['m/s','sebesség'],['s','idő'],['A','áramerősség'],['T','mágneses indukció'],['C','töltés'],['1/s','szögsebesség'],['Wb','mágneses fluxus'],['m','hossz'],['N','erő']];
+  const f=isU(e)?nm.find(n=>math.unit(1,n[0]).equalBase(e)):null;
+  return isU(e)?'A kifejezésed nem '+(f?f[1]:'a keresett mennyiség')+' dimenziójú — valahol hiányzik vagy fölösleges egy tényező.':'Az eredménynek dimenzió nélkülinek kellene lennie — valahol hiányzik vagy fölösleges egy tényező.'},
+ check(pi,it){const st=it.st,s=it.s,p=P[pi];s.fb='';
+  if(['choice','limit'].includes(st.type)){
+   if(st.correct.includes(s.sel)){s.fb='Helyes!';this.pass(pi,it)}else{s.tries++;s.fb=(st.ofb||{})[s.sel]||'Nem ez, gondold át újra.';this.after(it)}return}
+  if(st.type==='numeric'){let x;try{x=math.evaluate(this.norm(s.in))}catch(e){x=NaN}if(typeof x!=='number'||isNaN(x)){s.fb='Írj be egy számot.';return}if(Math.abs(x-st.val)<=st.tol*Math.abs(st.val)){s.fb='Helyes!';this.pass(pi,it);return}s.tries++;const w=(st.wrong||[]).find(w=>Math.abs(x-w.v)<=0.02*Math.abs(w.v));s.fb=w?w.m:'Nem helyes. Ellenőrizd a számolást és a mértékegységet.';this.after(it);return}
+  if(st.type==='condition'&&!s.rel){s.fb='Válaszd ki a reláció jelét.';return}
+  let n;try{n=math.parse(this.norm(s.in))}catch(e){s.fb='Nem tudom értelmezni a kifejezést — ellenőrizd a zárójeleket és a jeleket.';return}
+  const bad=this.vars(n).filter(v=>v!=='pi'&&!st.sym.includes(v));
+  if(bad.length){s.fb='Ismeretlen jelölés: <b>'+bad.join(', ')+'</b>. Használható: '+st.sym.join(', ')+'.';return}
+  const ans=math.parse(st.ans);
+  if(this.equiv(n,ans,st.sym)||(st.alt||[]).some(a=>this.equiv(n,math.parse(a),st.sym))){if(st.type==='condition'&&s.rel!==st.rel){s.tries++;s.fb='A határérték jó, de a reláció iránya nem.';this.after(it);return}
+   s.fb='Helyes!';this.pass(pi,it);return}
+  s.tries++;const w=(st.wrong||[]).find(w=>this.equiv(n,math.parse(w.e),st.sym));
+  s.fb=w?w.m:(this.dimMsg(this.dim(n,st.sym,st.units||p.units),this.dim(ans,st.sym,st.units||p.units))||'A dimenzió rendben van, de a kifejezés nem helyes.');
+  this.after(it)},
+ after(it){if(it.comp){it.s.fb+='<br><i>Verseny módban nincs tipp — a „Bontsd lépésekre” gombbal vezetett megoldásra válthatsz.</i>';return}
+  if(it.s.tries>=3&&it.s.h===0&&it.st.hints)it.s.h=1},
+ pass(pi,it){const s=it.s,S=this.S[pi];s.ok=true;
+  if(it.comp){if(S.comp.every(c=>c.ok)){S.done=true;S.compScore=Math.max(0,20-2*S.comp.reduce((a,c)=>a+c.tries,0))}return}
+  if(S.review){s.pts=0;return}
+  s.pts=Math.max(0,it.st.pts*(1-0.3*s.h-0.1*Math.min(s.tries,4)));this.fin(pi)},
+ giveUp(pi,it){const st=it.st;it.s.gave=true;it.s.pts=0;
+  it.s.fb='Megoldás: '+(st.type==='numeric'?String(st.val).replace('.',',')+' '+st.unit:st.ans?'<span class="m">'+(st.rel?'F '+st.rel+' ':'')+st.ans+'</span>':st.opts.filter((_,k)=>st.correct.includes(k)).join('<br>'));this.fin(pi)},
+ fin(pi){const p=P[pi],S=this.S[pi];if(S.st.every(s=>s.ok||s.gave)){S.done=true;
+  const tot=p.steps.reduce((a,st)=>a+st.pts,0),got=S.st.reduce((a,s)=>a+(s.ok?s.pts:0),0);S.compScore=20*got/tot}}
+}}
+</script>
+</body>
+</html>

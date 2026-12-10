@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polarizáció, abszorpció, optikai Doppler – versenyfeladatok</title>
+<meta name="claude:search" content="polarizáció, Brewster-szög, Malus-törvény, abszorpció, optikai Doppler-effektus, kettőscsillag, versenyfeladatok, 3. szint">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@600;800&family=Libre+Franklin:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.1/lib/browser/math.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js"></script>
+<style>
+/* VOICE: fenyőzöld és bíbor – két merőleges rezgéssík a fejlécben */
+:root{color-scheme:light;--bg:#f5f8f6;--card:#fff;--ink:#172420;--pl:#1f6f50;--pl2:#e3f0ea;--mu:#c2185b;--mu2:#fbe4ee;--ok:#22744a;--bad:#b3261e;--mut:#55665f;--line:#d8e3de}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Libre Franklin",sans-serif;overflow-x:clip}
+header{background:var(--pl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cpath d='M0,50 L20,20 L40,80 L60,20 L80,80 L100,20 L120,80 L140,20 L160,80 L180,50 C200,50 210,40 220,40 C230,40 240,60 250,60 C260,60 270,40 280,40 C290,40 300,60 310,60 C320,60 330,40 340,40 C350,40 360,60 370,60 C380,60 390,50 400,50' fill='none' stroke='%23c2185b' stroke-width='4' opacity='.55'/%3E%3C/svg%3E") right center/420px 100% no-repeat;color:#fff;padding:24px max(5vw,16px) 20px}
+header h1{font:800 clamp(1.5rem,3.2vw,2.1rem)/1.1 "Figtree",sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.85}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(3vw,14px)}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+nav button{font:700 1rem "Libre Franklin";min-height:44px;border:0;border-bottom:3px solid var(--line);background:transparent;color:var(--pl);padding:6px 14px;border-radius:0;cursor:pointer}
+nav button.on{border-bottom-color:var(--mu);color:var(--ink)}
+nav .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:var(--line)}
+nav .d.ok{background:var(--mu)}
+.score{margin-left:auto;font:500 .95rem "JetBrains Mono";background:var(--mu2);border:2px solid var(--mu);padding:8px 14px;border-radius:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:0 2px 0 var(--line);padding:20px 22px 20px 34px;margin-bottom:16px;position:relative}
+.card::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid #f2b8cf}
+.card h2{font:800 1.3rem "Figtree",sans-serif;margin:0 0 10px;color:var(--pl)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+@media(max-width:760px){.task{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+table.data{border-collapse:collapse;margin-top:10px;font-size:.95rem}
+table.data td{border:1px solid var(--line);padding:3px 10px}
+.modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.tag{font:600 .85rem "Figtree";color:#fff;background:var(--mu);padding:4px 10px;border-radius:4px}
+.tag.g{background:var(--pl)}
+.btn{font:600 1rem "Libre Franklin";min-height:44px;border:none;background:var(--pl);color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--pl);border:2px solid var(--pl)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.step{border:1px solid var(--line);border-radius:8px;background:#fff;padding:16px;margin:14px 0;position:relative}
+.step.solved{border-color:#9fcdb2;background:#f5fbf7}
+.step .no{position:absolute;top:-11px;left:12px;background:var(--bg);font:500 .8rem "JetBrains Mono";padding:0 6px;color:var(--pl)}
+.step .pts{float:right;font:500 .82rem "JetBrains Mono";color:var(--mut)}
+.q{margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.ex{font:500 16px "JetBrains Mono";padding:10px;border:2px solid var(--line);border-radius:6px;min-width:220px;flex:1}
+select{font:500 16px "JetBrains Mono";padding:9px;border-radius:6px}
+.opt{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--pl)}
+.opt.sel{border-color:var(--pl);background:var(--pl2)}
+.opt.right{border-color:var(--ok);background:#e8f5ec}
+.fb{margin-top:8px;padding:8px 12px;border-radius:4px;font-size:.96rem}
+.fb.bad{background:#fbecea;border-left:4px solid var(--bad)}
+.fb.ok{background:#e8f5ec;border-left:4px solid var(--ok)}
+.hint{margin-top:8px;padding:8px 12px;background:var(--mu2);border-left:4px solid var(--mu);font-size:.96rem}
+.expl{margin-top:8px;padding:8px 12px;background:var(--pl2);border-left:4px solid var(--pl);font-size:.96rem}
+.osvrt{background:var(--pl);color:#fff;padding:16px 20px;margin-top:14px;border-radius:8px}
+.osvrt h3{font:800 1.05rem "Figtree",sans-serif;margin:0 0 6px;color:var(--mu)}
+.small{font-size:.88rem;color:var(--mut)}
+.syms{font:500 .85rem "JetBrains Mono";color:var(--mut);margin-bottom:6px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em}
+.f>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.f>span:last-child{padding:0 3px}
+.m{font-family:"JetBrains Mono";white-space:nowrap}
+.sq{border-top:1.5px solid currentColor;padding-top:1px}
+.card,.task{border-radius:8px}
+</style>
+</head>
+<body x-data="app()" x-init="init()">
+<header>
+ <h1>Polarizáció, abszorpció és optikai Doppler-effektus · 3. szint</h1>
+ <p>Versenyfeladatok: először próbáld meg egyedül, és ha elakadsz, bontsd lépésekre a feladatot.</p>
+</header>
+<div class="wrap">
+ <nav>
+  <template x-for="(p,i) in P" :key="p.id">
+   <button :class="cur===i&&'on'" @click="cur=i"><span x-text="p.no+'. feladat'"></span><span class="d" :class="S[i].done&&'ok'"></span></button>
+  </template>
+  <div class="score">Pontszám: <span x-text="total().toFixed(1).replace('.',',')"></span> / <span x-text="P.length*20"></span></div>
+ </nav>
+
+ <template x-for="(p,pi) in P" :key="p.id">
+ <div x-show="cur===pi">
+  <div class="card">
+   <h2 x-text="p.no+'. feladat – '+p.title"></h2>
+   <div class="task">
+    <div><div x-html="p.text"></div>
+     <table class="data"><template x-for="d in p.data"><tr><td x-html="d[0]"></td><td x-html="d[1]"></td></tr></template></table>
+    </div>
+    <div x-html="p.svg"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="modebar">
+    <span class="tag" :class="S[pi].mode==='g'&&'g'" x-text="S[pi].mode==='c'?'Verseny mód':'Vezetett mód'"></span>
+    <span class="small" x-show="S[pi].mode==='c'">Írd be a végeredményeket segítség nélkül. Ha minden helyes, teljes pontszámot kapsz.</span>
+    <button class="btn alt" x-show="S[pi].mode==='c'" @click="S[pi].mode='g'">Bontsd lépésekre</button>
+   </div>
+
+   <template x-for="it in items(pi)" :key="it.key">
+    <div class="step" :class="it.s.ok&&'solved'">
+     <span class="no" x-text="it.label"></span>
+     <span class="pts" x-show="S[pi].mode==='g'" x-text="it.s.ok ? ('+'+fmt(it.s.pts)+' / '+it.st.pts) : (it.st.pts+' p')"></span>
+     <div class="q" x-html="it.st.q"></div>
+     <template x-if="it.st.sym"><div class="syms">Jelölések: <span x-text="it.st.sym.join(', ')"></span></div></template>
+
+     <template x-if="['symbolic','numeric'].includes(it.st.type)">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs||''"></span>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" :placeholder="it.st.type==='numeric'?'pl. 12,5':'pl. a*b/(c*d), sqrt(z), z^2'" @keydown.enter="check(pi,it)">
+       <span class="m" x-show="it.st.unit" x-text="it.st.unit"></span>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="it.st.type==='condition'">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs"></span>
+       <select x-model="it.s.rel" :disabled="it.s.ok||it.s.gave" aria-label="reláció"><option value="">?</option><option>&lt;</option><option>&gt;</option></select>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" placeholder="pl. a*b/c" @keydown.enter="check(pi,it)">
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="['choice','limit'].includes(it.st.type)">
+      <div>
+       <template x-for="(o,k) in it.st.opts">
+        <label class="opt" tabindex="0" :class="{sel:it.s.sel===k, right:it.s.ok&&it.st.correct.includes(k)}" @click="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" @keydown.enter="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" x-html="o"></label>
+       </template>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave||it.s.sel===null">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <div class="fb" :class="it.s.ok?'ok':'bad'" x-show="it.s.fb" x-html="it.s.fb"></div>
+
+     <template x-if="S[pi].mode==='g' && it.st.hints && !it.s.ok && !it.s.gave">
+      <div class="row" style="margin-top:8px">
+       <button class="btn alt" x-show="it.s.h<it.st.hints.length" @click="it.s.h++" x-text="(it.s.h+1)+'. tipp (−30% a lépés pontjaiból)'"></button>
+       <button class="btn alt" x-show="it.s.h>=it.st.hints.length" @click="giveUp(pi,it)">Megoldás mutatása (0 p)</button>
+      </div>
+     </template>
+     <template x-for="hh in (it.st.hints||[]).slice(0,it.s.h)"><div class="hint" x-html="'Tipp: '+hh"></div></template>
+     <div class="expl" x-show="(it.s.ok||it.s.gave) && it.st.expl" x-html="it.st.expl"></div>
+    </div>
+   </template>
+
+   <template x-if="S[pi].mode==='c' && S[pi].done">
+    <div class="row"><button class="btn alt" @click="S[pi].mode='g';S[pi].review=true">A lépésenkénti megoldás megtekintése (pontok nélkül)</button></div>
+   </template>
+
+   <div class="osvrt" x-show="S[pi].done"><h3>Összegzés</h3><div x-html="p.osvrt"></div></div>
+  </div>
+ </div>
+ </template>
+ <p class="small">A szimbolikus válaszokat a program véletlen értékek behelyettesítésével ellenőrzi, így minden algebrailag egyenértékű alak elfogadható. A görög betűket szóval írd: ε → <span class="m">eps</span>, ω → <span class="m">omega</span>, α → <span class="m">alpha</span>. Indexek: x₁ → <span class="m">x1</span>, v₀ → <span class="m">v0</span>, ε₀ → <span class="m">eps0</span>. Szögfüggvények: <span class="m">sin( ), cos( ), tan( )</span> vagy <span class="m">tg( )</span>. Szorzás <span class="m">*</span>, osztás <span class="m">/</span>, hatvány <span class="m">^</span>, gyök <span class="m">sqrt( )</span>. A tizedesvessző és a tizedespont egyaránt jó.</p>
+</div>
+
+<script>
+const F=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const X=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#172420" stroke-width="1.5"/><path d="M${cx-8},${cy-8}l16,16M${cx+8},${cy-8}l-16,16" stroke="#172420" stroke-width="1.5"/>`;
+const AR=id=>`<defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#c2185b"/></marker></defs>`;
+
+const K='#1f6f50',A='#c2185b',I='#172420',GR='#86948f';
+const ar=(x1,y1,x2,y2,c,w)=>{const a=Math.atan2(y2-y1,x2-x1),s=7;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w||1.8}"/><path d="M${x2},${y2}L${(x2-s*Math.cos(a-0.4)).toFixed(1)},${(y2-s*Math.sin(a-0.4)).toFixed(1)}L${(x2-s*Math.cos(a+0.4)).toFixed(1)},${(y2-s*Math.sin(a+0.4)).toFixed(1)}Z" fill="${c}"/>`};
+const pol=(x,lab,ang)=>`<rect x="${x-5}" y="40" width="10" height="110" rx="2" fill="#e3f0ea" stroke="${K}" stroke-width="1.5"/><line x1="${x-9*Math.sin(ang)}" y1="${95-30*Math.cos(ang)}" x2="${x+9*Math.sin(ang)}" y2="${95+30*Math.cos(ang)}" stroke="${K}" stroke-width="2"/><text x="${x}" y="172" text-anchor="middle" font-size="14">${lab}</text>`;
+const P=[
+{id:'z252',no:252,title:'Brewster-szög és fénysebesség',
+ units:{c0:'m/s',alpha:''},
+ text:`<p>A Brewster-szög levegőből egy kristályba való átmenetkor 57°. Mekkora a fény sebessége ebben a kristályban?</p>`,
+ data:[['Brewster-szög','α<sub>B</sub> = 57°'],['fénysebesség vákuumban','c₀ = 3·10⁸ m/s']],
+ svg:`<svg viewBox="0 0 320 210" font-family="Libre Franklin, Arial, sans-serif" font-size="15">
+ <rect x="20" y="110" width="280" height="90" fill="#e3f0ea"/><line x1="20" y1="110" x2="300" y2="110" stroke="${K}" stroke-width="2"/>
+ <line x1="160" y1="20" x2="160" y2="200" stroke="${GR}" stroke-dasharray="4 4"/>
+ ${ar(76,56,158,109,A,2)}${ar(160,110,244,56,A,1.8)}${ar(160,110,214,193,A,2)}
+ <path d="M160,80 A30,30 0 0 0 135,94" fill="none" stroke="${I}"/><text x="118" y="70" font-style="italic">α<tspan font-size="11" dy="3">B</tspan></text>
+ <text x="252" y="50" font-size="13">visszavert</text><text x="226" y="186" font-size="13">megtört</text>
+ <text x="28" y="134" font-size="13" fill="${K}">kristály</text><text x="28" y="98" font-size="13">levegő</text>
+</svg>`,
+ finals:[3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Mi jellemzi a Brewster-szöget?',
+  opts:['Ilyen beesési szögnél a visszavert fény teljesen polarizált, és a visszavert és a megtört sugár merőleges egymásra; ebből tg α<sub>B</sub> = n.','A Brewster-szögnél teljes visszaverődés lép fel.','sin α<sub>B</sub> = 1 / n','Brewster-szögnél nincs visszavert fény.'],correct:[0],
+  ofb:{1:'Ez a határszög; levegőből sűrűbb közegbe menet nincs teljes visszaverődés.',2:'Ez a határszög képlete.',3:'Van visszavert fény, csak teljesen polarizált.'},
+  expl:'α<sub>B</sub> + β = 90° ⇒ tg α<sub>B</sub> = n.'},
+ {type:'symbolic',pts:4,q:'Írd fel a törésmutatót α<sub>B</sub>-vel! (α → <span class="m">alpha</span>)',lhs:'n =',sym:['alpha'],ans:'tan(alpha)',
+  wrong:[{e:'sin(alpha)',m:'sin α / sin β = n, és β = 90° − α ⇒ sin β = cos α.'},{e:'1/tan(alpha)',m:'Levegőből a kristályba: n = tg α<sub>B</sub>.'}],
+  hints:['sin α / sin(90° − α) = n.'],
+  expl:'n = tg α<sub>B</sub> ≈ 1,54'},
+ {type:'symbolic',pts:5,q:'Fejezd ki a fény sebességét a kristályban!',lhs:'c =',sym:['c0','alpha'],ans:'c0/tan(alpha)',
+  wrong:[{e:'c0*tan(alpha)',m:'A kristályban a fény lassabb: c = c₀ / n.'}],
+  expl:'c = c₀ / tg α<sub>B</sub>'},
+ {type:'numeric',pts:7,final:true,q:'Mekkora a fény sebessége a kristályban?',lhs:'c ≈',unit:'m/s',val:1.948e8,tol:0.01,
+  wrong:[{v:3.57e8,m:'Osztani kell n-nel, nem szorozni.'},{v:3.58e8,m:'Osztani kell n-nel, nem szorozni.'},{v:2.52e8,m:'n = tg 57° ≈ 1,54, nem 1 / sin 57°.'}],
+  expl:'c = 3·10⁸ / 1,54 ≈ 1,95·10⁸ m/s'}
+ ],
+ osvrt:'<p>Kulcsgondolat: Brewster-szögnél a visszavert és a megtört sugár merőleges, ezért tg α<sub>B</sub> = n (Brewster-törvény), és c = c₀ / n.</p><p>Gyakori hiba: a határszög képletével (sin) összekeverni.</p>'},
+
+{id:'z258',no:258,title:'Három polarizátor és egy tükör',
+ units:{I0:'W/m^2',alpha:''},
+ text:`<p>Az ábrán három polarizátorból (<i>P</i>₁, <i>P</i>₂, <i>P</i>₃) és egy síktükörből (<i>O</i>) álló rendszer látható. A <i>P</i>₁ és <i>P</i>₃ polarizátorok polarizációs síkjai merőlegesek egymásra. A rendszerre <i>I</i>₀ intenzitású polarizálatlan fény esik.</p><p>Mekkora a rendszerből (a tükörről visszaverődve, <i>P</i>₁-en át) kilépő fény legnagyobb lehetséges intenzitása? A <i>P</i>₂ polarizációs síkjának milyen beállításánál kapjuk ezt? A visszaverődéskori fényveszteség elhanyagolható.</p>`,
+ data:[['beeső fény','polarizálatlan, I₀'],['P₁ ⊥ P₃','90°'],['P₂ és P₁ szöge','α'],['tükör','veszteség nélkül']],
+ svg:`<svg viewBox="0 0 320 190" font-family="Libre Franklin, Arial, sans-serif" font-size="15">
+ ${pol(110,'P₁',0)}${pol(170,'P₂',Math.PI/4)}${pol(230,'P₃',Math.PI/2)}
+ <rect x="280" y="34" width="8" height="122" fill="${GR}"/><text x="284" y="172" text-anchor="middle" font-size="14">O</text>
+ ${ar(14,80,276,80,A,2)}${ar(276,110,14,110,K,2)}
+ <text x="18" y="70" font-size="14" fill="${A}">I₀</text><text x="18" y="132" font-size="14" fill="${K}">I′ = ?</text>
+ <text x="150" y="28" font-size="14">α</text>
+</svg>`,
+ finals:[3,4,5],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Hogyan változik az intenzitás a polarizátorokon?',
+  opts:['Polarizálatlan fény az első polarizátoron I₀ / 2-re csökken; utána minden polarizátoron Malus törvénye érvényes: I = I<sub>be</sub>·cos²φ, ahol φ a polarizációs irány és az áteresztési irány szöge. A fény visszafelé is átmegy P₃, P₂, P₁-en.','Minden polarizátor felére csökkenti az intenzitást.','P₁ ⊥ P₃ miatt semmi sem jut át.','Malus törvénye csak polarizálatlan fényre érvényes.'],correct:[0],
+  ofb:{1:'A felezés csak polarizálatlan fényre igaz.',2:'P₂ közbeiktatása miatt P₃-on is átjut fény.',3:'Fordítva: Malus törvénye polarizált fényre érvényes.'},
+  expl:'I₀ / 2, majd cos²-tényezők.'},
+ {type:'symbolic',pts:4,q:'Mekkora az intenzitás P₃ után (első áthaladás)? (α → <span class="m">alpha</span>, I₀ → <span class="m">I0</span>)',lhs:'I₃ =',sym:['I0','alpha'],ans:'I0/2*cos(alpha)^2*sin(alpha)^2',
+  wrong:[{e:'I0/2*cos(alpha)^2',m:'Ez P₂ után van; P₃ a P₂-höz képest 90° − α szögben áll.'},{e:'I0*cos(alpha)^2*sin(alpha)^2',m:'Polarizálatlan fény P₁-en I₀ / 2-re csökken.'}],
+  hints:['P₂ és P₃ szöge 90° − α; cos²(90° − α) = sin²α.'],
+  expl:'I₃ = ½I₀·cos²α·sin²α'},
+ {type:'symbolic',pts:5,q:'A tükör után visszafelé P₃-on változatlanul, majd P₂-n és P₁-en jut át. Mekkora a kilépő intenzitás?',lhs:'I′ =',sym:['I0','alpha'],ans:'I0/2*cos(alpha)^4*sin(alpha)^4',alt:['I0*sin(2*alpha)^4/32'],
+  wrong:[{e:'I0/2*cos(alpha)^2*sin(alpha)^2',m:'Visszafelé még P₂ (sin²α) és P₁ (cos²α) is gyengít.'},{e:'I0/2*cos(alpha)^4*sin(alpha)^2',m:'P₃-ból P₂-be: újra sin²α szorzó.'}],
+  hints:['Visszafelé: P₃ → P₂: sin²α, P₂ → P₁: cos²α.'],
+  expl:`I′ = ½I₀·cos⁴α·sin⁴α = ${F('I₀·sin⁴2α','32')}`},
+ {type:'numeric',pts:4,final:true,q:'Mekkora a kilépő intenzitás legnagyobb értéke I₀ hányadában?',lhs:'I′<sub>max</sub> / I₀ =',val:0.03125,tol:0.005,
+  wrong:[{v:0.125,m:'Ez az első áthaladás után P₃-on kilépő maximum (⅛); visszafelé még P₂ és P₁ is gyengít.'},{v:0.0625,m:'Kimaradt egy tényező: sin⁴2α / 32.'}],
+  expl:'I′<sub>max</sub> = I₀ / 32 (beírhatod 1/32 alakban is).'},
+ {type:'numeric',pts:3,final:true,q:'Milyen α szögnél kapjuk a maximumot? (fokban)',lhs:'α =',unit:'°',val:45,tol:0.01,
+  wrong:[{v:90,m:'α = 90°-nál P₂ ⊥ P₁, semmi sem jut át.'},{v:0,m:'α = 0-nál P₂ ∥ P₁ ⊥ P₃: P₃-on nem jut át fény.'}],
+  hints:['sin 2α = 1.'],
+  expl:'sin 2α = 1 ⇒ α = 45°'},
+ {type:'choice',pts:1,final:true,q:'Mi lenne a kilépő intenzitás P₂ nélkül?',opts:['Nulla, mert P₁ ⊥ P₃','I₀ / 2','I₀ / 4','I₀ / 32'],correct:[0],
+  ofb:{1:'P₃ nem engedi át a P₁ által polarizált fényt.',2:'P₁ ⊥ P₃.',3:'P₂ nélkül nincs „lépcső”.'},
+  expl:'Keresztezett polarizátorok: I = 0. A középső polarizátor teszi lehetővé az áthaladást.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: polarizálatlan fény az első polarizátoron felére csökken, utána minden lépés cos²-tényező. A középső, ferdén álló polarizátor „lépcsőként” átvezeti a fényt a keresztezett polarizátorok között.</p><p>Gyakori hiba: a visszaúton áthaladást elfelejteni, vagy minden polarizátoron I₀ / 2-vel számolni.</p>'},
+
+{id:'z262',no:262,title:'Lineárisan változó abszorpció',
+ units:{mu1:'1/m',mu2:'1/m',d:'m'},
+ text:`<p>Egy planparalel lemez abszorpciós együtthatója az egyik felületén 0,8 m⁻¹, a másikon 1,2 m⁻¹. A lemez belsejében az abszorpciós együttható a vastagsággal lineárisan változik. Hány százalékkal kisebb a fény intenzitása a lemezből kilépve, ha a lemez vastagsága 10 cm? (A visszaverődés elhanyagolható.)</p>`,
+ data:[['abszorpciós együtthatók','µ₁ = 0,8 m⁻¹, µ₂ = 1,2 m⁻¹'],['vastagság','d = 10 cm'],['µ(x)','lineáris']],
+ svg:`<svg viewBox="0 0 320 180" font-family="Libre Franklin, Arial, sans-serif" font-size="15">
+ <defs><linearGradient id="gmu" x1="0" x2="1"><stop offset="0" stop-color="#e3f0ea"/><stop offset="1" stop-color="#8fc1a9"/></linearGradient></defs>
+ <rect x="110" y="30" width="100" height="120" fill="url(#gmu)" stroke="${K}" stroke-width="1.5"/>
+ ${ar(20,90,104,90,A,4)}${ar(216,90,300,90,A,2.5)}
+ <text x="30" y="78" font-size="14" fill="${A}">I₀</text><text x="250" y="78" font-size="14" fill="${A}">I</text>
+ <text x="110" y="22" text-anchor="middle" font-size="14">µ₁ = 0,8 m⁻¹</text><text x="214" y="22" text-anchor="middle" font-size="14">µ₂ = 1,2 m⁻¹</text>
+ <path d="M110,162H210" stroke="${GR}"/><text x="150" y="176" font-size="14" font-style="italic">d</text>
+</svg>`,
+ finals:[2,3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Hogyan számolod a gyengülést változó µ esetén?',
+  opts:['Vékony rétegenként dI = −µ(x)·I·dx, így I = I₀·exp(−∫µ dx). Lineáris µ esetén az integrál az átlagos µ szorozva d-vel: ∫µ dx = (µ₁ + µ₂)·d / 2.','I = I₀·exp(−µ₁·d)·exp(−µ₂·d)','Csak a nagyobb µ számít.','I = I₀·(1 − µ·d) minden esetben pontosan.'],correct:[0],
+  ofb:{1:'Ez úgy számolna, mintha a fény két teljes d vastag lemezen menne át.',2:'Minden réteg hozzájárul.',3:'Ez csak µd ≪ 1 esetén jó közelítés.'},
+  expl:'Lineáris µ(x) ⇒ átlag = (µ₁ + µ₂) / 2.'},
+ {type:'symbolic',pts:5,q:'Írd fel I / I₀-t! (µ → <span class="m">mu1</span>, <span class="m">mu2</span>)',lhs:'I / I₀ =',sym:['mu1','mu2','d'],ans:'exp(-(mu1+mu2)*d/2)',
+  wrong:[{e:'exp(-(mu1+mu2)*d)',m:'Az átlagos abszorpciós együttható (µ₁ + µ₂) / 2.'},{e:'exp(-mu2*d)',m:'µ a lemezen belül változik; az átlaggal kell számolni.'},{e:'1-(mu1+mu2)*d/2',m:'Ez jó közelítés (µd ≪ 1), de a pontos alak az exponenciális.'}],
+  expl:'I / I₀ = exp(−(µ₁ + µ₂)d / 2) = e⁻⁰·¹ ≈ 0,905'},
+ {type:'numeric',pts:6,final:true,q:'Hány százalékkal csökken az intenzitás?',lhs:'ΔI / I₀ ≈',unit:'%',val:9.75,tol:0.03,
+  wrong:[{v:18.1,m:'Az átlagos µ = 1,0 m⁻¹, nem 2,0 m⁻¹.'},{v:90.5,m:'Ez a megmaradó intenzitás; a csökkenés 100% − 90,5%.'},{v:11.3,m:'Az átlagos µ = 1,0 m⁻¹: e⁻⁰·¹.'}],
+  expl:'1 − e⁻⁰·¹ ≈ 9,5% (közelítéssel 1 − µd = 10%; mindkettő elfogadott)'},
+ {type:'choice',pts:5,final:true,q:'Számít-e, melyik oldalról világítjuk meg a lemezt?',opts:['Nem: az exp(−∫µ dx) integrál a fény irányától független.','Igen, a kisebb µ felől kevésbé gyengül.','Igen, a nagyobb µ felől kevésbé gyengül.','Csak vastag lemeznél számít.'],correct:[0],
+  ofb:{1:'Az integrál ugyanaz mindkét irányból.',2:'Az integrál ugyanaz mindkét irányból.',3:'A vastagság nem változtat ezen.'},
+  expl:'A teljes optikai vastagság ∫µ dx iránytól független.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: változó abszorpciós együtthatónál az exponensben az ∫µ dx „optikai vastagság” áll; lineáris µ esetén ez a középérték szorozva a vastagsággal.</p><p>Gyakori hiba: µ₁ és µ₂ összegét az átlag helyett használni.</p>'},
+
+{id:'z267',no:267,title:'Infravörös sugárzás a légkörben',
+ units:{},
+ text:`<p>A levegőben lévő vízgőz elnyeli a monokromatikus infravörös sugárzást. Normál légköri nyomáson (101 325 Pa) és 20 °C-on a sugárzás energiája egy 4,35 km hosszú vízszintes levegőrétegen áthaladva 5-ödére csökken. Hányszorosára gyengül ez a sugárzás, ha függőlegesen halad át a teljes légkörön?</p><p>A nedves levegő közepes moláris tömege 28,7 g/mol. A vízgőz parciális nyomásának és a teljes légnyomásnak az arányát tekintsd állandónak az egész légkörben. (Útmutatás: az elnyelt energia mennyisége közvetlenül az elnyelő anyag tömegétől függ.)</p>`,
+ data:[['vízszintes út','L = 4,35 km, gyengülés 5×'],['nyomás, hőmérséklet','p₀ = 101 325 Pa, T = 293 K'],['moláris tömeg','M = 28,7 g/mol'],['g','9,81 m/s²']],
+ svg:`<svg viewBox="0 0 320 200" font-family="Libre Franklin, Arial, sans-serif" font-size="15">
+ <defs><linearGradient id="gat" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#cfe6db"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+ <rect x="10" y="20" width="300" height="150" fill="url(#gat)"/><line x1="10" y1="170" x2="310" y2="170" stroke="${I}" stroke-width="2"/>
+ <rect x="30" y="150" width="170" height="14" fill="none" stroke="${K}" stroke-width="1.5"/>${ar(30,157,200,157,A,2)}
+ <text x="70" y="142" font-size="14">L = 4,35 km → 1/5</text>
+ <rect x="248" y="26" width="18" height="138" fill="none" stroke="${K}" stroke-width="1.5"/>${ar(257,30,257,160,A,2)}
+ <text x="214" y="20" font-size="14">teljes légkör</text><text x="276" y="100" font-size="15" fill="${A}">?</text>
+ <text x="20" y="192" font-size="13" fill="${GR}">keresztmetszet: S = 1 cm²</text>
+</svg>`,
+ finals:[4],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Hogyan hasonlítod össze a két utat?',
+  opts:['Az elnyelés az útba eső elnyelő (vízgőz) tömegétől függ. Mivel a vízgőz aránya állandó, elég azonos keresztmetszetű (pl. 1 cm²) oszlopokban a levegő tömegét összevetni: vízszintes 4,35 km-es rétegben és a teljes függőleges légoszlopban.','A légkör vastagságát (≈ 100 km) kell a 4,35 km-hez viszonyítani.','Függőlegesen a gyengülés ugyanakkora (5×).','A sűrűség felfelé nő, ezért függőlegesen erősebb a gyengülés.'],correct:[0],
+  ofb:{1:'A sűrűség a magassággal csökken; a tömeg számít, nem a geometriai hossz.',2:'A két úton eltérő tömegű vízgőz van.',3:'A sűrűség felfelé csökken.'},
+  expl:'Elnyelés ∝ elnyelő tömeg: I / I₀ = (1/5)^(m₁/m).'},
+ {type:'numeric',pts:4,q:'Mekkora a levegő tömege egy 1 cm² keresztmetszetű, 4,35 km hosszú vízszintes rétegben? (kg-ban)',lhs:'m ≈',unit:'kg',val:0.519,tol:0.02,
+  wrong:[{v:5.19e-3,m:'1 cm² = 10⁻⁴ m², ellenőrizd az egységeket (a gyűjteményben is elírás van itt).'}],
+  hints:['Állapotegyenlet: p₀·S·L = (m / M)·R·T.'],
+  expl:'m = M·p₀·S·L / (R·T) ≈ 0,519 kg'},
+ {type:'numeric',pts:4,q:'Mekkora a teljes függőleges légoszlop tömege 1 cm² keresztmetszeten? (kg-ban)',lhs:'m₁ ≈',unit:'kg',val:1.033,tol:0.02,
+  wrong:[{v:0.0103,m:'p₀·S / g, S = 10⁻⁴ m²: 101 325·10⁻⁴ / 9,81 ≈ 1,03 kg.'}],
+  hints:['A légoszlop súlya tartja egyensúlyban a légnyomást: m₁g = p₀S.'],
+  expl:'m₁ = p₀S / g ≈ 1,03 kg'},
+ {type:'numeric',pts:3,q:'Hányszor több elnyelő anyagon halad át függőlegesen?',lhs:'m₁ / m ≈',val:1.99,tol:0.02,
+  wrong:[{v:0.5,m:'Fordítva: m₁ / m.'}],
+  expl:'m₁ / m = RT / (MgL) ≈ 2 — ez egy 8,7 km-es vízszintes rétegnek felel meg.'},
+ {type:'numeric',pts:6,final:true,q:'Hányszorosára gyengül a sugárzás függőlegesen a teljes légkörön át?',lhs:'I₀ / I ≈',val:25,tol:0.03,
+  wrong:[{v:10,m:'Az exponenciális gyengülésnél a tényezők szorzódnak: 5·5, nem 5 + 5.'},{v:5,m:'Kétszer annyi elnyelő anyag van az úton.'}],
+  hints:['I / I₀ = e^(−µd): kétszeres d esetén (e^(−µd))².'],
+  expl:'I / I₀ = (1/5)² = 1/25: 25-ször gyengül (pontosabban 5^1,99 ≈ 24,6).'}
+ ],
+ osvrt:'<p>Kulcsgondolat: az elnyelés az útba eső elnyelő tömegtől függ. A teljes légoszlop tömege p₀S / g, ami a talajszinti sűrűségnél kb. 8,7 km-es rétegnek felel meg (a „homogén légkör” magassága).</p><p>Gyakori hibák: a geometriai légkörvastagsággal számolni, és a gyengüléseket összeadni szorzás helyett.</p>'},
+
+{id:'z270',no:270,title:'A Nap forgása a Doppler-effektusból',
+ units:{c:'m/s',lambda:'m',dl:'m',R:'m',v:'m/s'},
+ text:`<p>Laboratóriumi körülmények között a hidrogén egyik spektrumvonalának hullámhossza 656 nm. Ha ugyanezt a vonalat a napkorong két átellenes szélének sugárzásában mérjük, a hullámhosszak különbsége 0,0088 nm. Határozd meg a Nap saját tengelye körüli forgásának periódusidejét! A Nap sugara 6,96·10⁸ m.</p>`,
+ data:[['hullámhossz','λ = 656 nm'],['különbség a két szél között','Δλ = 0,0088 nm'],['a Nap sugara','R = 6,96·10⁸ m']],
+ svg:`<svg viewBox="0 0 320 200" font-family="Libre Franklin, Arial, sans-serif" font-size="15">
+ <circle cx="160" cy="100" r="70" fill="#fdecc8" stroke="#c9881a" stroke-width="2"/>
+ <path d="M120,50 A64,64 0 0 1 200,50" fill="none" stroke="${I}" stroke-width="1.5"/><path d="M200,50l-9,-2l3,8z" fill="${I}"/>
+ ${ar(90,120,90,80,A,2)}${ar(230,80,230,120,K,2)}
+ <text x="14" y="104" font-size="13" fill="${A}">távolodik</text><text x="14" y="120" font-size="13" fill="${A}">λ + δλ</text>
+ <text x="244" y="96" font-size="13" fill="${K}">közeledik</text><text x="244" y="112" font-size="13" fill="${K}">λ − δλ</text>
+ ${ar(292,150,292,194,GR,1.5)}<text x="284" y="192" text-anchor="end" font-size="13" fill="${GR}">a Föld felé</text><text x="14" y="24" font-size="13" fill="${GR}">felülnézet</text>
+ <text x="146" y="104" font-size="14" font-style="italic">R</text><line x1="160" y1="100" x2="228" y2="100" stroke="${GR}" stroke-dasharray="3 3"/>
+</svg>`,
+ finals:[2,3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Honnan ered a hullámhosszkülönbség?',
+  opts:['A forgás miatt a napkorong egyik széle v sebességgel közeledik, a másik távolodik; a vonalak δλ = λv / c-vel tolódnak ellenkező irányba, így a különbség Δλ = 2λv / c.','A Nap tágulásából.','A Föld forgásából.','A két szél eltérő hőmérsékletéből.'],correct:[0],
+  ofb:{1:'Tágulás mindkét szélen azonos eltolódást adna.',2:'Ez mindkét szélre azonosan hatna.',3:'A hőmérséklet nem okoz vonaleltolódást.'},
+  expl:'Δλ / λ = 2v / c (v ≪ c).'},
+ {type:'symbolic',pts:5,q:'Fejezd ki a napfelszín (egyenlítői) sebességét! (Δλ → <span class="m">dl</span>, λ → <span class="m">lambda</span>)',lhs:'v =',sym:['c','dl','lambda'],ans:'c*dl/(2*lambda)',
+  wrong:[{e:'c*dl/lambda',m:'Δλ a két szél eltolódásának összege: 2v / c.'},{e:'2*c*dl/lambda',m:'Δλ / λ = 2v / c ⇒ v = cΔλ / (2λ).'}],
+  expl:'v = c·Δλ / (2λ)'},
+ {type:'numeric',pts:5,final:true,q:'Mekkora ez a sebesség? (km/s-ban)',lhs:'v ≈',unit:'km/s',val:2.01,tol:0.02,
+  wrong:[{v:4.02,m:'Ne felejtsd a 2-es osztót: a két szél ellentétes irányba tolódik.'},{v:2012,m:'Ez m/s-ban van; km/s-ban kérjük.'}],
+  expl:'v = 3·10⁸·0,0088 / (2·656) ≈ 2,0 km/s'},
+ {type:'numeric',pts:6,final:true,q:'Mekkora a forgás periódusideje? (napban)',lhs:'T ≈',unit:'nap',val:25.2,tol:0.03,
+  wrong:[{v:12.6,m:'A 2-es szorzó kimaradt v-ből: v = cΔλ / (2λ).'},{v:4,m:'T = 2πR / v; v ≈ 2 km/s.'}],
+  hints:['T = 2πR / v; egy nap 86 400 s.'],
+  expl:'T = 2π·6,96·10⁸ / 2012 ≈ 2,17·10⁶ s ≈ 25 nap'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a napkorong két széle ellentétes irányban mozog a megfigyelőhöz képest, ezért a Doppler-eltolódások különbsége 2λv / c. A felszíni sebességből és a sugárból adódik a forgási idő (≈ 25 nap).</p><p>Gyakori hiba: a 2-es szorzó elhagyása.</p>'},
+
+{id:'z273',no:273,title:'Spektroszkópiai kettőscsillag',
+ units:{},
+ text:`<p>A Doppler-effektus lehetővé teszi olyan távoli kettőscsillagok felfedezését, amelyek távcsővel nem bonthatók fel. Az ilyen csillagok spektrumvonalai időnként kettéválnak, amiből arra következtetünk, hogy közös tömegközéppontjuk körül keringenek.</p><p>A csillagokat azonosnak tekintve határozd meg a távolságukat és a tömegüket, ha a spektrumvonal maximális kettéválása Δλ / λ = 1,2·10⁻⁴, és ez τ = 30 naponként ismétlődik! (A keringés síkja tartalmazza a látóirányt.)</p>`,
+ data:[['maximális felhasadás','Δλ / λ = 1,2·10⁻⁴'],['ismétlődés','τ = 30 nap'],['G','6,67·10⁻¹¹ N·m²/kg²'],['c','3·10⁸ m/s']],
+ svg:`<svg viewBox="0 0 320 200" font-family="Libre Franklin, Arial, sans-serif" font-size="15">
+ <circle cx="140" cy="90" r="60" fill="none" stroke="${GR}" stroke-dasharray="4 4"/><circle cx="140" cy="90" r="3" fill="${I}"/>
+ <circle cx="80" cy="90" r="9" fill="#f2b33d"/><circle cx="200" cy="90" r="9" fill="#f2b33d"/>
+ ${ar(80,90,80,52,A,2)}${ar(200,90,200,128,K,2)}
+ <text x="46" y="50" font-size="14" fill="${A}">v</text><text x="210" y="134" font-size="14" fill="${K}">v</text>
+ <path d="M80,160H200M80,154V166M200,154V166" stroke="${GR}"/><text x="134" y="182" font-style="italic">r</text>
+ ${ar(280,70,280,140,I,1.5)}<text x="300" y="166" text-anchor="end" font-size="13">a Föld felé</text>
+ <text x="146" y="80" font-size="12" fill="${GR}">TKP</text>
+</svg>`,
+ finals:[2,3,4],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Mikor a legnagyobb a vonalak kettéválása, és milyen gyakran?',
+  opts:['Amikor a csillagok sebessége a látóirányba esik (egyik közeledik, a másik távolodik): Δλ / λ = 2v / c. Ez egy keringés alatt kétszer fordul elő (a csillagok helyet cserélnek), tehát T = 2τ.','Egy keringés alatt egyszer: T = τ.','Amikor a csillagok egymás mögött vannak.','A kettéválás állandó.'],correct:[0],
+  ofb:{1:'Félfordulat után a két csillag helyet cserél, és újra maximális a felhasadás.',2:'Akkor a sebességek merőlegesek a látóirányra: nincs felhasadás.',3:'A látóirányú sebesség periodikusan változik.'},
+  expl:'Δλ / λ = 2v / c, T = 2τ = 60 nap.'},
+ {type:'numeric',pts:3,q:'Mekkora egy csillag keringési sebessége? (km/s-ban)',lhs:'v =',unit:'km/s',val:18,tol:0.01,
+  wrong:[{v:36,m:'Δλ a két csillag ellentétes eltolódásainak összege: 2v / c.'}],
+  expl:'v = c·(Δλ / λ) / 2 = 18 km/s'},
+ {type:'numeric',pts:4,final:true,q:'Mekkora a csillagok távolsága?',lhs:'r ≈',unit:'m',val:2.97e10,tol:0.03,
+  wrong:[{v:1.49e10,m:'Ez a keringési sugár (r / 2); a csillagok távolsága kétszer ekkora.'},{v:5.94e10,m:'T = 2τ, de a keringési sugár r / 2: v = 2π(r / 2) / T.'}],
+  hints:['Mindkét csillag r / 2 sugarú körön kering: v = πr / T, T = 2τ.'],
+  expl:'r = vT / π = cτ·(Δλ / λ) / π ≈ 2,97·10¹⁰ m'},
+ {type:'symbolic',pts:5,final:true,q:'Fejezd ki egy csillag tömegét r-rel és T-vel!',lhs:'m =',sym:['r','T','G'],units:{r:'m',T:'s',G:'N*m^2/kg^2'},ans:'2*pi^2*r^3/(G*T^2)',
+  wrong:[{e:'4*pi^2*r^3/(G*T^2)',m:'Ez a két tömeg összege (Kepler III.); egy csillag ennek fele.'},{e:'pi^2*r^3/(2*G*T^2)',m:'A centripetális erő: mω²(r / 2) = Gm² / r².'}],
+  hints:['m·ω²·(r / 2) = G·m² / r², ω = 2π / T.'],
+  expl:`m = ${F('2π²·r³','G·T²')}`},
+ {type:'numeric',pts:4,final:true,q:'Mekkora egy csillag tömege?',lhs:'m ≈',unit:'kg',val:2.88e29,tol:0.04,
+  wrong:[{v:5.77e29,m:'Ez a két tömeg összege.'},{v:2.31e30,m:'T = 2τ = 60 nap; τ-val számoltál?'}],
+  expl:'m = c³τ(Δλ / λ)³ / (2πG) ≈ 2,9·10²⁹ kg (≈ 0,15 naptömeg)'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a maximális felhasadás akkor van, amikor a sebességek a látóirányba esnek (Δλ / λ = 2v / c), és ez fél keringésenként ismétlődik. A pályaadatokból Newton gravitációs törvényével kapjuk a tömeget.</p><p>Gyakori hibák: T = τ feltételezése, és a csillagok távolságát a pálya sugarával összekeverni.</p>'}
+];
+
+
+function app(){return{
+ P,cur:0,S:[],
+ init(){this.S=P.map(p=>({mode:'c',done:false,review:false,compScore:null,st:p.steps.map(()=>this.blank()),comp:p.finals.map(()=>this.blank())}))},
+ blank(){return{in:'',rel:'',sel:null,ok:false,gave:false,fb:'',tries:0,h:0,pts:0}},
+ fmt(x){return(Math.round(x*10)/10).toString().replace('.',',')},
+ items(pi){const p=P[pi],S=this.S[pi];
+  if(S.mode==='c')return p.finals.map((k,j)=>({key:'c'+k,st:p.steps[k],s:S.comp[j],label:'Végeredmény',comp:true}));
+  const out=[];for(let k=0;k<p.steps.length;k++){const s=S.st[k];out.push({key:'g'+k,st:p.steps[k],s,label:(k+1)+'. lépés'});if(!(s.ok||s.gave)&&!S.review)break}
+  return out},
+ total(){return this.S.reduce((a,S)=>a+(S.compScore!=null?S.compScore:0),0)+this.S.reduce((a,S)=>a+(S.compScore==null?S.st.reduce((b,s)=>b+(s.ok?s.pts:0),0):0),0)},
+ norm(t){return t.replace(/·|×/g,'*').replace(/,/g,'.').replace(/ε/g,'eps').replace(/ω/g,'omega').replace(/ν/g,'nu').replace(/λ/g,'lambda').replace(/φ/g,'phi').replace(/θ/g,'theta').replace(/α/g,'alpha').replace(/Δ/g,'').replace(/\btg\(/g,'tan(').replace(/π/g,'pi').replace(/ν/g,'nu').replace(/√(\d+(\.\d+)?|[a-zA-Z]\w*)/g,'sqrt($1)').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3')},
+ vars(n){const s=new Set();n.traverse((x,path,par)=>{if(x.isSymbolNode&&!(par&&par.isFunctionNode&&par.fn===x))s.add(x.name)});return[...s]},
+ equiv(a,b,syms){let ok=0;for(let t=0;t<40&&ok<6;t++){const sc={};syms.forEach(v=>sc[v]=0.5+Math.random()*2.5);let x,y;
+   try{y=b.evaluate(sc)}catch(e){continue}if(typeof y!=='number'||!isFinite(y))continue;
+   try{x=a.evaluate(sc)}catch(e){return false}
+   if(typeof x!=='number'||!isFinite(x)||Math.abs(x-y)>1e-7*Math.max(1,Math.abs(y)))return false;ok++}return ok>0},
+ dim(n,syms,U){const sc={};syms.forEach(v=>sc[v]=U[v]?math.unit(1+Math.random(),U[v]):1.1+Math.random()*.3);try{return n.evaluate(sc)}catch(e){return'ERR'}},
+ dimMsg(u,e){if(u==='ERR')return'A kifejezésed különböző dimenziójú mennyiségeket ad össze vagy von ki — nézd meg tagonként.';
+  const isU=x=>x&&x.type==='Unit';if(isU(u)&&isU(e)?u.equalBase(e):(!isU(u)&&!isU(e)))return'';
+  const nm=[['V/m','elektromos térerősség'],['1/m^3','koncentráció'],['V','feszültség'],['W','teljesítmény'],['J','energia'],['m/s','sebesség'],['s','idő'],['A','áramerősség'],['T','mágneses indukció'],['C','töltés'],['1/s','szögsebesség'],['Wb','mágneses fluxus'],['m','hossz'],['N','erő']];
+  const f=isU(e)?nm.find(n=>math.unit(1,n[0]).equalBase(e)):null;
+  return isU(e)?'A kifejezésed nem '+(f?f[1]:'a keresett mennyiség')+' dimenziójú — valahol hiányzik vagy fölösleges egy tényező.':'Az eredménynek dimenzió nélkülinek kellene lennie — valahol hiányzik vagy fölösleges egy tényező.'},
+ check(pi,it){const st=it.st,s=it.s,p=P[pi];s.fb='';
+  if(['choice','limit'].includes(st.type)){
+   if(st.correct.includes(s.sel)){s.fb='Helyes!';this.pass(pi,it)}else{s.tries++;s.fb=(st.ofb||{})[s.sel]||'Nem ez, gondold át újra.';this.after(it)}return}
+  if(st.type==='numeric'){let x;try{x=math.evaluate(this.norm(s.in))}catch(e){x=NaN}if(typeof x!=='number'||isNaN(x)){s.fb='Írj be egy számot.';return}if(Math.abs(x-st.val)<=st.tol*Math.abs(st.val)){s.fb='Helyes!';this.pass(pi,it);return}s.tries++;const w=(st.wrong||[]).find(w=>Math.abs(x-w.v)<=0.02*Math.abs(w.v));s.fb=w?w.m:'Nem helyes. Ellenőrizd a számolást és a mértékegységet.';this.after(it);return}
+  if(st.type==='condition'&&!s.rel){s.fb='Válaszd ki a reláció jelét.';return}
+  let n;try{n=math.parse(this.norm(s.in))}catch(e){s.fb='Nem tudom értelmezni a kifejezést — ellenőrizd a zárójeleket és a jeleket.';return}
+  const bad=this.vars(n).filter(v=>v!=='pi'&&!st.sym.includes(v));
+  if(bad.length){s.fb='Ismeretlen jelölés: <b>'+bad.join(', ')+'</b>. Használható: '+st.sym.join(', ')+'.';return}
+  const ans=math.parse(st.ans);
+  if(this.equiv(n,ans,st.sym)||(st.alt||[]).some(a=>this.equiv(n,math.parse(a),st.sym))){if(st.type==='condition'&&s.rel!==st.rel){s.tries++;s.fb='A határérték jó, de a reláció iránya nem.';this.after(it);return}
+   s.fb='Helyes!';this.pass(pi,it);return}
+  s.tries++;const w=(st.wrong||[]).find(w=>this.equiv(n,math.parse(w.e),st.sym));
+  s.fb=w?w.m:(this.dimMsg(this.dim(n,st.sym,st.units||p.units),this.dim(ans,st.sym,st.units||p.units))||'A dimenzió rendben van, de a kifejezés nem helyes.');
+  this.after(it)},
+ after(it){if(it.comp){it.s.fb+='<br><i>Verseny módban nincs tipp — a „Bontsd lépésekre” gombbal vezetett megoldásra válthatsz.</i>';return}
+  if(it.s.tries>=3&&it.s.h===0&&it.st.hints)it.s.h=1},
+ pass(pi,it){const s=it.s,S=this.S[pi];s.ok=true;
+  if(it.comp){if(S.comp.every(c=>c.ok)){S.done=true;S.compScore=Math.max(0,20-2*S.comp.reduce((a,c)=>a+c.tries,0))}return}
+  if(S.review){s.pts=0;return}
+  s.pts=Math.max(0,it.st.pts*(1-0.3*s.h-0.1*Math.min(s.tries,4)));this.fin(pi)},
+ giveUp(pi,it){const st=it.st;it.s.gave=true;it.s.pts=0;
+  it.s.fb='Megoldás: '+(st.type==='numeric'?String(st.val).replace('.',',')+' '+st.unit:st.ans?'<span class="m">'+(st.rel?'F '+st.rel+' ':'')+st.ans+'</span>':st.opts.filter((_,k)=>st.correct.includes(k)).join('<br>'));this.fin(pi)},
+ fin(pi){const p=P[pi],S=this.S[pi];if(S.st.every(s=>s.ok||s.gave)){S.done=true;
+  const tot=p.steps.reduce((a,st)=>a+st.pts,0),got=S.st.reduce((a,s)=>a+(s.ok?s.pts:0),0);S.compScore=20*got/tot}}
+}}
+</script>
+</body>
+</html>

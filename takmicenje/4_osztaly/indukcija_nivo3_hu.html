@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elektromágneses indukció – versenyfeladatok</title>
+<meta name="claude:search" content="Interaktív fizikagyakorló versenyfeladatokkal az elektromágneses indukció témaköréből, magyar nyelven. A tanuló beírja a végeredményt, vagy lépésenként oldja meg a feladatot tippekkel, kifejezés-ellenőrzéssel és pontozással. Szilva és mustársárga színek, tekercs, forgó rúd és gyűrű vázlatai.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.1/lib/browser/math.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js"></script>
+<style>
+/* VOICE: nyugodt, pontos versenyfüzet középiskolásoknak
+   IDEA: laboratóriumi jegyzőkönyv — számozott lapok, margóvonal
+   PICTURE: pontos SVG-vázlat minden feladat mellett
+   COLOUR and TYPE: szilva alapszín, mustársárga kiemelés, Sora + Source Sans 3
+   LAYOUT: szöveg + ábra, alatta a lépések kártyái */
+:root{color-scheme:light;--bg:#faf9fc;--card:#fff;--ink:#1e1626;--pl:#5a2a6e;--pl2:#efe6f3;--mu:#e0a100;--mu2:#fff4d6;--ok:#22744a;--bad:#b3261e;--mut:#635a6b;--line:#ddd5e3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",sans-serif;overflow-x:clip}
+header{background:var(--pl);color:#fff;padding:24px max(5vw,16px) 20px}
+header h1{font:800 clamp(1.5rem,3.2vw,2.1rem)/1.1 "Sora",sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.85}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(3vw,14px)}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+nav button{font:600 1rem "Source Sans 3";min-height:44px;border:2px solid var(--pl);background:#fff;color:var(--pl);padding:6px 16px;border-radius:22px;cursor:pointer}
+nav button.on{background:var(--pl);color:#fff}
+nav .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:var(--line)}
+nav .d.ok{background:var(--mu)}
+.score{margin-left:auto;font:500 .95rem "JetBrains Mono";background:var(--mu2);border:2px solid var(--mu);padding:8px 14px;border-radius:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px 20px 34px;margin-bottom:16px;position:relative}
+.card::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid #f0b8b8}
+.card h2{font:800 1.3rem "Sora",sans-serif;margin:0 0 10px;color:var(--pl)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+@media(max-width:760px){.task{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+table.data{border-collapse:collapse;margin-top:10px;font-size:.95rem}
+table.data td{border:1px solid var(--line);padding:3px 10px}
+.modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.tag{font:600 .85rem "Sora";color:#fff;background:var(--mu);padding:4px 10px;border-radius:4px}
+.tag.g{background:var(--pl)}
+.btn{font:600 1rem "Source Sans 3";min-height:44px;border:none;background:var(--pl);color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--pl);border:2px solid var(--pl)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.step{border:1px solid var(--line);border-radius:8px;background:#fff;padding:16px;margin:14px 0;position:relative}
+.step.solved{border-color:#9fcdb2;background:#f5fbf7}
+.step .no{position:absolute;top:-11px;left:12px;background:var(--bg);font:500 .8rem "JetBrains Mono";padding:0 6px;color:var(--pl)}
+.step .pts{float:right;font:500 .82rem "JetBrains Mono";color:var(--mut)}
+.q{margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.ex{font:500 16px "JetBrains Mono";padding:10px;border:2px solid var(--line);border-radius:6px;min-width:220px;flex:1}
+select{font:500 16px "JetBrains Mono";padding:9px;border-radius:6px}
+.opt{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--pl)}
+.opt.sel{border-color:var(--pl);background:var(--pl2)}
+.opt.right{border-color:var(--ok);background:#eaf5ee}
+.fb{margin-top:8px;padding:8px 12px;border-radius:4px;font-size:.96rem}
+.fb.bad{background:#fbecea;border-left:4px solid var(--bad)}
+.fb.ok{background:#eaf5ee;border-left:4px solid var(--ok)}
+.hint{margin-top:8px;padding:8px 12px;background:var(--mu2);border-left:4px solid var(--mu);font-size:.96rem}
+.expl{margin-top:8px;padding:8px 12px;background:var(--pl2);border-left:4px solid var(--pl);font-size:.96rem}
+.osvrt{background:var(--pl);color:#fff;padding:16px 20px;margin-top:14px;border-radius:8px}
+.osvrt h3{font:800 1.05rem "Sora",sans-serif;margin:0 0 6px;color:var(--mu)}
+.small{font-size:.88rem;color:var(--mut)}
+.syms{font:500 .85rem "JetBrains Mono";color:var(--mut);margin-bottom:6px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em}
+.f>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.f>span:last-child{padding:0 3px}
+.m{font-family:"JetBrains Mono";white-space:nowrap}
+.sq{border-top:1.5px solid currentColor;padding-top:1px}
+</style>
+</head>
+<body x-data="app()" x-init="init()">
+<header>
+ <h1>Elektromágneses indukció · 3. szint</h1>
+ <p>Versenyfeladatok: először próbáld meg egyedül, és ha elakadsz, bontsd lépésekre a feladatot.</p>
+</header>
+<div class="wrap">
+ <nav>
+  <template x-for="(p,i) in P" :key="p.id">
+   <button :class="cur===i&&'on'" @click="cur=i"><span x-text="p.no+'. feladat'"></span><span class="d" :class="S[i].done&&'ok'"></span></button>
+  </template>
+  <div class="score">Pontszám: <span x-text="total().toFixed(1).replace('.',',')"></span> / <span x-text="P.length*20"></span></div>
+ </nav>
+
+ <template x-for="(p,pi) in P" :key="p.id">
+ <div x-show="cur===pi">
+  <div class="card">
+   <h2 x-text="p.no+'. feladat – '+p.title"></h2>
+   <div class="task">
+    <div><div x-html="p.text"></div>
+     <table class="data"><template x-for="d in p.data"><tr><td x-html="d[0]"></td><td x-html="d[1]"></td></tr></template></table>
+    </div>
+    <div x-html="p.svg"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="modebar">
+    <span class="tag" :class="S[pi].mode==='g'&&'g'" x-text="S[pi].mode==='c'?'Verseny mód':'Vezetett mód'"></span>
+    <span class="small" x-show="S[pi].mode==='c'">Írd be a végeredményeket segítség nélkül. Ha minden helyes, teljes pontszámot kapsz.</span>
+    <button class="btn alt" x-show="S[pi].mode==='c'" @click="S[pi].mode='g'">Bontsd lépésekre</button>
+   </div>
+
+   <template x-for="it in items(pi)" :key="it.key">
+    <div class="step" :class="it.s.ok&&'solved'">
+     <span class="no" x-text="it.label"></span>
+     <span class="pts" x-show="S[pi].mode==='g'" x-text="it.s.ok ? ('+'+fmt(it.s.pts)+' / '+it.st.pts) : (it.st.pts+' p')"></span>
+     <div class="q" x-html="it.st.q"></div>
+     <template x-if="it.st.sym"><div class="syms">Jelölések: <span x-text="it.st.sym.join(', ')"></span></div></template>
+
+     <template x-if="['symbolic','numeric'].includes(it.st.type)">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs||''"></span>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" :placeholder="it.st.type==='numeric'?'pl. 12,5':'pl. a*b/(c*d), sqrt(z), z^2'" @keydown.enter="check(pi,it)">
+       <span class="m" x-show="it.st.unit" x-text="it.st.unit"></span>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="it.st.type==='condition'">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs"></span>
+       <select x-model="it.s.rel" :disabled="it.s.ok||it.s.gave" aria-label="reláció"><option value="">?</option><option>&lt;</option><option>&gt;</option></select>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" placeholder="pl. a*b/c" @keydown.enter="check(pi,it)">
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <template x-if="['choice','limit'].includes(it.st.type)">
+      <div>
+       <template x-for="(o,k) in it.st.opts">
+        <label class="opt" tabindex="0" :class="{sel:it.s.sel===k, right:it.s.ok&&it.st.correct.includes(k)}" @click="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" @keydown.enter="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" x-html="o"></label>
+       </template>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave||it.s.sel===null">Ellenőrzés</button>
+      </div>
+     </template>
+
+     <div class="fb" :class="it.s.ok?'ok':'bad'" x-show="it.s.fb" x-html="it.s.fb"></div>
+
+     <template x-if="S[pi].mode==='g' && it.st.hints && !it.s.ok && !it.s.gave">
+      <div class="row" style="margin-top:8px">
+       <button class="btn alt" x-show="it.s.h<it.st.hints.length" @click="it.s.h++" x-text="(it.s.h+1)+'. tipp (−30% a lépés pontjaiból)'"></button>
+       <button class="btn alt" x-show="it.s.h>=it.st.hints.length" @click="giveUp(pi,it)">Megoldás mutatása (0 p)</button>
+      </div>
+     </template>
+     <template x-for="hh in (it.st.hints||[]).slice(0,it.s.h)"><div class="hint" x-html="'Tipp: '+hh"></div></template>
+     <div class="expl" x-show="(it.s.ok||it.s.gave) && it.st.expl" x-html="it.st.expl"></div>
+    </div>
+   </template>
+
+   <template x-if="S[pi].mode==='c' && S[pi].done">
+    <div class="row"><button class="btn alt" @click="S[pi].mode='g';S[pi].review=true">A lépésenkénti megoldás megtekintése (pontok nélkül)</button></div>
+   </template>
+
+   <div class="osvrt" x-show="S[pi].done"><h3>Összegzés</h3><div x-html="p.osvrt"></div></div>
+  </div>
+ </div>
+ </template>
+ <p class="small">A szimbolikus válaszokat a program véletlen értékek behelyettesítésével ellenőrzi, így minden algebrailag egyenértékű alak elfogadható. A görög betűket szóval írd: ε → <span class="m">eps</span>, ω → <span class="m">omega</span>, α → <span class="m">alpha</span>. Szögfüggvények: <span class="m">sin( ), cos( ), tan( )</span> vagy <span class="m">tg( )</span>. Szorzás <span class="m">*</span>, osztás <span class="m">/</span>, hatvány <span class="m">^</span>, gyök <span class="m">sqrt( )</span>. A tizedesvessző és a tizedespont egyaránt jó.</p>
+</div>
+
+<script>
+const F=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const X=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#1e1626" stroke-width="1.5"/><path d="M${cx-8},${cy-8}l16,16M${cx+8},${cy-8}l-16,16" stroke="#1e1626" stroke-width="1.5"/>`;
+const AR=id=>`<defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#e0a100"/></marker></defs>`;
+
+const P=[
+{id:'z3',no:3,title:'Az indukált áram iránya',
+ units:{},
+ text:`<p>Határozd meg az indukált áram irányát a <i>CD</i> vezetőben (ábra), ha</p><p>a) zárjuk az <i>AB</i> áramkört;<br>b) nyitjuk az <i>AB</i> áramkört;<br>c) a reosztát csúszkáját felfelé mozgatjuk;<br>d) a csúszkát lefelé mozgatjuk;<br>e) az <i>AB</i> és a <i>CD</i> vezetőt közelítjük egymáshoz;<br>f) az <i>AB</i> és a <i>CD</i> vezetőt távolítjuk egymástól.</p><p>Zárt kapcsolónál az <i>AB</i> vezetőben az áram <i>A</i>-tól <i>B</i> felé folyik. A csúszka felfelé mozgatásakor a reosztát ellenállása csökken. (A c)–f) esetekben a kapcsoló zárva van.)</p>`,
+ data:[['áram az AB vezetőben','A → B (zárt kapcsolónál)'],['csúszka felfelé','kisebb ellenállás'],['a két vezető','párhuzamos']],
+ svg:`<svg viewBox="0 0 310 220" font-family="Source Sans 3, Arial, sans-serif" font-size="15">${AR('a5')}
+ <path d="M85,30H40V80M40,140V190H80M115,190H150V30H95" fill="none" stroke="#1e1626" stroke-width="2"/>
+ <line x1="85" y1="20" x2="85" y2="40" stroke="#1e1626" stroke-width="5"/><line x1="95" y1="14" x2="95" y2="46" stroke="#1e1626" stroke-width="2"/>
+ <rect x="32" y="80" width="16" height="60" fill="#fff" stroke="#1e1626" stroke-width="1.5"/>
+ <line x1="12" y1="110" x2="31" y2="110" stroke="#1e1626" stroke-width="2" marker-end="url(#a5)"/>
+ <circle cx="80" cy="190" r="3" fill="#1e1626"/><circle cx="115" cy="190" r="3" fill="#1e1626"/><line x1="80" y1="190" x2="110" y2="174" stroke="#1e1626" stroke-width="2"/>
+ <line x1="150" y1="30" x2="150" y2="190" stroke="#5a2a6e" stroke-width="4"/>
+ <line x1="136" y1="88" x2="136" y2="130" stroke="#e0a100" stroke-width="2" marker-end="url(#a5)"/><text x="121" y="114" font-style="italic">I</text>
+ <path d="M185,30H270V94M270,126V190H185" fill="none" stroke="#1e1626" stroke-width="2"/>
+ <line x1="185" y1="30" x2="185" y2="190" stroke="#5a2a6e" stroke-width="4"/>
+ <circle cx="270" cy="110" r="16" fill="#fff" stroke="#1e1626" stroke-width="2"/><text x="264" y="115" font-weight="600">G</text>
+ <text x="155" y="20" font-style="italic">A</text><text x="190" y="20" font-style="italic">C</text>
+ <text x="155" y="210" font-style="italic">B</text><text x="190" y="210" font-style="italic">D</text>
+</svg>`,
+ finals:[2,3,4,5,6,7],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Melyik szabály dönti el az indukált áram irányát?',
+  opts:['Lenz törvénye: az indukált áram mágneses tere akadályozza a CD-n átmenő fluxus változását. Ha az AB áram (vagy a CD-nél keltett tere) nő, a CD-ben vele ellentétes irányú áram indukálódik, ha csökken, akkor vele azonos irányú.',
+        'Az indukált áram mindig az AB-beli árammal azonos irányú, mert a két vezető párhuzamos.',
+        'Az indukált áram iránya csak a telep polaritásától függ, a változás jellegétől nem.',
+        'Állandó erősségű áram esetén is folyik áram a CD-ben, csak kisebb.'],
+  correct:[0],ofb:{1:'Az irány attól függ, hogy a fluxus nő vagy csökken.',2:'A telep csak az AB-beli áram irányát szabja meg; a CD-ben az irány a változástól függ.',3:'Állandó áram és mozdulatlan vezetők esetén a fluxus nem változik, így nincs indukció.'},
+  hints:['Mi a „feladata” az indukált áramnak Lenz törvénye szerint?'],
+  expl:'Gyakorlati szabály: <b>növekvő</b> szomszédos áram → ellentétes irányú indukált áram; <b>csökkenő</b> → azonos irányú.'},
+ {type:'choice',pts:2,q:'Zárt kapcsolónál az AB-ben lefelé (A → B) folyik az áram. A CD vezető szempontjából melyik irány számít az AB árammal <b>azonos</b> iránynak?',
+  opts:['C → D (felülről lefelé)','D → C (alulról felfelé)'],correct:[0],ofb:{1:'Az A és a C pont van felül, a B és a D alul.'},
+  expl:'A → B és C → D azonos irány (mindkettő lefelé), D → C ellentétes.'},
+ {type:'choice',pts:2,final:true,q:'a) Zárjuk az AB áramkört. Milyen irányú az áram a CD-ben?',opts:['C → D','D → C','Nem folyik áram'],correct:[1],
+  ofb:{0:'Zárásakor az AB áram nulláról nő: az indukált áram ellentétes irányú.',2:'Zárás pillanatában az áram nő, a fluxus változik.'},
+  hints:['Az áram zárásakor nő vagy csökken?'],expl:'Az áram nő → ellentétes irány: D → C.'},
+ {type:'choice',pts:2,final:true,q:'b) Nyitjuk az AB áramkört. Milyen irányú az áram a CD-ben?',opts:['C → D','D → C','Nem folyik áram'],correct:[0],
+  ofb:{1:'Nyitáskor az áram csökken: az indukált áram a fluxust „pótolni” igyekszik, tehát azonos irányú.',2:'Nyitás pillanatában az áram nullára csökken, a fluxus változik.'},
+  expl:'Az áram csökken → azonos irány: C → D.'},
+ {type:'choice',pts:2,final:true,q:'c) A csúszkát felfelé mozgatjuk. Milyen irányú az áram a CD-ben?',opts:['C → D','D → C','Nem folyik áram'],correct:[1],
+  ofb:{0:'Kisebb ellenállás → nagyobb áram az AB-ben.',2:'Az AB-beli áram megváltozik, ezért van indukció.'},
+  hints:['A csúszka felfelé mozgatásakor csökken az ellenállás. Mi történik az áramerősséggel?'],expl:'Kisebb ellenállás → nő az áram → D → C.'},
+ {type:'choice',pts:2,final:true,q:'d) A csúszkát lefelé mozgatjuk. Milyen irányú az áram a CD-ben?',opts:['C → D','D → C','Nem folyik áram'],correct:[0],
+  ofb:{1:'Nagyobb ellenállás → kisebb áram az AB-ben.',2:'Az AB-beli áram megváltozik, ezért van indukció.'},
+  expl:'Nagyobb ellenállás → csökken az áram → C → D.'},
+ {type:'choice',pts:2,final:true,q:'e) A két vezetőt közelítjük egymáshoz. Milyen irányú az áram a CD-ben?',opts:['C → D','D → C','Nem folyik áram'],correct:[1],
+  ofb:{0:'Közelebb az AB vezetőhöz erősebb a tere, a CD áramkörén átmenő fluxus nő.',2:'Az áram állandó, de a CD helyén a mágneses tér változik, mert a vezető elmozdul.'},
+  hints:['Hogyan függ egy egyenes vezető mágneses tere a távolságtól?'],expl:'Közelítéskor nő a fluxus, mintha az áram nőne → D → C.'},
+ {type:'choice',pts:2,final:true,q:'f) A két vezetőt távolítjuk egymástól. Milyen irányú az áram a CD-ben?',opts:['C → D','D → C','Nem folyik áram'],correct:[0],
+  ofb:{1:'Távolításkor gyengül a tér a CD helyén, a fluxus csökken.',2:'A vezető elmozdul, a fluxus változik.'},
+  expl:'Távolításkor csökken a fluxus → C → D.'},
+ {type:'choice',pts:3,q:'<b>Általánosítás.</b> Mi a közös az a), c), e) esetekben?',
+  opts:['A CD áramkörén átmenő fluxus mindháromszor nő, ezért mindháromszor ugyanaz (D → C) az irány.','Mindháromszor mozog valami.','Mindháromszor nő az AB-ben folyó áram.'],correct:[0],
+  ofb:{1:'Az a) és a c) esetben semmi sem mozog, csak az áram változik.',2:'Az e) esetben az áram állandó; csak a távolság változik.'},
+  expl:'Az indukált áram irányát nem az ok fajtája dönti el, hanem az, hogy a fluxus nő vagy csökken.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: mindig azt kérdezd, hogy a vizsgált áramkörön átmenő fluxus nő vagy csökken. Növekvő fluxusnál az indukált áram ellentétes a szomszédos árammal, csökkenőnél azonos vele.</p><p>Gyakori hiba: a c)–d) esetben elfelejteni, hogy a reosztát ellenállása és az áramerősség fordítottan változik.</p>'},
+
+{id:'z4',no:4,title:'Kirántott tekercs',
+ units:{N:'',B:'T',S:'m^2',R:'ohm',q:'C'},
+ text:`<p>Egy <i>N</i> menetes szolenoid homogén mágneses térben van; az indukcióvonalak párhuzamosak a tekercs tengelyével. A szolenoid rugalmas vezetékekkel egy ballisztikus galvanométerhez csatlakozik. Amikor a tekercset gyorsan kirántjuk a mágneses térből, a galvanométeren Δ<i>q</i> töltés halad át.</p><p>Határozd meg a mágneses indukciót, ha egy menet területe <i>S</i>, az áramkör teljes ellenállása pedig <i>R</i>!</p>`,
+ data:[['menetszám','N'],['egy menet területe','S'],['az áramkör ellenállása','R'],['átfolyt töltés','Δq (beíráskor: q)']],
+ svg:`<svg viewBox="0 0 310 210" font-family="Source Sans 3, Arial, sans-serif" font-size="15">${AR('a1')}
+ <defs><marker id="g1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#9b86a6"/></marker></defs>
+ <g stroke="#9b86a6" stroke-width="1.2">${[60,80,100,120,140].map(y=>`<line x1="10" y1="${y}" x2="300" y2="${y}" marker-end="url(#g1)"/>`).join('')}</g>
+ <text x="284" y="50" font-weight="600">B</text>
+ <g fill="none" stroke="#5a2a6e" stroke-width="3">${[90,108,126,144,162,180].map(x=>`<ellipse cx="${x}" cy="100" rx="9" ry="50"/>`).join('')}</g>
+ <path d="M90,150 C85,195 200,200 238,188" fill="none" stroke="#1e1626" stroke-width="1.5"/>
+ <path d="M180,150 C185,170 215,175 238,178" fill="none" stroke="#1e1626" stroke-width="1.5"/>
+ <circle cx="255" cy="182" r="17" fill="#fff" stroke="#1e1626" stroke-width="2"/><text x="249" y="187" font-weight="600">G</text>
+ <line x1="135" y1="44" x2="135" y2="10" stroke="#e0a100" stroke-width="2.5" marker-end="url(#a1)"/><text x="145" y="26" fill="#8a6200">gyorsan kirántjuk</text>
+ <text x="26" y="188" font-style="italic">N, S</text>
+</svg>`,
+ finals:[3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Mitől függ az áramkörön átfolyó töltés?',
+  opts:['Attól, hogy milyen gyorsan rántjuk ki a tekercset: gyorsabb mozgásnál nagyobb az indukált elektromotoros erő, tehát több töltés folyik át.',
+        'Csak a teljes fluxusváltozástól és az ellenállástól: Δq = ΔΦ / R, a kirántás időtartama kiesik.',
+        'Az átfolyt töltés nulla, mert a tér homogén, így a fluxus nem változik.',
+        'Az indukált elektromotoros erő pontos időbeli lefolyását kell ismerni, enélkül a feladat nem oldható meg.'],
+  correct:[1],
+  ofb:{0:'Gyorsabb kirántásnál nagyobb az áram, de rövidebb ideig folyik. Írd fel: I = ε / R és ε = ΔΦ / Δt — mi marad a Δq = I·Δt szorzatban?',2:'A tér homogén, de a tekercs kikerül belőle, így a fluxus a kezdeti értékről nullára csökken.',3:'Az átfolyt töltéshez elég az áram időbeli integrálja, ez pedig csak a fluxusváltozástól függ.'},
+  hints:['Írd fel a Δq = I·Δt összefüggést, és helyettesítsd be az indukált áramot.','I = ε / R, ε = ΔΦ / Δt ⇒ Δq = ΔΦ / R.'],
+  expl:'Δq = I·Δt = ΔΦ / R — ezért méri a ballisztikus galvanométer közvetlenül a fluxusváltozást.'},
+ {type:'symbolic',pts:4,q:'Mekkora a tekercs teljes (összes menetre vett) fluxusának változása, amíg kikerül a térből?',lhs:'ΔΦ =',sym:['N','B','S'],ans:'N*B*S',
+  wrong:[{e:'B*S',m:'Ez egyetlen menet fluxusa. A menetek sorba vannak kötve, az indukált elektromotoros erők összeadódnak.'},{e:'B*S/N',m:'A menetszám szorzóként szerepel, nem osztóként.'},{e:'2*N*B*S',m:'A fluxus Φ = N·B·S értékről nullára csökken (nem fordul meg), a változás tehát N·B·S.'}],
+  hints:['Egy menet fluxusa B·S. Hány menet van?'],
+  expl:'ΔΦ = N·B·S (abszolút értékben): a kezdeti fluxus a téren kívül nullára csökken.'},
+ {type:'symbolic',pts:4,q:'Fejezd ki az átfolyt töltést!',lhs:'Δq =',sym:['N','B','S','R'],ans:'N*B*S/R',
+  wrong:[{e:'B*S/R',m:'Elveszett az N: a teljes fluxusváltozással számolj.'},{e:'N*B*S*R',m:'Az ellenállás csökkenti az áramot, tehát osztóként szerepel.'}],
+  hints:['Δq = ΔΦ / R.'],
+  expl:`Δq = ${F('N·B·S','R')}`},
+ {type:'symbolic',pts:6,final:true,q:'Mekkora a mágneses indukció? (A Δq töltést <span class="m">q</span>-ként írd be.)',lhs:'B =',sym:['q','R','N','S'],ans:'q*R/(N*S)',
+  wrong:[{e:'q/(N*S*R)',m:'Rendezd át újra: Δq = N·B·S / R-ből B = Δq·R / (N·S).'},{e:'q*R/S',m:'Elveszett a menetszám.'},{e:'N*S/(q*R)',m:'Fordítva rendezted: B a számlálóban volt.'},{e:'q/(N*S)',m:'Hiányzik az R: az ellenállás szorozva kerül át a másik oldalra.'}],
+  hints:['Rendezd át a Δq-ra kapott kifejezést B-re.'],
+  expl:`B = ${F('Δq·R','N·S')} — a mértékegység: Ω·C / m² = V·s / m² = T.`},
+ {type:'limit',pts:2,q:'<b>Ellenőrzés.</b> Mi történik a galvanométeren átfolyó töltéssel, ha a tekercset kétszer gyorsabban rántjuk ki?',
+  opts:['Kétszer akkora lesz, mert az elektromotoros erő kétszeres.','Ugyanakkora marad: az áram kétszeres, de feleannyi ideig folyik.','Feleakkora lesz, mert az áram rövidebb ideig folyik.'],correct:[1],
+  ofb:{0:'Az elektromotoros erő valóban kétszeres, de az idő a felére csökken.',2:'Az idő felére csökken, de az áram kétszeres.'},
+  expl:'Δq csak ΔΦ-től és R-től függ — a mozgás sebessége nem számít.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: az áramkörön átfolyó töltés Δq = ΔΦ / R, a változás sebességétől független. Ezen alapul a mágneses tér mérése ballisztikus galvanométerrel.</p><p>Gyakori hiba: elfelejteni az <i>N</i> menetszámot a teljes fluxusból.</p>'},
+
+{id:'z9',no:9,title:'Örvényes elektromos tér a gyűrűben',
+ units:{k:'T/s',r:'m'},
+ text:`<p>Egy <i>r</i> sugarú vékony vezető gyűrű homogén mágneses térben van; az indukcióvonalak merőlegesek a gyűrű síkjára. A mágneses indukció az időben egyenletesen változik a <i>B</i> = <i>k</i>·<i>t</i> törvény szerint, ahol <i>k</i> adott állandó.</p><p>Határozd meg az elektromos térerősséget a gyűrűben!</p>`,
+ data:[['a gyűrű sugara','r'],['mágneses indukció','B = k·t'],['k mértékegysége','T/s']],
+ svg:`<svg viewBox="0 0 310 210" font-family="Source Sans 3, Arial, sans-serif" font-size="15">
+ <circle cx="155" cy="105" r="72" fill="none" stroke="#5a2a6e" stroke-width="4"/>
+ <line x1="155" y1="105" x2="227" y2="105" stroke="#1e1626" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="155" cy="105" r="3.5" fill="#1e1626"/>
+ <text x="188" y="98" font-style="italic">r</text>
+ ${X(122,75)}${X(190,68)}${X(120,140)}${X(188,142)}
+ <text x="226" y="196" font-weight="600">B = k·t</text>
+</svg>`,
+ finals:[3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Terv.</b> Miért jelenik meg elektromos tér a gyűrűben, és hogyan számolhatsz vele?',
+  opts:['A változó mágneses tér örvényes (zárt erővonalú) elektromos teret kelt. A tér a szimmetria miatt a gyűrű mentén mindenütt ugyanakkora és érintő irányú, így ε = E·2πr, ahol ε = ΔΦ / Δt.',
+        'Elektromos tér csak töltések körül van; a gyűrűben nincs töltés, ezért E = 0.',
+        'A tér E = ε / r, mert a sugár a gyűrű „hossza”.',
+        'A tér a gyűrű középpontjától kifelé mutat, mint egy ponttöltés tere.'],
+  correct:[0],ofb:{1:'Faraday törvénye szerint a változó mágneses tér töltések nélkül is kelt elektromos teret.',2:'Az elektromotoros erő a tér körbefutó munkája: az egész kerületen kell összegezni.',3:'Az indukált elektromos tér erővonalai zártak — körök a gyűrű mentén.'},
+  hints:['Mi az elektromotoros erő definíciója? Egységnyi töltésen végzett munka egy teljes körben.','ε = ∮E·dl = E·2πr.'],
+  expl:'Az indukált elektromos tér nem konzervatív: körbefutó munkája nem nulla, hanem éppen ε.'},
+ {type:'symbolic',pts:5,q:'Mekkora a gyűrűben indukált elektromotoros erő?',lhs:'ε<sub>i</sub> =',sym:['k','r'],ans:'k*pi*r^2',
+  wrong:[{e:'k*2*pi*r',m:'A fluxushoz a gyűrű által határolt <b>terület</b> kell (πr²), nem a kerület.'},{e:'k*r^2',m:'A kör területe πr².'}],
+  hints:['ε = ΔΦ / Δt = S·ΔB / Δt.','ΔB / Δt = k, S = πr².'],
+  expl:'ε<sub>i</sub> = k·π·r²'},
+ {type:'symbolic',pts:3,q:'Írd fel az elektromotoros erőt a térerősséggel (E-t <span class="m">E</span>-vel jelöld)!',lhs:'ε<sub>i</sub> =',sym:['E','r'],ans:'2*pi*r*E',units:{E:'V/m',r:'m'},
+  wrong:[{e:'E*r',m:'A tér az egész kerület mentén végez munkát: a kerület 2πr.'},{e:'pi*r^2*E',m:'A munkához úthossz kell, nem terület.'}],
+  hints:['Munka = erő · út; egységnyi töltésre: E · (kerület).'],
+  expl:'ε<sub>i</sub> = E·2πr'},
+ {type:'symbolic',pts:6,final:true,q:'Mekkora az elektromos térerősség a gyűrűben?',lhs:'E =',sym:['k','r'],ans:'k*r/2',
+  wrong:[{e:'k*pi*r^2',m:'Ez az elektromotoros erő, nem a térerősség. Oszd el a kerülettel!'},{e:'k*r',m:'Elveszett az ½: πr² / (2πr) = r / 2.'},{e:'k/(2*r)',m:'A tér a sugárral arányosan nő: a terület r²-tel, a kerület csak r-rel nő.'},{e:'k*pi*r',m:'Oszd el a 2πr kerülettel.'}],
+  hints:['E·2πr = k·π·r².'],
+  expl:`E = ${F('k·r','2')} — mértékegység: (T/s)·m = V/m.`},
+ {type:'limit',pts:2,q:'<b>Ellenőrzés.</b> Hogyan változik E, ha ugyanabban a térben kétszer nagyobb sugarú gyűrűt veszünk?',
+  opts:['Kétszeresére nő: a fluxus r²-tel, a kerület csak r-rel nő.','Ugyanakkora marad, mert a tér homogén.','A felére csökken, mert hosszabb a gyűrű.'],correct:[0],
+  ofb:{1:'A mágneses tér homogén, az általa keltett elektromos tér azonban nem.',2:'A hosszabb kerülethez négyszer nagyobb fluxusváltozás tartozik.'},
+  expl:'E ∝ r: az örvényes elektromos tér a középponttól távolodva erősödik.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a változó mágneses tér töltések nélkül is kelt elektromos teret, amelynek erővonalai zártak. Szimmetrikus esetben ε = E·(kerület), így E = ε / (2πr).</p><p>Gyakori hiba: a fluxusban a kerülettel számolni a terület helyett, vagy megállni ε-nál.</p>'},
+
+{id:'z17',no:'17–18',title:'V alakú vezetőn csúszó rúd',
+ units:{B:'T',v:'m/s',alpha:'',r:'ohm/m',x:'m',t:'s'},
+ text:`<p>Egy egyenes vezetőt, amelynek egységnyi hosszra jutó ellenállása <i>r</i>, 2<i>α</i> szögben meghajlítunk. Egy ugyanilyen anyagú egyenes vezető a meghajlított vezetőn csúszik állandó <i>v</i> sebességgel, mindig merőlegesen a 2<i>α</i> szög szögfelezőjére (ábra). Az egész rendszer <i>B</i> indukciójú homogén mágneses térben van, amely merőleges a háromszög síkjára. Az érintkezési ellenállások elhanyagolhatók; a <i>t</i> = 0 pillanatban a rúd a szög csúcsánál van.</p><p>a) Határozd meg az áramerősséget és az áram irányát! (17. feladat)<br>b) Mekkora erővel kell hatni a rúdra, hogy egyenletesen mozogjon? (18. feladat)</p>`,
+ data:[['egységnyi hossz ellenállása','r (Ω/m)'],['a szög','2α'],['a rúd sebessége','v = állandó'],['mágneses indukció','B, a síkra merőleges']],
+ svg:`<svg viewBox="0 0 310 220" font-family="Source Sans 3, Arial, sans-serif" font-size="15">${AR('a6')}
+ <path d="M290,19L40,110L290,201" fill="none" stroke="#5a2a6e" stroke-width="3.5"/>
+ <line x1="104" y1="110" x2="200" y2="110" stroke="#1e1626" stroke-width="1" stroke-dasharray="5 4"/>
+ <line x1="200" y1="38" x2="200" y2="182" stroke="#e0a100" stroke-width="5" stroke-linecap="round"/>
+ <line x1="208" y1="110" x2="255" y2="110" stroke="#1e1626" stroke-width="2" marker-end="url(#a6)"/><text x="228" y="102" font-style="italic">v</text>
+ <path d="M68.2,99.7 A30,30 0 0 1 68.2,120.3" fill="none" stroke="#1e1626" stroke-width="1.5"/>
+ <text x="76" y="115" font-size="14">2α</text>
+ ${X(60,42)}<text x="77" y="48" font-weight="600">B</text>
+</svg>`,
+ finals:[3,4,5],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Mi változik, miközben a rúd halad?',
+  opts:['A rúd áramkörbe eső hossza, a háromszög kerülete (vagyis az ellenállás) és az indukált elektromotoros erő is a megtett úttal arányosan nő — az áramerősség ezért akár állandó is lehet.',
+        'Az ellenállás állandó, mert a rúd hossza nem változik, csak az elektromotoros erő nő.',
+        'Semmi sem változik, mert a sebesség állandó.',
+        'Csak az ellenállás nő, az elektromotoros erő állandó.'],
+  correct:[0],ofb:{1:'Az áramkörben csak a rúd két szár közötti része van; ez nő, és a szárak áramvezető része is nő.',2:'A háromszög mérete nő, így a fluxus is változik.',3:'Az elektromotoros erő a rúd áramkörbe eső hosszával arányos, ez pedig nő.'},
+  hints:['Rajzold le a háromszöget két különböző pillanatban.'],
+  expl:'Ha ε és R is ugyanazzal a tényezővel nő, a hányadosuk (az áram) állandó.'},
+ {type:'symbolic',pts:3,q:'Mekkora a rúd két szár közötti része, ha a rúd a csúcstól <i>x</i> távolságra van (a szögfelező mentén mérve)?',lhs:'L =',sym:['x','alpha'],ans:'2*x*tan(alpha)',
+  wrong:[{e:'x*tan(alpha)',m:'Ez a fél hossz; a szögfelező két oldalán egy-egy ekkora darab van.'},{e:'2*x*sin(alpha)',m:'x a szögfelező mentén (befogó) mért távolság, nem a szár hossza: tg α kell.'}],
+  hints:['A szögfelező a háromszöget két derékszögű háromszögre bontja.'],
+  expl:'L = 2x·tg α'},
+ {type:'symbolic',pts:3,q:'Mekkora az áramkör teljes ellenállása ebben a pillanatban?',lhs:'R =',sym:['r','x','alpha'],ans:'2*r*x*(1/cos(alpha)+tan(alpha))',
+  wrong:[{e:'2*r*x/cos(alpha)',m:'Kimaradt a rúd áramkörbe eső része (2x·tg α); az is ugyanebből az anyagból van.'},{e:'2*r*x*tan(alpha)',m:'A két szár áramvezető része (2 · x / cos α) is az áramkörhöz tartozik.'},{e:'r*x*(1/cos(alpha)+tan(alpha))',m:'Két szár van, és a rúd hossza is 2x·tg α.'}],
+  hints:['A háromszög kerülete: két szár + a rúd része.','Egy szár hossza x / cos α.'],
+  expl:`R = r·(${F('2x','cos α')} + 2x·tg α)`},
+ {type:'symbolic',pts:5,final:true,q:'a) Mekkora az áramerősség?',lhs:'I =',sym:['B','v','alpha','r'],ans:'B*v*sin(alpha)/(r*(1+sin(alpha)))',
+  wrong:[{e:'B*v*tan(alpha)/r',m:'Az ellenállásban a szárakat is figyelembe kell venni.'},{e:'B*v*sin(alpha)/r',m:'Egyszerűsítsd újra: a nevezőben 1 + sin α marad.'},{e:'B*v/r',m:'A szög hiányzik: ellenőrizd ε-t és R-et.'}],
+  hints:['I = ε / R, ahol ε = B·L·v.','Szorozd meg a számlálót és a nevezőt cos α-val.'],
+  expl:`I = ${F('B·v·sin α','r·(1 + sin α)')} — <b>időben állandó</b>!`},
+ {type:'choice',pts:3,final:true,q:'a) Milyen irányú az áram a rúdban az ábrán (a tér a lap síkjába mutat, a rúd jobbra halad)?',
+  opts:['Felfelé','Lefelé','Váltakozó irányú'],correct:[0],
+  ofb:{1:'Nézd meg a v × B irányát, vagy alkalmazd Lenz törvényét: a lap síkjába mutató fluxus nő.',2:'A fluxus folyamatosan nő, az irány nem változik.'},
+  hints:['A háromszögön átmenő, a lap síkjába mutató fluxus nő. Milyen irányú teret kelt az indukált áram?'],
+  expl:'Az indukált áram tere a lapból kifelé mutat → az óramutató járásával ellentétes körüljárás → a rúdban felfelé.'},
+ {type:'symbolic',pts:5,final:true,q:'b) Mekkora erővel kell hatni a rúdra a <i>t</i> pillanatban, hogy egyenletesen mozogjon?',lhs:'F =',sym:['B','v','t','alpha','r'],ans:'2*B^2*v^2*t*sin(alpha)*tan(alpha)/(r*(1+sin(alpha)))',
+  wrong:[{e:'B^2*v^2*t*sin(alpha)*tan(alpha)/(r*(1+sin(alpha)))',m:'Elveszett a 2-es szorzó: a rúd áramkörbe eső hossza 2x·tg α.'},{e:'B^2*v*sin(alpha)/(r*(1+sin(alpha)))',m:'Az Ampère-erő F = I·L·B, és L a <i>t</i> idővel nő (x = v·t).'}],
+  hints:['Egyenletes mozgás: F = F<sub>A</sub> = I·L·B.','L = 2x·tg α, ahol x = v·t.'],
+  expl:`F = ${F('2B²·v²·sin α·tg α','r·(1 + sin α)')}·t — az idővel arányosan nő.`},
+ {type:'limit',pts:0,q:'<b>Ellenőrzés.</b> Az áram állandó, a szükséges erő mégis nő. Miért?',
+  opts:['Mert a rúd áramkörbe eső része egyre hosszabb, és az Ampère-erő F = I·L·B arányos L-lel.','Mert a rúd gyorsul.','Mert az ellenállás nő.'],correct:[0],
+  ofb:{1:'A rúd egyenletesen mozog.',2:'Az ellenállás valóban nő, de az áram állandó; az erő az áram által átjárt hossztól függ.'},
+  expl:'Állandó áram mellett az erő a vezető hosszával nő — a F(t) grafikon origón átmenő egyenes.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: ha a vezető és a kontúr is ugyanabból az anyagból van, az elektromotoros erő és az ellenállás is a méretekkel arányosan nő, ezért az áram állandó. Az erő viszont a rúd hosszával együtt nő.</p><p>Gyakori hibák: a szárak ellenállásának elhagyása, és a rúdnak csak a felét venni a szögfelező egyik oldaláról.</p>'},
+
+{id:'z25',no:25,title:'Forgó rúd a félgyűrűn',
+ units:{eps:'V',B:'T',l:'m',omega:'1/s',R:'ohm',r:'ohm'},
+ text:`<p>Az <i>l</i> hosszúságú, <i>R</i> ellenállású <i>OA</i> vezető rúd állandó <i>ω</i> szögsebességgel csúszik egy vezető félkörgyűrűn (ábra). Az áramkört egy <i>ε</i> elektromotoros erejű, <i>r</i> belső ellenállású áramforrás zárja. A félgyűrű síkjára merőleges homogén mágneses tér indukciója <i>B</i>. A forgásirány olyan, hogy a rúdban indukált elektromotoros erő az áramforráséval azonos irányú áramot hajt. A gyűrű ellenállása elhanyagolható. Határozd meg</p><p>a) a rúd végei közötti feszültséget;<br>b) a rúdon időegység alatt felszabaduló hőt!</p>`,
+ data:[['a rúd hossza, ellenállása','l, R'],['szögsebesség','ω = állandó'],['áramforrás','ε, r'],['mágneses indukció','B']],
+ svg:`<svg viewBox="0 0 310 210" font-family="Source Sans 3" font-size="14">${AR('a2')}
+ <path d="M40,170 A125,125 0 0 1 290,170" fill="none" stroke="#5a2a6e" stroke-width="4"/>
+ <line x1="40" y1="170" x2="105" y2="170" stroke="#1e1626" stroke-width="2"/><line x1="140" y1="170" x2="165" y2="170" stroke="#1e1626" stroke-width="2"/>
+ <line x1="105" y1="155" x2="105" y2="185" stroke="#1e1626" stroke-width="2.5"/><line x1="113" y1="162" x2="113" y2="178" stroke="#1e1626" stroke-width="5"/>
+ <rect x="121" y="163" width="19" height="14" fill="#fff" stroke="#1e1626" stroke-width="1.5"/>
+ <text x="100" y="150" font-style="italic">ε</text><text x="126" y="200" font-style="italic">r</text>
+ <line x1="165" y1="170" x2="112" y2="57" stroke="#e0a100" stroke-width="6"/>
+ <circle cx="165" cy="170" r="4" fill="#1e1626"/>
+ <text x="172" y="190" font-style="italic">O</text><text x="98" y="52" font-style="italic">A</text><text x="24" y="180" font-style="italic">C</text>
+ <path d="M196,92 A85,85 0 0 0 150,86" fill="none" stroke="#1e1626" stroke-width="1.5" marker-end="url(#a2)"/><text x="190" y="80" font-style="italic">ω</text>
+ ${X(235,95)}<text x="252" y="100" font-weight="600">B</text>
+</svg>`,
+ finals:[3,4],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Hogyan modellezed az áramkört?',
+  opts:['A forgó rúd maga is áramforrás, ε<sub>i</sub> indukált elektromotoros erővel és R belső ellenállással; ez sorba kapcsolódik az (ε, r) forrással, és a két elektromotoros erő összeadódik.',
+        'A rúd csak egy R ellenállású fogyasztó, indukció nem lép fel, mert a rúd a saját tengelye körül forog.',
+        'A rúd elektromotoros ereje ellentétes az áramforráséval, ezért kivonódnak.',
+        'A rúd és az áramforrás párhuzamosan kapcsolódik.'],
+  correct:[0],ofb:{1:'A rúd metszi az indukcióvonalakat, tehát mozgási indukció lép fel benne.',2:'A feladat szövege szerint a két elektromotoros erő azonos irányú áramot hajt.',3:'Az áramkör egyetlen hurok: forrás – gyűrű – rúd – O pont – forrás.'},
+  hints:['Egy mozgó vezető, amely metszi az indukcióvonalakat, úgy viselkedik, mint egy áramforrás.'],
+  expl:'Egyhurkos áramkör, két sorba kapcsolt forrással: a rúd generátorként működik.'},
+ {type:'symbolic',pts:4,q:'Mekkora a forgó rúdban indukált elektromotoros erő?',lhs:'ε<sub>i</sub> =',sym:['B','l','omega'],ans:'B*l^2*omega/2',
+  wrong:[{e:'B*l^2*omega',m:'A rúd végpontjának sebessége ω·l, de a rúd pontjai különböző sebességgel mozognak. Az átlagsebesség ω·l / 2.'},{e:'B*l*omega',m:'Nézd meg a mértékegységet: B·l·ω nem feszültség. A sebesség v = ω·x.'}],
+  hints:['A sebesség a forgástengelytől mért távolsággal arányosan nő: v = ω·x.','Használhatod az átlagsebességet, vagy azt, hogy a rúd Δt idő alatt l²·Δφ / 2 területet súrol.'],
+  expl:`ε<sub>i</sub> = ${F('B·l²·ω','2')} — az átlagsebesség (ω·l / 2) a rúd felezőpontjának sebessége.`},
+ {type:'symbolic',pts:3,q:'Mekkora az áramerősség az áramkörben?',lhs:'I =',sym:['eps','B','l','omega','R','r'],ans:'(eps+B*l^2*omega/2)/(R+r)',
+  wrong:[{e:'(eps-B*l^2*omega/2)/(R+r)',m:'Most a két elektromotoros erő azonos irányú, tehát összeadódik.'},{e:'(eps+B*l^2*omega/2)/R',m:'Az áramforrás belső ellenállása is a hurokban van.'},{e:'eps/(R+r)',m:'Kimaradt a rúdban indukált elektromotoros erő.'},{e:'(eps+B*l^2*omega)/(R+r)',m:'Ellenőrizd az indukált elektromotoros erőt: ½ B·l²·ω.'}],
+  hints:['Ohm-törvény a teljes áramkörre: I = Σε / ΣR.'],
+  expl:`I = ${F('2ε + B·l²·ω','2(R + r)')}`},
+ {type:'symbolic',pts:6,final:true,q:'a) Mekkora feszültség van a rúd végei között?',lhs:'U =',sym:['eps','B','l','omega','R','r'],ans:'(2*eps*R-B*l^2*omega*r)/(2*(R+r))',
+  wrong:[{e:'R*(2*eps+B*l^2*omega)/(2*(R+r))',m:'Az I·R csak az ohmos feszültségesés a rúdon. A rúd maga is áramforrás, ezért U = I·R − ε<sub>i</sub>; vagy számolj az áramforrás kapocsfeszültségével: U = ε − I·r.'},{e:'eps',m:'Az áramforrás kapocsfeszültsége kisebb az ε-nál, mert áram folyik rajta: U = ε − I·r.'},{e:'(2*eps*R+B*l^2*omega*r)/(2*(R+r))',m:'Ellenőrizd az előjelet: U = ε − I·r.'}],
+  hints:['A rúd végei (A a gyűrűn és O) ugyanazok a pontok, mint az áramforrás kapcsai, mert a gyűrű ellenállása nulla.','U = ε − I·r, vagy ugyanez a rúdra: U = I·R − ε<sub>i</sub>.'],
+  expl:`U = ε − I·r = ${F('2ε·R − B·l²·ω·r','2(R + r)')}. Két úton is megkapható: az áramforrás és a rúd felől is.`},
+ {type:'symbolic',pts:4,final:true,q:'b) Mekkora a rúdon időegység alatt felszabaduló hő (Joule-hő teljesítménye)?',lhs:'P =',sym:['eps','B','l','omega','R','r'],ans:'R*((2*eps+B*l^2*omega)/(2*(R+r)))^2',
+  wrong:[{e:'(R+r)*((2*eps+B*l^2*omega)/(2*(R+r)))^2',m:'Ez az egész áramkörben felszabaduló hő. Csak a rúdra kérdeztük, ennek ellenállása R.'},{e:'((2*eps*R-B*l^2*omega*r)/(2*(R+r)))^2/R',m:'U²/R itt nem használható, mert a rúd nem csupán ellenállás, hanem áramforrás is. Használd az I²·R alakot.'}],
+  hints:['A Joule-hő mindig I²·R, még akkor is, ha a vezetőben elektromotoros erő is van.'],
+  expl:`P = I²·R = ${F('(2ε + B·l²·ω)²','4(R + r)²')}·R`},
+ {type:'limit',pts:0,q:'<b>Határeset.</b> Mit ad az a) részre kapott kifejezésed, ha ω → 0? Értelmes ez?',
+  opts:['U → ε·R / (R + r): a rúd egyszerű ellenállássá válik, és ez a jól ismert feszültségosztó — értelmes.','U → 0, mert a rúd nem mozog — értelmes.','U → ε, mert nincs indukció — értelmes.'],correct:[0],
+  ofb:{1:'Az áramforrás ettől még hajt áramot a rúdon át.',2:'Az áramforrás belső ellenállásán is esik feszültség.'},
+  expl:'A határeset visszaadja az egyszerű egyenáramú áramkört, tehát a kifejezés szerkezete helyes.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: a forgó rúd egyszerre fogyasztó (R) és áramforrás (½ B·l²·ω). A végei közötti feszültség nem I·R, hanem I·R − ε<sub>i</sub>.</p><p>Gyakori hibák: a végpont sebességével számolni (elvész az ½-es szorzó) és a feszültséget U = I·R alakban felírni.</p>'},
+
+{id:'z27',no:27,title:'Forgó rúd mint elektromotor',
+ units:{eps:'V',B:'T',l:'m',omega:'1/s',R:'ohm',F:'N',I:'A'},
+ text:`<p>Az ábrán egy elektromotor modellje látható. Az <i>OA</i> vezető rúd egy <i>l</i> sugarú vezető gyűrűn csúszva foroghat az <i>O</i> pont körül. A gyűrű síkjára merőleges homogén mágneses tér indukciója <i>B</i>. Az áramkörben <i>ε</i> elektromotoros erejű áramforrás és <i>R</i> ellenállású ellenállás van; a többi vezető ellenállása elhanyagolható.</p><p>Határozd meg a rúd állandósult szögsebességét és az áramerősséget, ha a rúd és a gyűrű érintkezési pontjában <i>F</i> nagyságú súrlódási erő hat!</p>`,
+ data:[['a gyűrű sugara (a rúd hossza)','l'],['áramforrás','ε'],['ellenállás','R'],['súrlódási erő a rúd végén','F']],
+ svg:`<svg viewBox="0 0 320 220" font-family="Source Sans 3, Arial, sans-serif" font-size="15">${AR('a3')}
+ <path d="M40,100V30H165.5V65.5" fill="none" stroke="#1e1626" stroke-width="2"/>
+ <path d="M40,110V200H215V191A6,6 0 0 1 215,179V115" fill="none" stroke="#1e1626" stroke-width="2"/>
+ <line x1="24" y1="100" x2="56" y2="100" stroke="#1e1626" stroke-width="2"/><line x1="32" y1="110" x2="48" y2="110" stroke="#1e1626" stroke-width="5"/>
+ <text x="62" y="111" font-style="italic">ε</text>
+ <rect x="80" y="22" width="46" height="16" fill="#fff" stroke="#1e1626" stroke-width="1.5"/><text x="98" y="15" font-style="italic">R</text>
+ <circle cx="215" cy="115" r="70" fill="none" stroke="#5a2a6e" stroke-width="4"/>
+ <circle cx="165.5" cy="65.5" r="4" fill="#1e1626"/>
+ <line x1="215" y1="115" x2="264.5" y2="65.5" stroke="#e0a100" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="215" cy="115" r="4.5" fill="#1e1626"/>
+ <text x="223" y="136" font-style="italic">O</text><text x="270" y="60" font-style="italic">A</text><text x="247" y="104" font-style="italic">l</text>
+ <path d="M228.7,77.4 A40,40 0 0 0 201.3,77.4" fill="none" stroke="#1e1626" stroke-width="1.5" marker-end="url(#a3)"/><text x="209" y="68" font-style="italic">ω</text>
+ ${X(172,135)}<text x="189" y="141" font-weight="600">B</text>
+</svg>`,
+ finals:[2,3],
+ steps:[
+ {type:'choice',pts:3,q:'<b>Terv.</b> Mi határozza meg az állandósult forgást?',
+  opts:['A rúdra ható Ampère-erő forgatónyomatéka egyensúlyt tart a súrlódási erő forgatónyomatékával; a rúdban indukált ellenelektromotoros erő csökkenti az áramot, amíg ez be nem áll.',
+        'Az Ampère-erő egyenlő a súrlódási erővel (I·B·l = F), forgatónyomatékokkal nem kell számolni.',
+        'A rúd addig gyorsul, amíg az indukált elektromotoros erő el nem éri ε-t, a súrlódás ezt nem befolyásolja.',
+        'A súrlódás miatt a rúd nem érhet el állandó szögsebességet.'],
+  correct:[0],ofb:{1:'A súrlódás a rúd végén, az Ampère-erő pedig a rúd mentén eloszolva hat — forgásnál a forgatónyomatékok egyensúlya a feltétel.',2:'Ez csak súrlódás nélkül igaz; súrlódásnál áramnak is kell folynia.',3:'A forgatónyomaték-egyensúly beáll, mert az áram a szögsebesség növekedésével csökken.'},
+  hints:['Forgó testnél mi az egyensúly feltétele?','ΣM = 0: az Ampère-erő nyomatéka = F·l.'],
+  expl:'Forgómozgásnál a forgatónyomatékok egyensúlya a feltétel, nem az erőké.'},
+ {type:'symbolic',pts:4,q:'Mekkora az <i>I</i> áram által átjárt rúdra ható Ampère-erő forgatónyomatéka az <i>O</i> pontra?',lhs:'M<sub>A</sub> =',sym:['I','B','l'],ans:'I*B*l^2/2',
+  wrong:[{e:'I*B*l^2',m:'Az eredő Ampère-erő I·B·l, de nem a rúd végén hat, hanem a felezőpontjában (egyenletesen oszlik el).'},{e:'I*B*l',m:'Ez az erő, nem a forgatónyomaték. Szorozd a karral!'}],
+  hints:['Bontsd a rudat kis dx darabokra: dM = I·B·x·dx.','Az eredő erő támadáspontja a rúd felezőpontja.'],
+  expl:`M<sub>A</sub> = ∫ I·B·x dx = ${F('I·B·l²','2')}`},
+ {type:'symbolic',pts:5,final:true,q:'Mekkora az áramerősség állandósult forgásnál?',lhs:'I =',sym:['F','B','l'],ans:'2*F/(B*l)',
+  wrong:[{e:'F/(B*l)',m:'Ez az erők egyensúlyából jön. A súrlódás karja l, az Ampère-erőé csak l / 2.'},{e:'F/(2*B*l)',m:'Rendezd át újra: I·B·l² / 2 = F·l.'}],
+  hints:['M<sub>A</sub> = F·l.'],
+  expl:`I = ${F('2F','B·l')} — érdekes: az állandósult áram nem függ ε-tól és R-től!`},
+ {type:'symbolic',pts:5,final:true,q:'Mekkora a rúd állandósult szögsebessége?',lhs:'ω<sub>s</sub> =',sym:['eps','B','l','F','R'],ans:'2*eps/(B*l^2)-4*F*R/(B^2*l^3)',
+  wrong:[{e:'2*eps/(B*l^2)',m:'Ez súrlódás nélküli eset (I = 0). Súrlódásnál áramnak kell folynia, ezért kisebb az ellenelektromotoros erő.'},{e:'eps/(B*l^2)-2*F*R/(B^2*l^3)',m:'Az indukált elektromotoros erő ½ B·l²·ω, nem B·l²·ω.'},{e:'2*eps/(B*l^2)-2*F*R/(B^2*l^3)',m:'Ellenőrizd az áramot: I = 2F / (B·l).'},{e:'2*eps/(B*l^2)+4*F*R/(B^2*l^3)',m:'A súrlódás csökkenti a szögsebességet — nézd meg az előjelet.'}],
+  hints:['Az áram: I = (ε − ε<sub>i</sub>) / R, ahol ε<sub>i</sub> = ½ B·l²·ω.','Tedd egyenlővé az előző lépésben kapott árammal, és fejezd ki ω-t.'],
+  expl:`ω<sub>s</sub> = ${F('2ε','B·l²')}·(1 − ${F('2R·F','ε·B·l')})`},
+ {type:'condition',pts:3,q:'Milyen feltételnek kell teljesülnie a súrlódási erőre, hogy a rúd egyáltalán elinduljon?',lhs:'F',sym:['eps','B','l','R'],rel:'<',ans:'eps*B*l/(2*R)',
+  wrong:[{e:'eps*B*l/R',m:'Az indulási áram ε / R, de az Ampère-erő karja csak l / 2.'},{e:'2*eps/(B*l^2)',m:'Ez szögsebesség dimenziójú, nem erő.'}],
+  hints:['Induláskor ω = 0, nincs ellenelektromotoros erő: I = ε / R.'],
+  expl:'F < ε·B·l / (2R): az induló áram nyomatékának le kell győznie a súrlódás nyomatékát. Ugyanez adódik ω<sub>s</sub> > 0-ból.'},
+ {type:'choice',pts:0,q:'<b>Ellenőrzés.</b> Ha kétszer nagyobb elektromotoros erejű áramforrást kötünk be, hogyan változik az állandósult áram?',
+  opts:['Nem változik: az áramot a súrlódás nyomatéka határozza meg, a nagyobb ε csak gyorsabb forgást eredményez.','Kétszeresére nő, az Ohm-törvény szerint.','A felére csökken.'],correct:[0],
+  ofb:{1:'Nagyobb ε esetén a rúd gyorsabban forog, és nagyobb az ellenelektromotoros erő is — a különbség ugyanannyi marad.',2:'Nézd meg újra az I = 2F / (B·l) kifejezést.'},
+  expl:'Az áram akkora, amekkora a terhelés (súrlódás) legyőzéséhez kell — ez minden egyenáramú motorra jellemző.'}
+ ],
+ osvrt:'<p>Kulcsgondolat: forgómozgásnál forgatónyomatékok egyensúlyával számolj. Az egyenletesen eloszló Ampère-erő a rúd felezőpontjában hat, a súrlódás pedig a végén. Az állandósult áramot a terhelés szabja meg, ε csak a szögsebességet befolyásolja.</p><p>Gyakori hiba: erőegyensúlyt írni nyomatékegyensúly helyett, ami elveszíti a 2-es szorzót.</p>'}
+];
+
+function app(){return{
+ P,cur:0,S:[],
+ init(){this.S=P.map(p=>({mode:'c',done:false,review:false,compScore:null,st:p.steps.map(()=>this.blank()),comp:p.finals.map(()=>this.blank())}))},
+ blank(){return{in:'',rel:'',sel:null,ok:false,gave:false,fb:'',tries:0,h:0,pts:0}},
+ fmt(x){return(Math.round(x*10)/10).toString().replace('.',',')},
+ items(pi){const p=P[pi],S=this.S[pi];
+  if(S.mode==='c')return p.finals.map((k,j)=>({key:'c'+k,st:p.steps[k],s:S.comp[j],label:'Végeredmény',comp:true}));
+  const out=[];for(let k=0;k<p.steps.length;k++){const s=S.st[k];out.push({key:'g'+k,st:p.steps[k],s,label:(k+1)+'. lépés'});if(!(s.ok||s.gave)&&!S.review)break}
+  return out},
+ total(){return this.S.reduce((a,S)=>a+(S.compScore!=null?S.compScore:0),0)+this.S.reduce((a,S)=>a+(S.compScore==null?S.st.reduce((b,s)=>b+(s.ok?s.pts:0),0):0),0)},
+ norm(t){return t.replace(/·|×/g,'*').replace(/,/g,'.').replace(/ε/g,'eps').replace(/ω/g,'omega').replace(/α/g,'alpha').replace(/Δ/g,'').replace(/\btg\(/g,'tan(').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3')},
+ vars(n){const s=new Set();n.traverse((x,path,par)=>{if(x.isSymbolNode&&!(par&&par.isFunctionNode&&par.fn===x))s.add(x.name)});return[...s]},
+ equiv(a,b,syms){for(let t=0;t<6;t++){const sc={};syms.forEach(v=>sc[v]=0.5+Math.random()*2.5);let x,y;
+   try{x=a.evaluate(sc);y=b.evaluate(sc)}catch(e){return false}
+   if(typeof x!=='number'||!isFinite(x)||Math.abs(x-y)>1e-7*Math.max(1,Math.abs(y)))return false}return true},
+ dim(n,syms,U){const sc={};syms.forEach(v=>sc[v]=U[v]?math.unit(1+Math.random(),U[v]):1.1+Math.random()*.3);try{return n.evaluate(sc)}catch(e){return'ERR'}},
+ dimMsg(u,e){if(u==='ERR')return'A kifejezésed különböző dimenziójú mennyiségeket ad össze vagy von ki — nézd meg tagonként.';
+  const isU=x=>x&&x.type==='Unit';if(isU(u)&&isU(e)?u.equalBase(e):(!isU(u)&&!isU(e)))return'';
+  const nm=[['V/m','elektromos térerősség'],['V','feszültség'],['W','teljesítmény'],['N m','forgatónyomaték'],['A','áramerősség'],['T','mágneses indukció'],['C','töltés'],['1/s','szögsebesség'],['Wb','mágneses fluxus'],['m','hossz'],['N','erő']];
+  const f=isU(e)?nm.find(n=>math.unit(1,n[0]).equalBase(e)):null;
+  return'A kifejezésed nem '+(f?f[1]:'a keresett mennyiség')+' dimenziójú — valahol hiányzik vagy fölösleges egy tényező.'},
+ check(pi,it){const st=it.st,s=it.s,p=P[pi];s.fb='';
+  if(['choice','limit'].includes(st.type)){
+   if(st.correct.includes(s.sel)){s.fb='Helyes!';this.pass(pi,it)}else{s.tries++;s.fb=(st.ofb||{})[s.sel]||'Nem ez, gondold át újra.';this.after(it)}return}
+  if(st.type==='condition'&&!s.rel){s.fb='Válaszd ki a reláció jelét.';return}
+  let n;try{n=math.parse(this.norm(s.in))}catch(e){s.fb='Nem tudom értelmezni a kifejezést — ellenőrizd a zárójeleket és a jeleket.';return}
+  const bad=this.vars(n).filter(v=>v!=='pi'&&!st.sym.includes(v));
+  if(bad.length){s.fb='Ismeretlen jelölés: <b>'+bad.join(', ')+'</b>. Használható: '+st.sym.join(', ')+'.';return}
+  const ans=math.parse(st.ans);
+  if(this.equiv(n,ans,st.sym)){if(st.type==='condition'&&s.rel!==st.rel){s.tries++;s.fb='A határérték jó, de a reláció iránya nem.';this.after(it);return}
+   s.fb='Helyes!';this.pass(pi,it);return}
+  s.tries++;const w=(st.wrong||[]).find(w=>this.equiv(n,math.parse(w.e),st.sym));
+  s.fb=w?w.m:(this.dimMsg(this.dim(n,st.sym,st.units||p.units),this.dim(ans,st.sym,st.units||p.units))||'A dimenzió rendben van, de a kifejezés nem helyes.');
+  this.after(it)},
+ after(it){if(it.comp){it.s.fb+='<br><i>Verseny módban nincs tipp — a „Bontsd lépésekre” gombbal vezetett megoldásra válthatsz.</i>';return}
+  if(it.s.tries>=3&&it.s.h===0&&it.st.hints)it.s.h=1},
+ pass(pi,it){const s=it.s,S=this.S[pi];s.ok=true;
+  if(it.comp){if(S.comp.every(c=>c.ok)){S.done=true;S.compScore=Math.max(0,20-2*S.comp.reduce((a,c)=>a+c.tries,0))}return}
+  if(S.review){s.pts=0;return}
+  s.pts=Math.max(0,it.st.pts*(1-0.3*s.h-0.1*Math.min(s.tries,4)));this.fin(pi)},
+ giveUp(pi,it){const st=it.st;it.s.gave=true;it.s.pts=0;
+  it.s.fb='Megoldás: '+(st.ans?'<span class="m">'+(st.rel?'F '+st.rel+' ':'')+st.ans+'</span>':st.opts.filter((_,k)=>st.correct.includes(k)).join('<br>'));this.fin(pi)},
+ fin(pi){const p=P[pi],S=this.S[pi];if(S.st.every(s=>s.ok||s.gave)){S.done=true;
+  const tot=p.steps.reduce((a,st)=>a+st.pts,0),got=S.st.reduce((a,s)=>a+(s.ok?s.pts:0),0);S.compScore=20*got/tot}}
+}}
+</script>
+</body>
+</html>
