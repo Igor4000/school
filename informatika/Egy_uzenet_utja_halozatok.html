@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Számítógép-hálózatok, internet és web – interaktív gyakorlat</title>
+<style>
+:root{
+  --paper:#f2f4f7; --card:#fff; --ink:#16233a; --soft:#56627a; --line:#d6dce6;
+  --accent:#1d55a8; --accent-soft:#e8eff9; --teal:#17808a; --night:#132038;
+  --ok:#126c4b; --ok-soft:#e5f3ed; --bad:#a82c40; --bad-soft:#fbeaed;
+  --display:"Bahnschrift","DIN Alternate","Segoe UI",system-ui,sans-serif;
+  --body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16.5px/1.6 var(--body)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;margin:0 0 .5em;font-weight:600}
+h2{font-size:clamp(1.45rem,3vw,1.9rem)}
+h3{font-size:1.12rem} h4{font-size:1rem;margin-top:1em}
+p{margin:0 0 .8em} ul,ol{padding-left:22px;margin:0 0 .8em}
+
+header{background:var(--night);color:#fff;position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:9px 18px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-size:1.08rem}
+.hbtn{background:transparent;color:#fff;border:1px solid #ffffff4d;border-radius:6px;padding:4px 12px;font-size:.9rem}
+.hbtn[aria-pressed="true"]{background:#fff;color:var(--night)}
+.route{display:flex;max-width:760px;margin:0 auto;padding:0 12px}
+.route:empty{display:none}
+.stop{flex:1;background:none;border:0;border-bottom:4px solid #2c3b5c;color:#9eabc6;padding:5px 4px 7px;font-size:.85rem}
+.stop.reached{color:#fff;border-color:var(--teal)}
+.stop.here{border-color:#fff;font-weight:600}
+.stop:disabled{cursor:default}
+
+.layout{display:flex;justify-content:center;align-items:flex-start;gap:22px;padding:22px 18px 70px}
+main{flex:1;max-width:820px;min-width:0}
+.crumb{color:var(--soft);font-size:.92rem;margin:0 0 6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(15px,3vw,28px);margin-bottom:14px}
+.link{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;font-weight:600}
+.term{background:none;border:0;border-bottom:1px dashed var(--accent);padding:0;color:var(--accent);font-weight:600;cursor:help;text-align:left}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.btn{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:7px;padding:10px 22px;font-weight:600}
+.btn:disabled{background:#a9b4c8;border-color:#a9b4c8;cursor:not-allowed}
+.btn.alt{background:#fff;color:var(--ink);border-color:var(--line)}
+
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0}
+.concept{border:1px solid var(--line);border-top:3px solid var(--teal);border-radius:8px;padding:13px 14px}
+.concept h4{margin:0}
+.en{color:var(--soft);font-size:.88rem;font-style:italic;margin:0 0 6px}
+.like{color:var(--soft);font-size:.9rem;margin:6px 0 0}
+
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:11px 14px}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt:disabled{cursor:default}
+.fb{border-radius:7px;padding:11px 14px;margin:10px 0;border-left:4px solid}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-soft);border-color:var(--ok)}
+.fb.no{background:var(--bad-soft);border-color:var(--bad)}
+.fb.info{background:var(--accent-soft);border-color:var(--accent)}
+.log{background:var(--night);color:#dbe4f7;border-radius:8px;padding:13px 15px;font:.88rem/1.7 var(--mono);overflow-x:auto;margin:10px 0;white-space:pre}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{background:#fff;border:1.5px solid var(--line);border-radius:7px;padding:8px 12px;text-align:left}
+.chip.sel{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px #1d55a833}
+.shake{animation:shake .3s;border-color:var(--bad)!important}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.bin{border:1.5px dashed #a5b1c9;border-radius:8px;padding:10px;background:#f9fafc;text-align:left;min-height:100px;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.bin b{font-family:var(--display)}
+.bin span{background:var(--ok-soft);border-radius:5px;padding:1px 8px;font-size:.88rem}
+ol.slots li{background:var(--ok-soft);border-radius:6px;padding:7px 10px;margin-bottom:6px}
+
+svg{max-width:100%;height:auto;display:block;margin:auto}
+.cable{stroke:var(--accent);stroke-width:4;fill:none}
+.cable.air{stroke-dasharray:2 9;stroke-linecap:round}
+.cable.cut{stroke:var(--bad);stroke-dasharray:9 12}
+.hit{stroke:transparent;stroke-width:30;fill:none;cursor:pointer}
+.hit:focus-visible{stroke:#17808a66;outline:none}
+.node rect.box{fill:#fff;stroke:var(--ink);stroke-width:1.6}
+.node text{text-anchor:middle;font:600 13.5px var(--body);fill:var(--ink)}
+.node .ic{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.node.off rect.box{fill:var(--bad-soft);stroke:var(--bad)}
+.url{display:flex;flex-wrap:wrap;justify-content:center;background:var(--night);border-radius:8px;padding:12px;margin:14px 0}
+.url button{background:none;border:0;border-bottom:3px solid transparent;color:#fff;font:600 clamp(.85rem,2.6vw,1.2rem) var(--mono);padding:4px 3px}
+.url button:hover{border-bottom-color:#7fd0d8}
+.url button.found{color:#7fd0d8}
+
+table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:.93em}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:5px 7px;vertical-align:top}
+th{color:var(--soft);font-weight:600}
+
+/* elméleti panel */
+#theory{width:370px;flex:none;position:sticky;top:var(--top,100px);max-height:calc(100vh - var(--top,100px) - 14px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:.92rem;scroll-padding-top:10px}
+#theory[hidden]{display:none}
+.thead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-14px;background:#fff;margin:-14px -14px 8px;padding:10px 14px;border-bottom:1px solid var(--line);z-index:1}
+#theory h3{margin:0}
+#theory .grid{grid-template-columns:1fr}
+#search{width:100%;border:1.5px solid var(--line);border-radius:7px;padding:7px 10px;margin-bottom:8px}
+.group{font-weight:700;color:var(--teal);margin:12px 0 4px;font-size:.85rem}
+details{border:1px solid var(--line);border-radius:7px;margin-bottom:6px}
+summary{cursor:pointer;padding:7px 10px;font-weight:600}
+details>div{padding:0 10px 8px;overflow-x:auto}
+details.flash{box-shadow:0 0 0 3px var(--teal)}
+#termbox{background:var(--accent-soft);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+#termbox:empty{display:none}
+.dl{margin-bottom:9px}
+
+.choose{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:16px}
+.lesson{background:#fff;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:10px;padding:18px;display:flex;flex-direction:column}
+.lesson .btn{margin-top:auto;align-self:flex-start}
+.score{font:600 3rem var(--display);color:var(--accent);line-height:1}
+input.name{border:1.5px solid var(--line);border-radius:7px;padding:8px 10px;width:min(340px,100%)}
+dialog{border:0;border-radius:10px;padding:22px;max-width:min(480px,92vw);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0b1430aa}
+.printonly{display:none}
+
+.fig{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:8px;margin:10px 0 14px}
+.fig svg{width:100%;max-width:520px}
+#theory .fig{padding:4px}
+svg text.t,svg text.ts,svg text.tm{text-anchor:middle;font:600 13px var(--body);fill:var(--ink)}
+svg text.ts{font:500 11.5px var(--body);fill:var(--soft)}
+svg text.tm{font:600 12.5px var(--mono)}
+svg text.sm{font-size:11px}
+svg text.tt{text-anchor:middle;font:700 13px var(--mono);fill:var(--ink);stroke:none}
+svg .b{fill:#fff;stroke:var(--ink);stroke-width:1.2}
+svg .a{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}
+svg .w{fill:#fff4d9;stroke:#9a6b00;stroke-width:1.4}
+svg .ok{fill:var(--ok-soft);stroke:var(--ok);stroke-width:2.4}
+svg .zone{fill:#edf1f8;stroke:#9aa8c4;stroke-dasharray:5 4}
+svg .seg{fill:#fff;stroke:#b8c3da}
+svg .l{stroke:var(--accent);stroke-width:2;fill:none}
+svg .head{fill:var(--accent)}
+svg .ic{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.hot{cursor:pointer;outline:none}
+.hot:hover rect,.hot:focus-visible rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5}
+.hot.right rect{fill:var(--ok-soft);stroke:var(--ok);stroke-width:3}
+.hot.wrong rect{fill:var(--bad-soft);stroke:var(--bad);stroke-width:2.5}
+.xp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0 8px}
+.tile{background:#f7f9fc;border:1.5px solid var(--line);border-radius:10px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600;font-size:.9rem;line-height:1.3}
+.tile svg{width:62px;height:52px;margin:0}
+.tile:hover,.tile.on{border-color:var(--accent);background:var(--accent-soft)}
+.xp-info{border-left:4px solid var(--teal);background:#f7f9fc;border-radius:7px;padding:11px 14px;margin-bottom:12px;min-height:5.5em}
+.xp-all,#theory .xp-grid,#theory .xp-info{display:none}
+#theory .xp-all{display:block}
+.xp .like,.xp .en{margin:0;display:inline}
+.bitrow{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:520px}
+.bit{border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:6px 0;display:flex;flex-direction:column;align-items:center}
+.bit b{font:700 1.4rem var(--mono)} .bit small{color:var(--soft);font-size:.72rem}
+.bit[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.bit[aria-pressed="true"] small{color:#fff}
+.bitsum{margin:8px 0}.bitsum b{font:700 1.5rem var(--mono)}
+.form{display:grid;gap:8px;margin:12px 0}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.field label{min-width:9em;font-weight:600}
+.field input,.cli input{border:1.5px solid var(--line);border-radius:7px;padding:8px 10px;font:16px var(--mono);min-width:0;flex:1;max-width:280px}
+.field input.good{border-color:var(--ok);background:var(--ok-soft)}
+.field input.bad{border-color:var(--bad);background:var(--bad-soft)}
+.cli{background:var(--night);border-radius:10px;padding:12px;margin:10px 0;color:#dbe4f7;font:.9rem var(--mono)}
+.cli .out{white-space:pre-wrap;max-height:260px;overflow:auto;margin-bottom:8px}
+.cli form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cli input{background:#0a1224;color:#fff;border-color:#3a4a70;max-width:none}
+.cmdlist{color:#93a5cc;font-size:.82rem;margin-top:8px}
+.chip.env::before{content:"";display:inline-block;width:22px;height:15px;margin-right:8px;vertical-align:-2px;border:1.6px solid var(--accent);border-radius:2px;background:linear-gradient(to bottom right,transparent 46%,var(--accent) 49%,transparent 53%) left/50% 70% no-repeat,linear-gradient(to bottom left,transparent 46%,var(--accent) 49%,transparent 53%) right/50% 70% no-repeat}
+@media screen and (max-width:999px){
+  #theory{position:fixed;top:auto;left:0;right:0;bottom:0;width:auto;max-height:62vh;border-radius:14px 14px 0 0;box-shadow:0 -10px 30px #0004;z-index:6}
+  body.th main{padding-bottom:62vh}
+}
+@media screen and (max-width:620px){
+  .layout{padding:14px 10px 60px}
+  .hbtn{padding:3px 8px;font-size:.8rem}
+  .brand{font-size:.95rem}.bar{padding:6px 10px}
+  .stop{font-size:.7rem;padding-inline:1px}
+  main table{font-size:.8rem;overflow-wrap:break-word;hyphens:auto}main th,main td{padding:5px 3px}
+  .log{font-size:.74rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{
+  header,#theory,.nav,.noprint{display:none!important}
+  body{background:#fff;font-size:10.5pt}
+  .layout{display:block;padding:0}
+  main{max-width:none;padding:0}
+  .panel{border:0;padding:0}
+  .printonly{display:block}
+  tr,li{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">Hálózatok · Internet · Web</div>
+    <div>
+      <button type="button" class="hbtn" id="homeBtn">Kezdőlap</button>
+      <button type="button" class="hbtn" id="thBtn" aria-pressed="false">Elmélet</button>
+      <button type="button" class="hbtn" id="resetBtn">Új diák</button>
+    </div>
+  </div>
+  <nav class="route" id="route" aria-label="Az óra részei"></nav>
+</header>
+<div class="layout">
+  <main id="main"></main>
+  <aside id="theory" aria-label="Elmélet" hidden>
+    <div class="thead"><h3>Elmélet</h3><button type="button" class="btn alt" id="thClose">Bezárás</button></div>
+    <div id="termbox" aria-live="polite"></div>
+    <input id="search" type="search" placeholder="Keresés (pl. port, router)" aria-label="Keresés az elméletben">
+    <div id="thList"></div>
+  </aside>
+</div>
+<dialog id="dlg">
+  <h2>Új diák kezd?</h2><p>Az eddigi eredmények törlődnek ezen a számítógépen.</p>
+  <button type="button" class="btn" id="yes">Törlés és újrakezdés</button>
+  <button type="button" class="btn alt" id="no">Mégse</button>
+</dialog>
+<noscript><p style="padding:20px">A gyakorlathoz engedélyezni kell a JavaScriptet.</p></noscript>
+
+<script>
+"use strict";
+/* ---------- FOGALMAK: [magyar, angol, meghatározás, hasonlat] ---------- */
+const T = {
+ halozat:["számítógép-hálózat","computer network","Összekapcsolt eszközök, amelyek adatot cserélnek egymással.","A házakat összekötő úthálózat."],
+ nic:["hálózati kártya","network interface card (NIC)","Az az alkatrész, amellyel egy eszköz a hálózathoz csatlakozik. Van vezetékes és vezeték nélküli.","A ház bejárati ajtaja."],
+ switch:["switch (kapcsoló)","switch","Egy helyi hálózat eszközeit köti össze, és az adatot a MAC-cím alapján csak a címzettnek továbbítja.","Portás, aki tudja, melyik levél melyik szobába megy."],
+ router:["router (útválasztó)","router","Különböző hálózatokat köt össze, és az IP-cím alapján dönti el, merre menjen az adat.","Postai elosztóközpont."],
+ ap:["hozzáférési pont","access point (AP)","Vezeték nélküli eszközöket kapcsol a vezetékes hálózathoz. Az otthoni routerbe általában be van építve.","Átjáró a levegő és a kábel között."],
+ modem:["modem","modem","A szolgáltató vonalának (telefon-, koax- vagy optikai kábel) jeleit alakítja a hálózat számára érthető jelekké.","Tolmács a külső és a belső vonal között."],
+ utp:["sodrott érpárú kábel","UTP cable","A helyi hálózatok leggyakoribb rézkábele, kb. 100 méterig használható.","Városi utca."],
+ optika:["optikai kábel","optical fibre","Az adat fényimpulzusokként halad benne: nagyon gyors, nagy távolságra jó, nem zavarja az elektromos zaj.","Gyorsforgalmi út."],
+ wifi:["Wi-Fi","wireless LAN","Vezeték nélküli helyi hálózat: az adat rádióhullámokon utazik.","Beszélgetés: nincs vezeték, a levegőn át ér célba."],
+ sebesseg:["sávszélesség","bandwidth","Az időegység alatt átvihető adat mennyisége, bit/s-ban mérik (Mbit/s, Gbit/s).","Hány sávos az út."],
+ lan:["helyi hálózat","local area network (LAN)","Kis területet lefedő hálózat: lakás, iskola, iroda.","Egy lakótelep belső utcái."],
+ wan:["nagy kiterjedésű hálózat","wide area network (WAN)","Városokat, országokat összekötő hálózat.","Az autópályák rendszere."],
+ topologia:["topológia","network topology","Az eszközök összekötésének alakzata.","A város alaprajza."],
+ mac:["fizikai cím (MAC-cím)","MAC address","A hálózati kártya 48 bites azonosítója, 16-os számrendszerben írva. A helyi hálózaton belüli kézbesítésre szolgál.","A személy neve: veled marad, bárhová mész."],
+ ip:["IP-cím","IP address","Az eszköz logikai címe a hálózaton. Az IPv4-cím 32 bit, négy 0–255 közötti szám.","Postacím: ha elköltözöl, megváltozik."],
+ ipv6:["IPv6","Internet Protocol version 6","Az újabb, 128 bites címzés, mert az IPv4-címek elfogytak.","Hosszabb telefonszámok, hogy mindenkinek jusson."],
+ maszk:["alhálózati maszk","subnet mask","Megmutatja, hogy az IP-cím melyik része jelöli a hálózatot és melyik az eszközt.","Elválasztja az utcanevet a házszámtól."],
+ gateway:["alapértelmezett átjáró","default gateway","Annak a routernek a címe, amelyen át a helyi hálózatból ki lehet jutni.","A lakótelep egyetlen kijárata."],
+ dhcp:["DHCP","Dynamic Host Configuration Protocol","Automatikusan oszt IP-címet, maszkot, átjárót és DNS-címet a csatlakozó eszközöknek.","Recepciós, aki érkezéskor szobaszámot ad."],
+ privat:["privát IP-cím","private IP address","Csak helyi hálózaton belül érvényes cím, az interneten nem irányítják.","Szobaszám egy épületen belül."],
+ publikus:["nyilvános IP-cím","public IP address","Az interneten egyedi cím, a szolgáltatótól kapjuk.","Az épület postacíme."],
+ nat:["címfordítás","Network Address Translation (NAT)","A router a belső, privát címeket a saját nyilvános címére cseréli, így sok eszköz osztozhat egy címen.","Titkárság, amely a cég egyetlen címén veszi át, majd szétosztja a leveleket."],
+ isp:["internetszolgáltató","internet service provider (ISP)","A cég, amely az internetre kapcsolja az otthont vagy az iskolát.","A bekötőút üzemeltetője."],
+ internet:["internet","Internet","A világ hálózatainak összekapcsolt rendszere: kábelek, eszközök és közös szabályok.","A teljes úthálózat."],
+ csomag:["adatcsomag","packet","Az üzenet egy darabja a feladó és a címzett címével.","Számozott borítékok egy hosszú levélhez."],
+ protokoll:["protokoll","protocol","Az eszközök kommunikációjának szabályrendszere.","Közös nyelv és illemszabály."],
+ retegmodell:["rétegmodell","layered model","A kommunikáció feladatait egymásra épülő szintekre osztja; minden réteg a saját dolgát végzi.","Levélírás, borítékolás, szállítás: külön emberek."],
+ tcp:["TCP","Transmission Control Protocol","Megbízható átvitel: kapcsolatot épít, sorszámoz, visszaigazol, a hiányt újraküldi.","Ajánlott levél tértivevénnyel."],
+ udp:["UDP","User Datagram Protocol","Gyors átvitel kapcsolatfelépítés és visszaigazolás nélkül.","Élő közvetítés: a kimaradt pillanatot nem ismétlik."],
+ port:["portszám","port number","Megmondja, hogy az eszközön belül melyik szolgáltatásnak szól az adat.","Az épület címén belül az ajtó száma."],
+ domain:["tartománynév","domain name","Az IP-cím helyett használt, megjegyezhető név.","Név a névjegyzékben a telefonszám helyett."],
+ dns:["tartománynév-rendszer","Domain Name System (DNS)","A tartománynévhez megkeresi az IP-címet.","Az internet telefonkönyve."],
+ cache:["gyorsítótár","cache","Ideiglenes tár a nemrég lekért adatoknak.","Felírt cetli a gyakran hívott számokkal."],
+ kliens:["ügyfél","client","Az eszköz vagy program, amely kér.","A vendég, aki rendel."],
+ szerver:["kiszolgáló","server","A gép vagy program, amely a kérésre válaszol.","A konyha."],
+ web:["világháló","World Wide Web (WWW)","Egymásra hivatkozó weboldalak rendszere; az interneten működő egyik szolgáltatás.","Az internet az út, a web az egyik járat rajta."],
+ bongeszo:["böngésző","web browser","Program, amely letölti és megjeleníti a weboldalakat.","A kapott tervrajzból felépíti a látható oldalt."],
+ html:["HTML","HyperText Markup Language","A weboldalak szerkezetét leíró jelölőnyelv.","Az oldal vázlata."],
+ url:["webcím","Uniform Resource Locator (URL)","Egy tartalom pontos helye a weben.","Teljes postacím, ajtószámmal."],
+ http:["HTTP","HyperText Transfer Protocol","A böngésző és a webszerver kérés–válasz szabálya.","A rendelés menete."],
+ https:["HTTPS","HTTP Secure","A HTTP titkosított változata.","Lezárt boríték nyílt képeslap helyett."],
+ kod:["állapotkód","status code","Háromjegyű szám a szerver válaszában a kérés eredményéről.","A pincér rövid visszajelzése."]
+};
+
+/* ---------- segédek ---------- */
+const $ = s => document.querySelector(s);
+const fmt = s => String(s).replace(/\{(\w+)(?:\|([^}]*))?\}/g,(m,k,txt)=>T[k]?`<button type="button" class="term" data-t="${k}">${txt||T[k][0]}</button>`:m);
+const el = (tag, cls, html) => { const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=fmt(html); if(tag==="button") e.type="button"; return e; };
+const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
+const enName = k => T[k][1].toLowerCase()===T[k][0].toLowerCase() ? "" : `<p class="en">angolul: ${T[k][1]}</p>`;
+const table = (head, rows) => `<table><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const say = (box,type,text) => { box.className="fb "+type; box.innerHTML=fmt(text); };
+const fbox = () => { const f=el("div","fb"); f.setAttribute("aria-live","polite"); return f; };
+
+/* egyszerű eszközikonok az ábrához */
+const ICON={
+ pc:`<rect x="-14" y="-22" width="28" height="18" rx="2"/><path d="M0 -4V2M-8 2H8"/>`,
+ lap:`<rect x="-12" y="-21" width="24" height="17" rx="2"/><path d="M-18 1H18L12 -4H-12Z"/>`,
+ prn:`<path d="M-9 -14V-23H9V-14M-9 -2H-16V-14H16V-2H9"/><rect x="-9" y="-7" width="18" height="10"/>`,
+ sw:`<rect x="-19" y="-17" width="38" height="16" rx="2"/><path d="M-12 -9h3M-4 -9h3M4 -9h3M12 -9h1"/>`,
+ rt:`<rect x="-18" y="-9" width="36" height="12" rx="2"/><path d="M-11 -9V-23M11 -9V-23M-11 -3h2M-3 -3h2"/>`,
+ net:`<circle cx="0" cy="-10" r="13"/><ellipse cx="0" cy="-10" rx="6" ry="13"/><path d="M-13 -10H13"/>`
+};
+
+/* ---------- ÁBRÁK (saját rajzok, nem kell hozzá internet) ---------- */
+Object.assign(ICON,{
+ ap:`<path d="M-14 2H14L10 -6H-10Z"/><path d="M-9 -12Q0 -20 9 -12M-15 -17Q0 -31 15 -17"/>`,
+ modem:`<rect x="-19" y="-14" width="38" height="15" rx="3"/><path d="M-12 -6h2M-5 -6h2M2 -6h2M10 -14V-22"/>`,
+ utp:`<rect x="-8" y="-24" width="16" height="17" rx="2"/><path d="M-4 -24v7M0 -24v7M4 -24v7M0 -7V4"/>`,
+ optika:`<path d="M-19 2C-6 2 -6 -18 8 -18"/><path d="M10 -18l9 -4M10 -15h10M9 -12l8 4"/>`,
+ wifi:`<path d="M-18 -13Q0 -30 18 -13M-11 -6Q0 -17 11 -6M-5 0Q0 -5 5 0"/><circle cx="0" cy="3" r="1.5"/>`,
+ lan:`<path d="M-18 -9L0 -24L18 -9M-14 -12V3H14V-12"/><path d="M-6 3V-6H6V3"/>`,
+ isp:`<path d="M-9 4L0 -20L9 4M-5 -6H5"/><path d="M-7 -23Q-11 -19 -7 -15M7 -23Q11 -19 7 -15"/>`,
+ mac:`<rect x="-13" y="-21" width="26" height="22" rx="2"/><path d="M-7 -25v4M0 -25v4M7 -25v4M-7 1v4M0 1v4M7 1v4"/><rect x="-6" y="-15" width="12" height="10"/>`,
+ ip:`<path d="M0 4C-8 -6 -12 -10 -12 -15a12 12 0 0 1 24 0C12 -10 8 -6 0 4Z"/><circle cx="0" cy="-15" r="4"/>`,
+ maszk:`<rect x="-20" y="-17" width="40" height="14" rx="2"/><path d="M8 -21V1M-14 -10h4M-6 -10h4M2 -10h2M13 -10h2"/>`,
+ gateway:`<path d="M-13 4V-22H7V4M-19 4H19"/><path d="M2 -9h16M13 -14l5 5l-5 5"/>`,
+ dhcp:`<rect x="-18" y="-20" width="24" height="22" rx="2"/><path d="M-12 -13h12M-12 -7h8M9 -9h10M15 -13l4 4l-4 4"/>`,
+ ipv6:`<rect x="-20" y="-20" width="40" height="22" rx="4"/><text class="tt" y="-5">v6</text>`,
+ privat:`<rect x="-11" y="-12" width="22" height="16" rx="2"/><path d="M-7 -12v-5a7 7 0 0 1 14 0v5M0 -6v4"/>`,
+ publikus:`<circle cx="0" cy="-10" r="14"/><path d="M-14 -10H14M0 -24C-9 -16 -9 -4 0 4C9 -4 9 -16 0 -24"/>`,
+ nat:`<path d="M-16 -16H12M7 -21l6 5l-6 5M16 -3H-12M-7 -8l-6 5l6 5"/>`,
+ csomag:`<rect x="-18" y="-21" width="36" height="24" rx="2"/><path d="M-18 -19L0 -7L18 -19"/>`,
+ protokoll:`<path d="M-19 -17H-4V-5H-11L-17 1V-5H-19ZM4 -13H19V-1H17V5L11 -1H4Z"/>`,
+ tcp:`<rect x="-18" y="-21" width="30" height="21" rx="2"/><path d="M-18 -19L-3 -9L12 -19M6 0l5 5l9 -11"/>`,
+ udp:`<path d="M3 -25L-10 -7H0L-4 6L11 -14H1Z"/>`,
+ port:`<rect x="-12" y="-23" width="24" height="27" rx="1"/><circle cx="6" cy="-9" r="2"/><path d="M-18 4H18"/>`,
+ domain:`<path d="M-17 -21H1L18 -9L1 3H-17Z"/><circle cx="-10" cy="-9" r="2.5"/>`,
+ dns:`<path d="M0 -19C-6 -23 -13 -23 -18 -21V2C-13 0 -6 0 0 4C6 0 13 0 18 2V-21C13 -23 6 -23 0 -19V4"/>`,
+ cache:`<circle cx="0" cy="-10" r="14"/><path d="M0 -18v8l6 4"/>`,
+ kliens:`<circle cx="0" cy="-17" r="7"/><path d="M-13 4a13 13 0 0 1 26 0Z"/>`,
+ szerver:`<rect x="-14" y="-24" width="28" height="9" rx="2"/><rect x="-14" y="-13" width="28" height="9" rx="2"/><rect x="-14" y="-2" width="28" height="7" rx="2"/><path d="M-8 -19.5h2M-8 -8.5h2"/>`,
+ bongeszo:`<rect x="-19" y="-22" width="38" height="27" rx="3"/><path d="M-19 -14H19M-14 -18h2M-8 -18h2"/>`,
+ url:`<path d="M-3 -6l-5 5a7 7 0 0 1-10-10l6-6a7 7 0 0 1 10 0M3 -14l5-5a7 7 0 0 1 10 10l-6 6a7 7 0 0 1-10 0"/>`,
+ html:`<path d="M-9 -19L-18 -10L-9 -1M9 -19L18 -10L9 -1M3 -22L-3 2"/>`,
+ http:`<path d="M-17 -16H15M10 -21l6 5l-6 5M17 -3H-15M-10 -8l-6 5l6 5"/>`,
+ kod:`<rect x="-20" y="-20" width="40" height="22" rx="4"/><text class="tt" y="-5">404</text>`
+});
+Object.assign(ICON,{halozat:ICON.nat,nic:ICON.mac,switch:ICON.sw,router:ICON.rt,sebesseg:ICON.cache,wan:ICON.publikus,internet:ICON.net,topologia:ICON.nat,ipv4:ICON.ip,retegmodell:ICON.maszk});
+
+const svg=(h,body,label,w=360)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const tx=(x,y,t,cls="t")=>`<text x="${x}" y="${y}" class="${cls}">${t}</text>`;
+const rc=(x,y,w,h,cls="b")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" class="${cls}"/>`;
+const ln=(x1,y1,x2,y2,cls="l")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>`;
+const ar=(x1,y1,x2,y2)=>{ const a=Math.atan2(y2-y1,x2-x1), p=d=>`${x2-9*Math.cos(a+d)},${y2-9*Math.sin(a+d)}`; return ln(x1,y1,x2,y2)+`<polygon class="head" points="${x2},${y2} ${p(.45)} ${p(-.45)}"/>`; };
+const ic=(x,y,k,s=1)=>`<g class="ic" transform="translate(${x},${y}) scale(${s})">${ICON[k]}</g>`;
+const dev=(x,y,k,label,sub,cls="b")=>rc(x-42,y-34,84,sub?82:68,cls)+ic(x,y,k)+tx(x,y+25,label)+(sub?tx(x,y+40,sub,"ts"):"");
+const hot=(key,label,body)=>`<g class="hot" data-h="${key}" tabindex="0" role="button" aria-label="${label}">${body}</g>`;
+
+/* kattintható fogalomábrák (a kártyák helyett) */
+const info=k=>`<b>${T[k][0]}</b>${T[k][1].toLowerCase()===T[k][0].toLowerCase()?"":` <i class="en">(${T[k][1]})</i>`}<br>${T[k][2]}<br><span class="like"><b>Hasonlat:</b> ${T[k][3]}</span>`;
+const cards=(...keys)=>`<div class="xp"><div class="xp-grid">${keys.map(k=>`<button type="button" class="tile" data-x="${k}"><svg viewBox="-24 -30 48 40" aria-hidden="true">${ic(0,0,k)}</svg><span>${T[k][0]}</span></button>`).join("")}</div><div class="xp-info" aria-live="polite">Koppints egy ábrára a magyarázatért.</div><div class="xp-all">${keys.map(k=>`<p>${info(k)}</p>`).join("")}</div></div>`;
+
+/* kapcsolók: 8 bit */
+const BITV=[128,64,32,16,8,4,2,1];
+const bitrow=()=>`<div class="bits"><div class="bitrow">${BITV.map(v=>`<button type="button" class="bit" data-bit="${v}" aria-pressed="false"><b>0</b><small>${v}</small></button>`).join("")}</div><div class="bitsum">Tízes számrendszerben: <b>0</b></div></div>`;
+document.addEventListener("click",e=>{
+  const x=e.target.closest("[data-x]");
+  if(x){ const b=x.closest(".xp"); b.querySelectorAll(".tile").forEach(t=>t.classList.toggle("on",t===x)); b.querySelector(".xp-info").innerHTML=info(x.dataset.x); return; }
+  const bit=e.target.closest("[data-bit]");
+  if(bit){ const on=bit.getAttribute("aria-pressed")!=="true"; bit.setAttribute("aria-pressed",on); bit.querySelector("b").textContent=on?1:0;
+    const w=bit.closest(".bits"); w.querySelector(".bitsum b").textContent=[...w.querySelectorAll('[aria-pressed="true"]')].reduce((n,b)=>n+ +b.dataset.bit,0);
+    w.dispatchEvent(new CustomEvent("bits",{bubbles:true})); }
+});
+
+/* ---------- ábrák az elméletben ---------- */
+const topoStar=()=>{ let h=""; [[30,25],[100,25],[30,95],[100,95]].forEach(([x,y])=>h+=ln(65,60,x,y)+`<circle cx="${x}" cy="${y}" r="9" class="b"/>`); return h+rc(51,50,28,20,"a"); };
+const TFIG={
+ topo:svg(145,topoStar()+tx(65,135,"csillag")
+   +ln(135,60,235,60)+[145,185,225].map(x=>ln(x,60,x,30)+`<circle cx="${x}" cy="28" r="9" class="b"/>`).join("")+tx(185,135,"sín")
+   +`<circle cx="300" cy="62" r="36" class="l" fill="none"/>`+[[300,26],[336,62],[300,98],[264,62]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" class="b"/>`).join("")+tx(300,135,"gyűrű"),"Csillag, sín és gyűrű topológia"),
+ macip:svg(150,dev(48,48,"pc","A gép","IP .10")+dev(180,48,"rt","Router","IP .1")+dev(312,48,"szerver","Szerver")+ar(92,48,136,48)+ar(224,48,268,48)
+   +tx(114,115,"MAC: A → router","ts")+tx(246,115,"MAC: router → …","ts")+tx(180,140,"cél IP-cím: végig ugyanaz"),"A MAC-cím szakaszonként változik, a cél IP-cím végig ugyanaz"),
+ ipv4:svg(105,["192","168","1","25"].map((n,i)=>rc(20+i*84,14,68,38,i<3?"a":"w")+tx(54+i*84,39,n,"tm")).join("")
+   +ln(20,66,256,66)+tx(138,86,"hálózat (255.255.255)")+ln(272,66,340,66)+tx(306,86,"eszköz (0)"),"Az IP-cím hálózati és eszközrésze")+`<p>Próbáld ki: egy szám 8 bit. Kapcsold be a biteket!</p>`,
+ privat:svg(150,rc(4,4,214,142,"zone")+tx(111,22,"helyi hálózat: privát címek","ts")+ic(36,62,"pc")+ic(36,122,"lap")+tx(36,76,".10","ts")+tx(36,136,".11","ts")
+   +dev(160,90,"rt","NAT")+ar(60,55,116,80)+ar(60,112,116,96)+ar(202,90,288,90)+ic(318,96,"net")+tx(272,76,"203.0.113.5","ts")+tx(300,128,"egy nyilvános cím","ts"),"Címfordítás: sok privát cím egy nyilvános cím mögött"),
+ ipconfig:svg(100,dev(60,40,"pc","Géped",".37")+dev(180,40,"rt","Átjáró",".1")+dev(300,40,"net","Internet")+ar(104,40,136,40)+ar(224,40,256,40),"A gép az átjárón keresztül éri el az internetet"),
+ csomag:svg(175,ic(40,32,"kliens")+tx(40,46,"kliens","ts")+ic(320,32,"szerver")+tx(320,46,"szerver","ts")+ln(40,54,40,170)+ln(320,54,320,170)
+   +ar(40,70,320,90)+tx(180,72,"SYN")+ar(320,105,40,125)+tx(180,107,"SYN-ACK")+ar(40,140,320,160)+tx(180,142,"ACK"),"Háromutas kézfogás"),
+ retegek:svg(180,["Alkalmazási","Szállítási","Internet","Hálózatelérési"].map((n,i)=>rc(70,6+i*43,220,36,i%2?"b":"a")+tx(180,29+i*43,n)).join("")+ar(40,10,40,170)+tx(40,178,"küldés","ts")+ar(320,170,320,10)+tx(320,178,"fogadás","ts"),"A négy réteg"),
+ portok:svg(135,rc(30,8,300,100,"zone")+tx(180,26,"egy szerver: 203.0.113.80","ts")+[["22","SSH"],["25","SMTP"],["53","DNS"],["80","HTTP"],["443","HTTPS"]].map(([n,s],i)=>rc(42+i*57,38,48,70,"b")+tx(66+i*57,68,n,"tm")+tx(66+i*57,90,s,"ts")).join("")+tx(180,128,"egy cím, sok ajtó"),"A portok egy épület ajtajai"),
+ dns:svg(150,dev(48,100,"pc","Géped")+dev(180,100,"dns","Névfeloldó")+rc(256,6,98,30)+tx(305,26,"gyökér")+rc(256,58,98,30)+tx(305,78,".rs")+rc(256,110,98,30)+tx(305,130,"hiteles")
+   +ar(92,100,136,100)+ar(224,80,254,24)+ar(224,95,254,73)+ar(224,112,254,125),"A névfeloldó sorban kérdezi a szervereket"),
+ web:svg(70,rc(6,10,348,32,"b")+tx(180,31,"https://www.iskolank.rs/diakok/orarend.html","tm")+tx(34,62,"protokoll","ts")+tx(125,62,"tartománynév","ts")+tx(280,62,"mappa és fájl","ts"),"Az URL részei"),
+ http:svg(120,dev(60,50,"bongeszo","Böngésző")+dev(300,50,"szerver","Webszerver")+ar(104,38,256,38)+tx(180,30,"GET /orarend.html")+ar(256,68,104,68)+tx(180,88,"200 OK + az oldal"),"Kérés és válasz"),
+ hiba:svg(100,[["pc","géped"],["rt","átjáró"],["net","internet"],["dns","DNS"],["szerver","web"]].map(([k,l],i)=>ic(34+i*73,45,k)+tx(34+i*73,70,l,"ts")+(i<4?ar(56+i*73,35,84+i*73,35):"")+tx(34+i*73,92,String(i+1))).join(""),"Az ellenőrzés sorrendje")
+};
+
+/* ---------- ELMÉLET (egyetlen forrás: a leckék és a panel is ezt mutatja) ---------- */
+const TH = {
+ eszk:{l:0,title:"Hálózati eszközök",html:`<p>A {halozat} célja az adatok és erőforrások (fájlok, nyomtató, internetkapcsolat) megosztása. Minden eszköz a {nic|hálózati kártyáján} keresztül csatlakozik.</p>${cards("switch","router","ap","modem")}`,
+  key:["Switch: a helyi hálózaton belül kapcsol (MAC-cím alapján).","Router: hálózatok között irányít (IP-cím alapján).","Access point: Wi-Fi-s eszközöket kapcsol a vezetékes hálózathoz."]},
+ kozeg:{l:0,title:"Átviteli közegek és sebesség",html:`${cards("utp","optika","wifi")}<h4>Sebesség: bit és bájt</h4><p>A {sebesseg|sávszélességet} <b>bit/s</b>-ban adjuk meg, a fájlméretet <b>bájtban</b> (B). <b>1 bájt = 8 bit.</b></p><p>Példa: 100 Mbit/s ÷ 8 = 12,5 MB/s. Egy 50 MB-os fájl elméletileg 50 ÷ 12,5 = 4 másodperc alatt jön le. A valóságban kissé lassabban.</p>`,
+  key:["1 bájt = 8 bit.","Idő (s) = fájlméret (MB) ÷ (Mbit/s ÷ 8).","Réz: UTP; fény: optikai kábel; rádióhullám: Wi-Fi."]},
+ topo:{l:0,title:"LAN, WAN, topológiák",html:`${cards("lan","wan","internet","isp")}<h4>Topológiák</h4>${table(["Topológia","Felépítés","Egy kábel hibája"],[["<b>csillag</b> (star)","minden gép egy központi eszközhöz csatlakozik (ma a leggyakoribb)","csak azt az egy gépet érinti"],["<b>sín</b> (bus)","mindenki egy közös kábelen","az egész hálózat leállhat"],["<b>gyűrű</b> (ring)","körbe kötött gépek","egyszerű gyűrűben az egész megszakad"]])}`,
+  key:["LAN: épület; WAN: városok, országok.","Csillag: központi eszköz, egy kábelhiba egy gépet érint."]},
+ macip:{l:0,title:"MAC-cím és IP-cím",html:`${cards("mac","ip")}${table(["","MAC-cím","IP-cím"],[["Példa","3C:52:82:1A:9F:04","192.168.1.25"],["Hossz","48 bit","32 bit (IPv4)"],["Ki adja","a gyártó (szoftverrel módosítható)","a hálózat (DHCP vagy kézzel)"],["Mire jó","kézbesítés a helyi hálózaton belül","kézbesítés hálózatok között"]])}`,
+  key:["MAC: 48 bites fizikai cím, helyi kézbesítés.","IP: logikai cím, hálózatok közötti kézbesítés."]},
+ ipv4:{l:0,title:"IPv4, maszk, átjáró, DHCP",html:`<p>Az IPv4-cím négy szám pontokkal: <b>192.168.1.25</b>. Egy-egy szám 8 bit, ezért <b>0 és 255</b> közötti.</p><p>A leggyakoribb {maszk|maszk}, a <b>255.255.255.0</b> (röviden /24) azt jelenti: az <b>első három szám a hálózat</b>, az utolsó az eszköz. Ebben a .0 (hálózatcím, network address) és a .255 (szórási cím, broadcast address: üzenet mindenkinek) nem adható gépnek.</p>${cards("maszk","gateway","dhcp","ipv6")}`,
+  key:["Egy szám: 0–255.","/24 = 255.255.255.0: az első három szám a hálózat.",".0 és .255 foglalt.","Átjáró: a router belső címe. DHCP: automatikus címosztás."]},
+ privat:{l:0,title:"Privát és nyilvános címek, NAT",html:`${cards("privat","publikus","nat")}<h4>Privát tartományok</h4>${table(["Tartomány","Jellemző használat"],[["10.0.0.0 – 10.255.255.255","nagy intézmények"],["172.16.0.0 – 172.31.255.255","közepes hálózatok"],["192.168.0.0 – 192.168.255.255","otthonok, tantermek"]])}`,
+  key:["Privát: 10.x.x.x, 172.16–31.x.x, 192.168.x.x.","NAT: sok privát cím egy nyilvános cím mögött."]},
+ ipconfig:{l:0,title:"Az ipconfig kimenete",html:`<p>Windowson a parancssorba írt <b>ipconfig</b> megmutatja a gép hálózati beállításait:</p><div class="log">IPv4-cím . . . . . . : 192.168.1.37
+Alhálózati maszk . . : 255.255.255.0
+Alapértelmezett átjáró: 192.168.1.1</div><p>A MAC-címet az <b>ipconfig /all</b> is kiírja („fizikai cím”).</p><p>Ha a cím <b>169.254.</b>-gyel kezdődik, a gép nem kapott választ a {dhcp} szervertől, és csak ideiglenes címet adott magának: a routert és az internetet nem éri el.</p>`,
+  key:["ipconfig: IP-cím, maszk, átjáró.","169.254.x.x: nem sikerült címet kapni DHCP-től."]},
+ csomag:{l:1,title:"Csomagkapcsolás, TCP és UDP",html:`<p>A <b>csomagkapcsolás</b> (packet switching) lényege: az üzenet {csomag|csomagokra} bontva halad; a csomagok külön útvonalon is mehetnek, és más sorrendben is megérkezhetnek.</p>${cards("csomag","protokoll","tcp","udp")}<h4>TCP-kapcsolat felépítése (háromutas kézfogás, three-way handshake)</h4><ol><li><b>SYN</b> – a kliens kapcsolatot kér.</li><li><b>SYN-ACK</b> – a szerver elfogadja és visszaigazol.</li><li><b>ACK</b> (acknowledgement) – a kliens visszaigazol; indulhat az adat.</li></ol>`,
+  key:["TCP: megbízható, sorszámoz, újraküld.","UDP: gyors, nincs visszaigazolás.","Kézfogás: SYN → SYN-ACK → ACK."]},
+ retegek:{l:1,title:"A TCP/IP rétegmodell",html:`<p>A {retegmodell} minden {protokoll|protokollnak} kijelöli a helyét. Küldéskor az adat felülről lefelé halad, fogadáskor alulról felfelé.</p>${table(["Réteg (angolul)","Feladat","Példák"],[["<b>Alkalmazási</b> (application)","a programok szolgáltatásai","HTTP, HTTPS, DNS, SMTP"],["<b>Szállítási</b> (transport)","programok közötti átvitel, portok","TCP, UDP"],["<b>Internet</b> (internet)","címzés és útválasztás","IP"],["<b>Hálózatelérési</b> (network access)","átvitel a kábelen vagy rádión","Ethernet (vezetékes LAN), Wi-Fi"]])}`,
+  key:["Alkalmazási: HTTP, DNS, SMTP.","Szállítási: TCP, UDP.","Internet: IP.","Hálózatelérési: Ethernet, Wi-Fi."]},
+ portok:{l:1,title:"Portszámok",html:`${cards("port")}<p>Az IP-cím a gépet, a portszám a gépen belüli szolgáltatást azonosítja. Írásmód: 192.168.1.5<b>:443</b>.</p>${table(["Port","Szolgáltatás"],[["22","SSH – biztonságos távoli bejelentkezés"],["25","SMTP – levéltovábbítás"],["53","DNS – névfeloldás"],["80","HTTP – web"],["443","HTTPS – titkosított web"]])}`,
+  key:["22 SSH, 25 SMTP, 53 DNS, 80 HTTP, 443 HTTPS."]},
+ dns:{l:1,title:"DNS – névfeloldás",html:`${cards("domain","dns","cache")}<p>A www.iskolank.rs név jobbról balra: <b>.rs</b> a legfelső szintű tartomány (top-level domain, TLD), <b>iskolank</b> a bejegyzett név, <b>www</b> az aldomain (subdomain, a néven belüli alrész).</p><h4>A keresés lépései (ha nincs a gyorsítótárban)</h4><ol><li>A böngésző és a rendszer megnézi a saját gyorsítótárát.</li><li>A kérés a <b>névfeloldóhoz</b> (resolver) kerül.</li><li>A névfeloldó a <b>gyökérszervert</b> (root server) kérdezi: hol az .rs?</li><li>Az <b>.rs szerver</b> megmondja, ki felel az iskolank.rs névért.</li><li>A <b>hiteles névszerver</b> (authoritative name server) megadja az IP-címet.</li><li>A névfeloldó visszaadja a címet a gépnek.</li></ol><p>Kézzel lekérdezni az <b>nslookup név</b> paranccsal lehet.</p>`,
+  key:["DNS: név → IP-cím.","Gyorsítótár → névfeloldó → gyökér → .rs → hiteles szerver.","nslookup: névfeloldás kipróbálása."]},
+ web:{l:1,title:"Web, kliens–szerver, URL",html:`<p>A {web} nem azonos az {internet|internettel}: a web az interneten működő egyik szolgáltatás (mint az e-mail).</p>${cards("kliens","szerver","bongeszo","url","html")}<h4>Az URL részei</h4><div class="log">https://www.iskolank.rs/diakok/orarend.html</div>${table(["Rész","Neve"],[["https","protokoll"],["www.iskolank.rs","tartománynév"],[".rs","legfelső szintű tartomány"],["/diakok","mappa"],["/orarend.html","fájl"]])}`,
+  key:["Internet: infrastruktúra; web: szolgáltatás.","URL: protokoll://tartománynév/mappa/fájl."]},
+ http:{l:1,title:"HTTP, állapotkódok, HTTPS",html:`${cards("http","https","kod")}<h4>Két fontos kérésfajta</h4><p><b>GET</b>: adat lekérése (egy oldal megnyitása). <b>POST</b>: adat küldése (például egy űrlap elküldése).</p>${table(["Kód","Jelentés"],[["200","rendben"],["301","véglegesen átköltözött"],["403","tiltott hozzáférés"],["404","nem található"],["500","szerverhiba"],["503","a szolgáltatás átmenetileg nem elérhető"]])}<p>2xx siker, 3xx átirányítás, 4xx a kéréssel van baj, 5xx a szerverrel.</p><p>A HTTPS titkosítja az adatot, de <b>nem</b> bizonyítja, hogy az oldal tulajdonosa becsületes.</p>`,
+  key:["GET lekér, POST küld.","200 rendben, 301 átköltözött, 403 tiltott, 404 nincs, 500/503 szerveroldali hiba.","Lakat = titkosítás, nem megbízhatóság."]},
+ hiba:{l:1,title:"Hibakeresés lépésről lépésre",html:`<p>Haladj a géptől kifelé:</p>${table(["Lépés","Parancs","Mit ellenőriz?"],[["1","ipconfig","van-e érvényes IP-cím és átjáró"],["2","ping átjáró","elérhető-e a router"],["3","ping 8.8.8.8","van-e internetkapcsolat"],["4","nslookup név","működik-e a DNS"],["5","curl -i cím","mit válaszol a webszerver (állapotkóddal)"]])}<p>A <b>ping</b> próbaüzenetet küld és választ vár. A <b>8.8.8.8</b> a Google nyilvános DNS-szervere, jó próbacél. A <b>tracert</b> (Windows) megmutatja, mely routereken át vezet az út. Egyes gépek biztonsági okból nem válaszolnak a pingre.</p>`,
+  key:["Sorrend: ipconfig → ping átjáró → ping 8.8.8.8 → nslookup → curl -i (vagy böngésző)."]}
+};
+
+for(const k in TFIG) TH[k].html=`<div class="fig">${TFIG[k]}</div>`+(k==="ipv4"?bitrow():"")+TH[k].html;
+
+/* ---------- LÉPÉSEK ---------- */
+const learn = ref => ({type:"learn", ref, title:TH[ref].title});
+const mk = type => (ref,title,q,o) => Object.assign({type,ref,title,q},o);
+const input=mk("input"), term=mk("term"), hs=mk("hot"), bitstep=mk("bits"), sorter=mk("sort"), order=mk("order");
+
+const LESSONS = [
+ {title:"A hálózatok alapjai", goal:"Eszközök, átviteli közegek, topológiák, MAC- és IP-címek, a gép hálózati beállításai."},
+ {title:"Az internet és a web", goal:"Csomagok, rétegek, portok, DNS, HTTP és módszeres hibakeresés."}
+];
+
+/* feladatábrák */
+const netpath=(down)=>svg(110,[["pc","Géped"],["sw","Switch"],["rt","Router"],["net","Internet"]].map(([k,l],i)=>dev(45+i*90,50,k,l)).join("")+[0,1,2].map(i=>ln(87+i*90,50,93+i*90,50,"l")).join("")+tx(180,106,down,"ts"),"A kapcsolat útja");
+const filebar=svg(130,ic(40,60,"szerver",1.4)+ic(320,60,"lap",1.4)+ar(75,50,285,50)+tx(180,38,"100 Mbit/s")+rc(80,70,200,16,"b")+rc(80,70,90,16,"a")+tx(180,110,"film.mp4 – 200 MB"),"200 megabájtos fájl letöltése 100 megabit per másodperccel");
+const devices=svg(210,ln(75,55,285,55)+ln(285,55,285,160)+ln(75,55,75,160)
+  +hot("switch","switch",dev(75,55,"sw","A"))+hot("router","router",dev(285,55,"rt","B"))+hot("ap","hozzáférési pont",dev(75,160,"ap","C"))+hot("modem","modem",dev(285,160,"modem","D")),"Négy hálózati eszköz: A, B, C és D");
+const packet=svg(165,tx(180,18,"Egy adatcsomag fejléce (mellette az adat)","ts")
+  +[["smac","forrás MAC","3C:52:82:1A:9F:04",8,30],["dmac","cél MAC","A4:91:B1:07:22:C8",184,30],["sip","forrás IP","192.168.1.25",8,92],["dip","cél IP","203.0.113.80",184,92]]
+   .map(([k,l,v,x,y])=>hot(k,l,rc(x,y,168,52)+tx(x+84,y+20,l,"ts")+tx(x+84,y+40,v,"tm"))).join(""),"Egy csomag címmezői");
+const samenet=svg(215,dev(180,45,"pc","Géped","192.168.10.54")
+  +hot("a","192.168.1.54",dev(55,160,"pc","A","192.168.1.54"))+hot("b","192.168.10.200",dev(180,160,"prn","B","192.168.10.200"))+hot("c","192.169.10.54",dev(305,160,"lap","C","192.169.10.54")),"A géped és három eszköz IP-címe");
+const newpc=svg(200,ln(180,50,60,140)+ln(180,50,180,140)+ln(180,50,300,140)+dev(180,45,"rt","Router","192.168.10.1")+dev(60,145,"pc","PC1",".10")+dev(180,145,"pc","PC2",".11")+dev(300,145,"lap","Új gép","?","w"),"Hálózat egy új laptoppal");
+const natfig=svg(190,rc(4,4,200,182,"zone")+tx(104,20,"otthoni hálózat","ts")+dev(52,58,"pc","PC","192.168.0.2")+dev(52,145,"lap","Laptop","192.168.0.3")
+  +dev(160,100,"rt","Router","192.168.0.1")+ar(94,58,118,90)+ar(94,140,118,115)+ar(202,100,266,100)+dev(310,100,"szerver","Webszerver")+rc(186,150,168,30,"w")+tx(270,170,"router kívül: 203.0.113.5","ts"),"Otthoni hálózat és egy webszerver");
+const house=svg(110,rc(4,4,170,102,"zone")+ic(50,60,"lan",1.3)+tx(112,45,"belül","ts")+tx(112,62,"privát","ts")+ar(180,55,230,55)+ic(290,62,"net",1.6)+tx(290,100,"kívül: nyilvános","ts"),"Belső és külső címek");
+const pk=n=>svg(110,dev(48,48,"szerver","Küldő")+dev(312,48,"pc","Fogadó")+[0,1,2,3,4].map(i=>rc(98+i*34,30,30,26,i<n?"ok":"b")+tx(113+i*34,48,String(i+1),"tm")).join("")+tx(180,80,"összerakva: "+n+" / 5","ts"),"Az üzenet összerakása");
+const handshake=svg(200,dev(40,32,"kliens","Kliens")+dev(320,32,"szerver","Szerver")+ln(40,68,40,195)+ln(320,68,320,195)
+  +ar(40,85,320,105)+tx(180,87,"① ?")+ar(320,120,40,140)+tx(180,122,"② ?")+ar(40,155,320,175)+tx(180,157,"③ ?"),"Három nyíl a kliens és a szerver között");
+const stack=svg(170,["Alkalmazási","Szállítási","Internet","Hálózatelérési"].map((n,i)=>rc(60,4+i*41,240,36,i%2?"b":"a")+tx(180,27+i*41,n)).join(""),"Rétegek");
+const ports=svg(120,ic(45,60,"kliens",1.3)+ar(75,48,170,48)+ar(75,72,170,72)+tx(120,38,"https","ts")+tx(120,95,"ssh","ts")+rc(180,10,170,100,"zone")+ic(215,65,"szerver",1.3)+rc(268,32,64,24,"w")+tx(300,49,": ?","tm")+rc(268,66,64,24,"w")+tx(300,83,": ?","tm"),"Két kérés ugyanarra a szerverre");
+const dnsfig=n=>svg(165,[["pc","Géped",48,118],["dns","Névfeloldó",180,118],["dns","Gyökér",70,38],["dns",".rs",180,38],["szerver","Hiteles",290,38]].map(([k,l,x,y],i)=>dev(x,y,k,l,null,i===[0,1,2,3,4,1][n-1]&&n?"ok":"b")).join("")+tx(300,125,n+" / 6 lépés","ts"),"A névfeloldás szereplői");
+const browser=svg(70,rc(4,4,352,62,"b")+ln(4,28,356,28)+[16,30,44].map(x=>`<circle cx="${x}" cy="16" r="4" class="a"/>`).join("")+rc(20,36,320,22,"zone")+tx(180,52,"https://www.iskolank.rs/diakok/orarend.html","tm"),"Böngésző címsora");
+const errwin=(x,n,l1,l2)=>rc(x,6,112,118,"b")+ln(x,28,x+112,28)+tx(x+56,22,n,"t")+tx(x+56,64,"HTTP ?","tm")+tx(x+56,92,l1,"ts")+tx(x+56,108,l2,"ts");
+const errors=svg(130,errwin(4,"①","nincs ilyen","oldal")+errwin(124,"②","nincs hozzá","jogosultságod")+errwin(244,"③","a szerver","karbantartás alatt"),"Három hibás oldal");
+const phish=svg(112,rc(2,20,356,48,"b")+[["proto","https://",6,58],["www","www.",64,40],["domain","iskolannk-nyeremeny",104,136],["tld",".example",240,58],["path","/belepes",298,56]]
+  .map(([k,t,x,w])=>hot(k,t,rc(x,28,w,32,"seg")+tx(x+w/2,49,t,"tm sm"))).join("")+ic(180,100,"privat",.8),"Egy gyanús webcím részei");
+
+const STATIONS = [
+/* ===== 1. óra ===== */
+{name:"Eszközök", steps:[
+ learn("eszk"),
+ hs("eszk","Ismerd fel az eszközt","Melyik eszköz alakítja át a <b>szolgáltató vonalának jeleit</b> a hálózat számára érthető jelekké? Koppints rá az ábrán.",{fig:devices,right:"modem",why:"A D jelű a modem: a külső vonal és a belső hálózat között „tolmácsol”.",
+   wrong:{switch:"Az A jelű a switch: a helyi hálózaton belül kapcsol.",router:"A B jelű a router: hálózatok között irányít, de nem a vonal jeleit alakítja át.",ap:"A C jelű a hozzáférési pont: a Wi-Fi-s eszközöket kapcsolja be."}}),
+ learn("kozeg"),
+ input("kozeg","Letöltési idő","Hány <b>másodperc</b> alatt töltődik le elméletileg ez a fájl?",{fig:filebar,why:"100 ÷ 8 = 12,5 MB/s, és 200 ÷ 12,5 = 16 másodperc.",
+   fields:[{label:"Idő (s)",mode:"decimal",accept:["16","16.0"],wrong:{"2":"Összekeverted a bitet és a bájtot: a 100 Mbit/s nem 100 MB/s.","8":"Előbb számold ki a sebességet MB/s-ban: 100 ÷ 8.","160":"Tízszeres eltérés: 200 ÷ 12,5 = ?"},hint:"Először váltsd át: 100 Mbit/s hány MB/s? (1 bájt = 8 bit.)"}]}),
+ learn("topo"),
+ {type:"cables",ref:"topo",title:"Kísérlet: kábelhiba egy tantermi hálózatban"}
+]},
+{name:"Címzés", steps:[
+ learn("macip"),
+ hs("macip","Mit olvas a router?","A csomag egy másik országban lévő szerverre indul. Koppints arra a mezőre, amely alapján a routerek eldöntik, <b>merre menjen tovább</b>.",{fig:packet,right:"dip",why:"A routerek a cél IP-címe alapján irányítanak.",
+   wrong:{smac:"Ez a feladó kártyájának fizikai címe: nem mondja meg, hová tart a csomag.",dmac:"A cél MAC-cím csak a következő eszközig érvényes, szakaszonként cserélődik.",sip:"Ez a feladó címe: a válaszhoz kell majd, az odaúthoz nem."}}),
+ learn("ipv4"),
+ bitstep("ipv4","Építsd fel a számot bitekből","Kapcsold a biteket úgy, hogy megkapd a kért számot. Egy IP-cím mind a négy száma így épül fel.",{targets:[192,168],why:"192 = 128 + 64, és 168 = 128 + 32 + 8."}),
+ learn("privat"),
+ sorter("privat","Privát vagy nyilvános?","Koppints egy címre, majd a megfelelő dobozra.",{fig:house,bins:["Privát","Nyilvános"],items:[
+  ["192.168.0.10",0,"A 192.168.x.x privát."],["8.8.8.8",1,"Egyik privát tartományba sem esik."],["10.12.4.1",0,"A 10-zel kezdődő címek privátok."],["172.18.0.3",0,"A 172.16 és 172.31 között van."],["172.50.0.3",1,"Az 50 kívül esik a 16–31 tartományon."]]})
+]},
+{name:"Beállítások", steps:[
+ learn("ipconfig"),
+ term("ipconfig","Kérdezd le a géped beállításait","Derítsd ki a router (átjáró) címét! Írd be a megfelelő parancsot, majd a választ.",{fig:netpath("Mi a router címe?"),need:["ipconfig"],
+   cmds:{"ipconfig":"IPv4-cím . . . . . . : 192.168.10.54\nAlhálózati maszk . . : 255.255.255.0\nAlapértelmezett átjáró: 192.168.10.1"},why:"Az alapértelmezett átjáró a router belső címe.",
+   fields:[{label:"Az átjáró címe",mode:"decimal",accept:["192.168.10.1"],wrong:{"192.168.10.54":"Ez a géped saját címe.","255.255.255.0":"Ez az alhálózati maszk."},hint:"Keresd az „Alapértelmezett átjáró” sort."}]}),
+ hs("ipv4","Ki van veled egy hálózatban?","A maszk 255.255.255.0. Koppints arra az eszközre, amely a géppel <b>azonos hálózatban</b> van.",{fig:samenet,right:"b",why:"/24 esetén az első három számnak kell egyeznie: 192.168.10.",wrong:{a:"A harmadik szám más (1 ≠ 10): ez másik hálózat.",c:"A második szám tér el (169 ≠ 168): ez másik hálózat."}}),
+ input("ipv4","Adj címet az új gépnek","Írj be egy <b>szabad, érvényes</b> IP-címet, amellyel az új laptop ebbe a hálózatba kerül (maszk: 255.255.255.0).",{fig:newpc,why:"Azonos hálózatrész, szabad és engedélyezett végződés.",
+   fields:[{label:"Az új gép IP-címe",mode:"decimal",hint:"Az eleje 192.168.10. – a vége 2 és 254 között legyen, és ne legyen már foglalt.",accept:v=>{
+     const p=v.split("."); if(p.length!==4||p.some(x=>!/^\d{1,3}$/.test(x))) return "Az IPv4-cím négy szám, pontokkal elválasztva.";
+     const n=p.map(Number); if(n.some(x=>x>255)) return "Egy szám legfeljebb 255 lehet.";
+     if(n[0]!==192||n[1]!==168||n[2]!==10) return "Ez másik hálózat: az első három számnak 192.168.10-nek kell lennie.";
+     if(n[3]===0||n[3]===255) return "A .0 a hálózatcím, a .255 a szórási cím: gépnek nem adható.";
+     if([1,10,11].includes(n[3])) return "Ez a cím már foglalt: címütközés lenne."; return true; }}]}),
+ term("ipconfig","Miért nincs internet?","Ezen a gépen nem töltődnek be az oldalak. Vizsgáld meg a beállításait, és döntsd el, mi a hiba.",{fig:netpath("A kapcsolat valahol megszakadt"),need:["ipconfig"],
+   cmds:{"ipconfig":"IPv4-cím . . . . . . : 169.254.23.118\nAlhálózati maszk . . : 255.255.0.0\nAlapértelmezett átjáró:"},right:"Nem kapott címet a DHCP szervertől",
+   wrong:[["Rossz a DNS-szerver","DNS-hiba esetén a gépnek lenne rendes IP-címe és átjárója."],["A weboldal szervere leállt","A szerver hibája nem változtatja meg a te géped címét."]],why:"A 169.254-es cím azt jelzi, hogy a DHCP nem válaszolt: ellenőrizd a kábelt, a Wi-Fi-t és a routert."}),
+ input("privat","Melyik címet látja a szerver?","Mindkét eszköz megnyit egy weboldalt. Milyen <b>forráscímet</b> lát a webszerver?",{fig:natfig,why:"Ezt végzi a címfordítás (NAT): kifelé mindenki a router nyilvános címén látszik.",
+   fields:[{label:"A szerver által látott cím",mode:"decimal",accept:["203.0.113.5"],wrong:{"192.168.0.2":"A privát címeket az interneten nem irányítják.","192.168.0.3":"A privát címeket az interneten nem irányítják.","192.168.0.1":"Ez a router belső címe; kifelé a külső címét használja."},hint:"Keresd a router kifelé néző címét."}]})
+]},
+/* ===== 2. óra ===== */
+{name:"Adatátvitel", steps:[
+ learn("csomag"),
+ order("csomag","Állítsd helyre az üzenetet","A csomagok összekeveredve érkeztek. Te vagy a TCP: koppints rájuk sorszám szerint.",{fig:pk,envelope:true,items:["1 | A holnapi","2 | informatikaóra","3 | a második","4 | emeleti","5 | teremben lesz."],why:"A TCP a sorszámok alapján rakja össze az adatot, a hiányt pedig újrakéri.",lost:3}),
+ input("csomag","Háromutas kézfogás","Írd be, milyen üzenet megy az egyes nyilakon.",{fig:handshake,why:"SYN → SYN-ACK → ACK: ezután indulhat az adatátvitel.",
+   fields:["syn","synack","ack"].map((a,i)=>({label:["① üzenet","② üzenet","③ üzenet"][i],accept:[a],hint:["A kapcsolatkérés rövidítése három betű.","A szerver egyszerre fogad el (SYN) és igazol vissza (ACK).","A visszaigazolás angol rövidítése."][i]}))}),
+ learn("retegek"),
+ sorter("retegek","Melyik réteg?","Helyezd a protokollokat a rétegükbe.",{fig:stack,bins:["Alkalmazási","Szállítási","Internet","Hálózatelérési"],items:[
+  ["HTTP",0,"A böngésző szolgáltatása."],["DNS",0,"Névfeloldó szolgáltatás."],["TCP",1,"Programok közötti átvitel."],["UDP",1,"Programok közötti átvitel."],["IP",2,"Címzés és útválasztás."],["Ethernet",3,"Átvitel kábelen."],["Wi-Fi",3,"Átvitel rádión."]]}),
+ learn("portok"),
+ input("portok","Melyik ajtón kopogtat?","Írd be az alapértelmezett portszámokat.",{fig:ports,why:"HTTPS: 443, SSH: 22.",
+   fields:[{label:"https portja",mode:"numeric",accept:["443"],wrong:{"80":"Ez a titkosítatlan HTTP portja."},hint:"A titkosított web portja háromjegyű, 4-gyel kezdődik."},
+           {label:"ssh portja",mode:"numeric",accept:["22"],wrong:{"25":"Ez a levéltovábbításé (SMTP)."},hint:"Nézd meg a Portszámok táblázatot."}]})
+]},
+{name:"DNS és web", steps:[
+ learn("dns"),
+ order("dns","A névfeloldás menete","Először látogatod meg az oldalt. Rakd időrendbe a lépéseket, és figyeld az ábrát.",{fig:dnsfig,why:"Legközelebb a gyorsítótár miatt jóval gyorsabb lesz.",items:[
+  "A gép megnézi a gyorsítótárát, de nincs benne a cím.","A kérés a névfeloldóhoz kerül.","A névfeloldó a gyökérszervert kérdezi az .rs felől.","Az .rs szerver megadja, ki felel az iskolank.rs névért.","A hiteles névszerver megadja az IP-címet.","A névfeloldó visszaküldi a címet a gépnek."]}),
+ term("dns","Kérdezd meg a DNS-t","Milyen IP-cím tartozik a <b>www.iskolank.rs</b> névhez? Kérdezd le paranccsal!",{fig:TFIG.web,need:["nslookup www.iskolank.rs"],
+   cmds:{"nslookup www.iskolank.rs":"Kiszolgáló:  nevfeloldo.pelda\nCím:         192.168.1.1\n\nNév:         www.iskolank.rs\nCím:         203.0.113.80"},why:"Az nslookup a névhez tartozó IP-címet kéri le a DNS-től.",
+   fields:[{label:"A weboldal IP-címe",mode:"decimal",accept:["203.0.113.80"],wrong:{"192.168.1.1":"Ez a megkérdezett névfeloldó címe. A válasz a „Név:” sor alatt van."},hint:"A „Név:” sor utáni címet keresd."}]}),
+ learn("web"),
+ {type:"url",ref:"web",title:"Elemezd a webcímet",fig:browser},
+ learn("http"),
+ input("http","Milyen kódot küld a szerver?","Írd be a három ábrához tartozó állapotkódot.",{fig:errors,why:"404: nem található, 403: tiltott, 503: átmenetileg nem elérhető.",
+   fields:[{label:"① kód",mode:"numeric",accept:["404"],hint:"4-gyel kezdődik: a kéréssel van baj."},{label:"② kód",mode:"numeric",accept:["403"],wrong:{"404":"Az oldal létezik, csak nem nézheted meg."},hint:"„Tiltott” – nézd meg a táblázatot."},{label:"③ kód",mode:"numeric",accept:["503"],wrong:{"500":"Az 500 váratlan szerverhiba; a karbantartásra külön kód van."},hint:"5-tel kezdődik: átmenetileg nem elérhető."}]}),
+ hs("http","Szúrd ki a csalást","Egy levél linkje ide visz, a böngésző lakatot is mutat. Koppints arra a részre, amely <b>elárulja</b>, hogy gyanús.",{fig:phish,right:["domain","tld"],why:"A tartománynév elírt (dupla n) és nyereményt ígér, a végződés pedig .example az iskola megszokott .rs végződése helyett. A lakat csak a titkosítást jelzi.",
+   wrong:{proto:"A https csak azt jelzi, hogy titkosított a kapcsolat.",www:"A www szokványos aldomain.",path:"A belépési oldal neve szokványos; a gond máshol van."}})
+]},
+{name:"Hibakeresés", steps:[
+ learn("hiba"),
+ term("hiba","1. eset: senkinek nincs internete","A teremben senkinek nincs internete. Vizsgálódj, majd döntsd el, hol a hiba. Próbáld ki mindkét ping parancsot!",{fig:netpath("A teremben senkinek nincs internete"),need:["ping 192.168.1.1","ping 8.8.8.8"],
+   cmds:{"ping 192.168.1.1":"Válasz 192.168.1.1: bájt=32 idő=1ms\nElveszett: 0 (0%)","ping 8.8.8.8":"A kérés időkorlátja lejárt.\nElveszett: 4 (100%)","ipconfig":"IPv4-cím: 192.168.1.37\nÁtjáró:   192.168.1.1"},
+   right:"A router és a szolgáltató közötti kapcsolatban",wrong:[["A switchben","Ha a switch lenne rossz, a router sem válaszolna."],["A gépek kábelében","Akkor a routert sem érnéd el."]],why:"A helyi hálózat működik, a kifelé vezető út nem."}),
+ term("hiba","2. eset: a név nem működik","A böngésző azt írja, a webhely nem található. Derítsd ki az okot!",{fig:netpath("„A webhely nem található”"),need:["ping 8.8.8.8","nslookup www.iskolank.rs"],
+   cmds:{"ping 8.8.8.8":"Válasz 8.8.8.8: bájt=32 idő=14ms\nElveszett: 0 (0%)","nslookup www.iskolank.rs":"DNS-kérés időtúllépés.","ipconfig":"IPv4-cím: 192.168.1.37\nÁtjáró:   192.168.1.1"},
+   right:"A névfeloldás (DNS) nem működik",wrong:[["Nincs internetkapcsolat","A 8.8.8.8 válaszol, a kapcsolat él."],["Hibás a gép IP-címe","Hibás címmel a 8.8.8.8 sem válaszolna."]],why:"Számmal elérhető, névvel nem: a DNS a hibás."}),
+ term("hiba","3. eset: csak egy gép nem jut ki","Ez a gép eléri a nyomtatót, de semmit a hálózaton kívül. A router címe 192.168.1.1.",{fig:netpath("Router: 192.168.1.1"),need:["ipconfig"],
+   cmds:{"ipconfig":"IPv4-cím . . . : 192.168.1.40 (kézi)\nMaszk . . . . : 255.255.255.0\nÁtjáró . . . . : 192.168.1.100","ping 8.8.8.8":"Az átjáró nem érhető el.","ping 192.168.1.1":"Válasz 192.168.1.1: bájt=32 idő=1ms"},
+   right:"Rossz az alapértelmezett átjáró beállítása",wrong:[["A DHCP szerver leállt","A cím kézzel van beállítva, és a többi gép működik."],["Rossz az alhálózati maszk","A maszk megfelel a helyi hálózatnak."]],why:"Átjárónak a router címét (192.168.1.1) kell beállítani."}),
+ term("hiba","4. eset: egyetlen oldal hibás","A többi oldal betölt, ez az egy nem. Kérd le az oldalt, és értelmezd a választ!",{fig:browser,need:["curl -i www.iskolank.rs"],
+   cmds:{"curl -i www.iskolank.rs":"HTTP/1.1 503 Service Unavailable\nRetry-After: 600","nslookup www.iskolank.rs":"Név: www.iskolank.rs\nCím: 203.0.113.80","ping 8.8.8.8":"Válasz 8.8.8.8: bájt=32 idő=14ms"},
+   right:"A webszerver átmenetileg nem tud kiszolgálni",wrong:[["Megszakadt az internetkapcsolat","Akkor semmilyen válasz nem érkezne."],["Elgépelted a webcímet","Az elgépelt oldal jellemzően 404-et ad, nem 503-at."]],why:"Az 503 szerveroldali, átmeneti hiba. A Retry-After: 600 azt jelenti: próbáld újra 600 másodperc múlva."})
+]}
+];
+const lessonOf = s => Math.floor(s/3);
+const END = l => l*3+3;
+
+/* ---------- állapot ---------- */
+const KEY="halozat-gyakorlat-v3";
+const fresh = () => ({view:"home",l:0,s:0,p:0,max:[0,3],done:{},res:{},name:""});
+let S = fresh();
+try{ const v=JSON.parse(localStorage.getItem(KEY)); if(v&&v.res&&v.max) S=v; }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+const record = (id,ok,review) => { if(!(id in S.res)){ S.res[id]={ok,review}; save(); } };
+
+/* ---------- elméleti panel ---------- */
+const theory=$("#theory"), thList=$("#thList"), termbox=$("#termbox");
+function buildTheory(){
+  let h="";
+  LESSONS.forEach((L,l)=>{
+    h+=`<div class="group">${l+1}. óra – ${L.title}</div>`;
+    for(const [id,t] of Object.entries(TH)) if(t.l===l) h+=`<details data-id="${id}"><summary>${t.title}</summary><div>${fmt(t.html)}</div></details>`;
+  });
+  h+=`<div class="group">Szótár</div><details data-id="szotar"><summary>Fogalmak A–Z (magyar – angol)</summary><div>${
+    Object.values(T).sort((a,b)=>a[0].localeCompare(b[0],"hu")).map(t=>`<div class="dl"><b>${t[0]}</b> – <i>${t[1]}</i><br>${t[2]}</div>`).join("")}</div></details>`;
+  thList.innerHTML=h;
+}
+function setTheory(on){ theory.hidden=!on; document.body.classList.toggle("th",on); $("#thBtn").setAttribute("aria-pressed",on); }
+function showSection(id){
+  setTheory(true); $("#search").value=""; filter(""); termbox.innerHTML="";
+  const d=thList.querySelector(`details[data-id="${id}"]`);
+  thList.querySelectorAll("details").forEach(x=>{ x.open=x===d; x.classList.toggle("flash",x===d); });
+  theory.scrollTop += d.getBoundingClientRect().top - theory.querySelector(".thead").getBoundingClientRect().bottom - 8;
+}
+function filter(q){
+  q=q.trim().toLocaleLowerCase("hu");
+  thList.querySelectorAll("details").forEach(d=>{
+    const hit=!q||d.textContent.toLocaleLowerCase("hu").includes(q);
+    d.hidden=!hit; if(q) d.open=hit; else d.open=false;
+  });
+  thList.querySelectorAll(".dl").forEach(x=>x.hidden=!!q&&!x.textContent.toLocaleLowerCase("hu").includes(q));
+}
+$("#search").oninput=e=>filter(e.target.value);
+$("#thBtn").onclick=()=>setTheory(theory.hidden);
+$("#thClose").onclick=()=>setTheory(false);
+document.addEventListener("click",e=>{
+  const t=e.target.closest(".term"); if(!t) return;
+  e.preventDefault(); e.stopPropagation();
+  const k=t.dataset.t; setTheory(true);
+  termbox.innerHTML=`<h3>${T[k][0]}</h3>${enName(k)}<p>${T[k][2]}</p><p class="like"><b>Hasonlat:</b> ${T[k][3]}</p>`;
+  theory.scrollTop=0;
+},true);
+
+/* ---------- megjelenítés ---------- */
+const main=$("#main");
+const setTop = () => document.documentElement.style.setProperty("--top",($("header").offsetHeight+12)+"px");
+window.addEventListener("resize",setTop);
+function drawRoute(){
+  const r=$("#route"); r.innerHTML="";
+  if(S.view==="home") return;
+  const l=S.l, cur=S.view==="end"?END(l):S.s;
+  [0,1,2,3].forEach(i=>{
+    const g=l*3+i, b=el("button","stop"+(g<=S.max[l]?" reached":"")+(g===cur?" here":""), i<3?STATIONS[g].name:"Lezárás");
+    b.disabled=g>S.max[l]; b.onclick=()=> i<3?go(g,0):goEnd(l); r.appendChild(b);
+  });
+}
+function show(){ save(); render(); window.scrollTo(0,0); }
+function go(s,p){ S.view="step"; S.l=lessonOf(s); S.s=s; S.p=p; S.max[S.l]=Math.max(S.max[S.l],s); show(); }
+function goEnd(l){ S.view="end"; S.l=l; S.max[l]=END(l); show(); }
+function goHome(){ S.view="home"; show(); }
+
+function render(){
+  drawRoute(); main.innerHTML=""; setTop();
+  if(S.view==="home") return home();
+  if(S.view==="end") return finish(S.l);
+  const st=STATIONS[S.s], step=st.steps[S.p], id=S.s+"."+S.p;
+  const crumb=el("p","crumb",`<span>${S.l+1}. óra · ${st.name} · ${S.p+1}/${st.steps.length}. lépés</span>`);
+  if(step.type!=="learn"){ const a=el("button","link","Elmélet ehhez a feladathoz"); a.onclick=()=>showSection(step.ref); crumb.appendChild(a); }
+  main.appendChild(crumb);
+  const box=el("section","panel"); box.appendChild(el("h2","",step.title)); main.appendChild(box);
+  const nav=el("div","nav"), back=el("button","btn alt","Vissza"),
+    last=S.p===st.steps.length-1, next=el("button","btn", !last?"Tovább": S.s%3<2?"Következő rész":"Az óra lezárása");
+  back.onclick=()=>{ if(S.p>0) go(S.s,S.p-1); else if(S.s%3>0) go(S.s-1,STATIONS[S.s-1].steps.length-1); else goHome(); };
+  next.onclick=()=>{ if(!last) go(S.s,S.p+1); else if(S.s%3<2) go(S.s+1,0); else goEnd(S.l); };
+  nav.append(back,next); main.appendChild(nav);
+  next.disabled=step.type!=="learn"&&!S.done[id];
+  mount(box,step,id,()=>{ S.done[id]=true; save(); next.disabled=false; });
+}
+
+function question(box,q,id,complete){
+  box.appendChild(el("p","",q.q));
+  if(q.log){ const lg=el("div","log"); lg.textContent=q.log; box.appendChild(lg); }
+  const opts=el("div","opts"), fb=fbox(); let first=true;
+  shuffle([[q.right,null],...q.wrong]).forEach(([text,why])=>{
+    const b=el("button","opt",text);
+    b.onclick=()=>{
+      if(first){ record(id,why===null,q.review||true); first=false; }
+      if(why===null){ b.classList.add("right"); opts.querySelectorAll("button").forEach(x=>x.disabled=true); say(fb,"ok","<b>Helyes.</b> "+q.why); complete(); }
+      else { b.classList.add("wrong"); b.disabled=true; say(fb,"no","<b>Nem ez a megoldás.</b> "+why+" Próbáld újra."); }
+    };
+    opts.appendChild(b);
+  });
+  box.append(opts,fb);
+}
+
+const RENDER={
+ learn(box,step){ box.insertAdjacentHTML("beforeend",fmt(TH[step.ref].html)); },
+ mc(box,step,id,complete){ question(box,step,id,complete); },
+ sort(box,step,id,complete){
+  box.appendChild(el("p","",step.q));
+  const chips=el("div","chips"), bins=el("div","bins"), fb=fbox(); let sel=null, left=step.items.length;
+  step.bins.forEach((name,bi)=>{
+    const b=el("button","bin",`<b>${name}</b>`);
+    b.onclick=()=>{
+      if(!sel){ if(left) say(fb,"info","Először koppints egy kártyára, utána a dobozra."); return; }
+      const {item,i,chip}=sel, ok=item[1]===bi;
+      record(id+"."+i,ok,{q:`Hová tartozik: <b>${item[0]}</b>?`,right:step.bins[item[1]],wrong:step.bins.filter((x,j)=>j!==item[1]).map(x=>[x,item[2]]),why:item[2]});
+      if(ok){ b.appendChild(el("span","",item[0])); chip.remove(); sel=null; left--; say(fb,"ok","<b>Helyes.</b> "+item[2]); if(!left) complete(); }
+      else { say(fb,"no","<b>Nem oda tartozik.</b> Gondold át, vagy nyisd meg az elméletet."); chip.classList.remove("shake"); void chip.offsetWidth; chip.classList.add("shake"); }
+    };
+    bins.appendChild(b);
+  });
+  shuffle(step.items.map((item,i)=>({item,i}))).forEach(({item,i})=>{
+    const chip=el("button","chip",item[0]);
+    chip.onclick=()=>{ chips.querySelectorAll(".chip").forEach(c=>c.classList.remove("sel","shake")); chip.classList.add("sel"); sel={item,i,chip}; };
+    chips.appendChild(chip);
+  });
+  box.append(chips,bins,fb);
+ },
+ order(box,step,id,complete,figEl){
+  box.appendChild(el("p","",step.q));
+  const extra=el("div",""), slots=el("ol","slots"), chips=el("div","chips"), fb=fbox(); let want=0, mistakes=0;
+  const chip=i=>{
+    const b=el("button","chip"+(step.envelope?" env":""),step.items[i]);
+    b.onclick=()=>{
+      if(i!==want){
+        mistakes++;
+        say(fb,"no", want===step.lost&&extra.childElementCount ? `<b>A ${want+1}. csomag hiányzik.</b> Előbb kérd újra.` : "<b>Még nem ez következik.</b> Gondold át a sorrendet.");
+        b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); return;
+      }
+      slots.appendChild(el("li","",step.items[i])); b.remove(); want++; say(fb,"",""); if(figEl&&typeof step.fig==="function") figEl.innerHTML=step.fig(want);
+      if(want===step.lost){
+        say(fb,"info",`<b>Elveszett egy csomag.</b> A ${want+1}. csomag nem érkezett meg. Mit tesz a TCP?`);
+        const again=el("button","btn","Újrakérem a hiányzó csomagot");
+        again.onclick=()=>{ extra.innerHTML=""; chips.appendChild(chip(step.lost)); say(fb,"info","Megérkezett az újraküldött csomag. Tedd a helyére."); };
+        extra.appendChild(again);
+      }
+      if(want===step.items.length){ record(id,mistakes===0); say(fb,"ok","<b>Kész.</b> "+step.why); complete(); }
+    };
+    return b;
+  };
+  let mix=shuffle(step.items.map((x,i)=>i).filter(i=>i!==step.lost));
+  if(mix.every((v,k)=>!k||v>mix[k-1])) mix.reverse();
+  mix.forEach(i=>chips.appendChild(chip(i)));
+  box.append(slots,chips,fb,extra);
+ },
+ cables(box,step,id,complete){
+  const N={pc1:[90,60,"pc","PC1"],pc2:[90,170,"pc","PC2"],nyom:[90,280,"prn","Nyomtató"],sw:[300,170,"sw","Switch"],r:[480,170,"rt","Router"],lap:[480,50,"lap","Laptop"],net:[660,170,"net","Internet"]};
+  const tall=window.matchMedia("(max-width:620px)").matches;
+  if(tall) Object.entries({net:[180,45],r:[180,165],lap:[310,165],sw:[180,295],pc1:[60,430],pc2:[180,430],nyom:[300,430]}).forEach(([k,[x,y]])=>{ N[k][0]=x; N[k][1]=y; });
+  const E=[["pc1","sw"],["pc2","sw"],["nyom","sw"],["sw","r"],["lap","r",true],["r","net"]];
+  const M=[
+    {q:"Csak a <b>PC1</b> veszítse el az internetet, a többi eszköz maradjon online.",goal:0,why:"Csillag topológiában egy gép kábele csak azt az egy gépet érinti."},
+    {q:"<b>Senkinek</b> ne legyen internete, de a PC1 továbbra is tudjon nyomtatni.",goal:5,why:"A helyi hálózat internet nélkül is működik."},
+    {q:"A <b>laptopnak</b> maradjon internete, a PC1 tudjon nyomtatni, de ne érje el az internetet.",goal:3,why:"A switch és a router közötti kábel a vezetékes gépek kijárata; a laptop Wi-Fi-n közvetlenül a routerhez kapcsolódik."}];
+  let m=0, tries=0;
+  const task=fbox(), wrap=el("div",""), fb=fbox();
+  box.appendChild(el("p","","Koppints egy kábelre, és elvágod (egyszerre csak egy kábelt vághatsz el). A pontozott vonal a Wi-Fi. A pirossal jelölt eszköz nem éri el az internetet. A router Wi-Fi hozzáférési pontként is működik."));
+  box.append(task,wrap,fb);
+  const reach=(from,to,cut)=>{ const seen=[from]; for(const n of seen) E.forEach(([a,b],i)=>{ if(i===cut) return; const o=a===n?b:b===n?a:null; if(o&&!seen.includes(o)) seen.push(o); }); return seen.includes(to); };
+  const showTask=()=>say(task,"info",`<b>${m+1}. feladat (${M.length}-ból):</b> ${M[m].q}`);
+  const draw=cut=>{
+    let h=`<svg viewBox="${tall?"0 0 360 480":"0 0 740 340"}" role="group" aria-label="A tanterem hálózata">`;
+    E.forEach(([a,b,air],i)=>{ const A=N[a],B=N[b], c=`x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"`;
+      h+=`<line class="cable${air?" air":""}${i===cut?" cut":""}" ${c}/><line class="hit" data-i="${i}" tabindex="0" role="button" aria-label="Kapcsolat: ${N[a][3]} – ${N[b][3]}" ${c}/>`; });
+    for(const k in N){ const [x,y,ic,label]=N[k], off=k!=="net"&&k!=="sw"&&!reach(k,"net",cut);
+      h+=`<g class="node${off?" off":""}" transform="translate(${x},${y})"><rect class="box" x="-48" y="-36" width="96" height="72" rx="8"/><g class="ic">${ICON[ic]}</g><text y="25">${label}</text></g>`; }
+    wrap.innerHTML=h+"</svg>";
+    wrap.querySelectorAll(".hit").forEach(x=>{ const f=()=>choose(+x.dataset.i); x.onclick=f; x.onkeydown=ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); f(); } }; });
+  };
+  const choose=i=>{
+    draw(i); if(m>=M.length) return; tries++;
+    if(i===M[m].goal){
+      const why=M[m].why; m++; say(fb,"ok","<b>Sikerült.</b> "+why);
+      if(m<M.length) showTask(); else { record(id,tries===M.length); say(task,"ok","Mindhárom feladat kész."); complete(); }
+    } else {
+      const off=["pc1","pc2","lap"].filter(k=>!reach(k,"net",i)).map(k=>N[k][3]);
+      say(fb,"no",`<b>Nem egészen.</b> Most internet nélkül maradt: ${off.length?off.join(", "):"senki"}. A PC1 ${reach("pc1","nyom",i)?"tud":"nem tud"} nyomtatni. Olvasd el újra a feladatot.`);
+    }
+  };
+  showTask(); draw(-1);
+ },
+ url(box,step,id,complete){
+  const parts=[["https","protokoll"],["://",null],["www",null],[".",null],["iskolank",null],[".rs","tld"],["/diakok","mappa"],["/orarend.html","fajl"]];
+  const asks=[["protokoll","a <b>protokollt</b>","A https a titkosított webes protokoll."],["tld","a <b>legfelső szintű tartományt</b>","Az .rs Szerbia országkódja."],["fajl","a <b>fájlt</b>, amelyet kérünk","Az orarend.html a kért oldal."],["mappa","a <b>mappát</b> a szerveren","A fájl a /diakok mappában van."]];
+  let a=0, mistakes=0;
+  box.appendChild(el("p","","Ez egy teljes {url|webcím (URL)}. Koppints a kért részére."));
+  const task=fbox(), bar=el("div","url"), fb=fbox();
+  const ask=()=>say(task,"info",`Jelöld meg ${asks[a][1]}.`);
+  parts.forEach(([text,key])=>{
+    const b=el("button","",text);
+    b.onclick=()=>{
+      if(a>=asks.length) return;
+      if(key===asks[a][0]){ b.classList.add("found"); say(fb,"ok","<b>Helyes.</b> "+asks[a][2]); a++;
+        if(a<asks.length) ask(); else { record(id,mistakes===0); say(task,"ok","Minden részt megtaláltál. A www.iskolank.rs együtt a tartománynév."); complete(); } }
+      else { mistakes++; say(fb,"no","<b>Nem ez az a rész.</b> A sorrend: protokoll :// tartománynév / mappa / fájl."); }
+    };
+    bar.appendChild(b);
+  });
+  box.append(task,bar,fb); ask();
+ }
+};
+
+/* ---------- ábra + feladat ---------- */
+function mount(box,step,id,complete){
+  let figEl=null;
+  if(step.fig){ figEl=el("div","fig"); figEl.innerHTML=typeof step.fig==="function"?step.fig(0):step.fig; box.appendChild(figEl); }
+  RENDER[step.type](box,step,id,complete,figEl);
+}
+/* beírt válasz egységesítése: kisbetű, ékezet és szóköz nélkül, mértékegység levágva */
+const norm=v=>v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"").replace(/,/g,".").replace(/-/g,"").replace(/(\d)(masodperc|mp|sec|s)\.?$/,"$1").replace(/\.$/,"");
+
+function fieldForm(box,step,id,complete){
+  const form=el("form","form"), fb=fbox(); let misses=0, over=false;
+  const rows=step.fields.map(f=>{
+    const row=el("div","field"), lab=el("label","",f.label), inp=el("input","");
+    inp.type="text"; inp.inputMode=f.mode||"text"; inp.autocomplete="off"; inp.setAttribute("autocapitalize","off"); inp.setAttribute("autocorrect","off"); inp.spellcheck=false;
+    lab.appendChild(inp); lab.className=""; lab.style.display="contents"; row.appendChild(lab); form.appendChild(row); return {f,inp};
+  });
+  const check=el("button","btn","Ellenőrzés"); check.type="submit"; form.appendChild(check);
+  const sol=el("button","btn alt","Mutasd a megoldást"); sol.hidden=true; form.appendChild(sol);
+  const done=(msg,type)=>{ over=true; rows.forEach(r=>r.inp.disabled=true); check.disabled=true; sol.hidden=true; say(fb,type,msg); complete(); };
+  const verdict=({f,inp})=>{ const v=norm(inp.value); if(typeof f.accept==="function") return f.accept(v); if(f.accept.includes(v)) return true; return (f.wrong&&f.wrong[v])||""; };
+  form.onsubmit=e=>{
+    e.preventDefault(); if(over) return;
+    if(rows.some(r=>!r.inp.value.trim())){ say(fb,"info","Töltsd ki az összes mezőt."); return; }
+    const res=rows.map(verdict);
+    rows.forEach((r,i)=>r.inp.className=res[i]===true?"good":"bad");
+    const bad=res.findIndex(x=>x!==true);
+    if(bad<0){ record(id,misses===0,true); done("<b>Helyes.</b> "+step.why,"ok"); return; }
+    misses++; record(id,false,true);
+    let msg="<b>Még nem jó.</b> "+(res[bad]||"Ellenőrizd a pirossal jelölt mezőt.");
+    if(misses>=2){ const h=rows[bad].f.hint; if(h) msg+="<br><b>Segítség:</b> "+h; }
+    say(fb,"no",msg); if(misses>=3) sol.hidden=false;
+  };
+  sol.onclick=()=>{ rows.forEach(r=>{ if(typeof r.f.accept!=="function") r.inp.value=r.f.accept[0].replace("synack","SYN-ACK").replace(/^(syn|ack)$/,m=>m.toUpperCase()); else r.inp.value="192.168.10.12"; r.inp.className=""; }); done("<b>A megoldás:</b> "+step.why,"info"); };
+  box.append(form,fb);
+}
+
+Object.assign(RENDER,{
+ input(box,step,id,complete){ box.appendChild(el("p","",step.q)); fieldForm(box,step,id,complete); },
+ hot(box,step,id,complete,figEl){
+  box.insertBefore(el("p","",step.q),figEl);
+  const fb=fbox(); let first=true, solved=false;
+  figEl.querySelectorAll(".hot").forEach(g=>{
+    const pick=()=>{
+      if(solved) return; const k=g.dataset.h, ok=[].concat(step.right).includes(k);
+      if(first){ record(id,ok,true); first=false; }
+      if(ok){ solved=true; g.classList.add("right"); say(fb,"ok","<b>Helyes.</b> "+step.why); complete(); }
+      else { g.classList.add("wrong"); say(fb,"no","<b>Nem ez az.</b> "+step.wrong[k]); }
+    };
+    g.addEventListener("click",pick);
+    g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } });
+  });
+  box.appendChild(fb);
+ },
+ bits(box,step,id,complete){
+  box.appendChild(el("p","",step.q));
+  const task=fbox(), holder=el("div",""), fb=fbox(), check=el("button","btn","Ellenőrzés"); let n=0, misses=0;
+  const start=()=>{ holder.innerHTML=bitrow(); say(task,"info",`<b>${n+1}. szám (${step.targets.length}-ből):</b> állítsd be ezt: <b>${step.targets[n]}</b>`); };
+  check.onclick=()=>{
+    const v=+holder.querySelector(".bitsum b").textContent, t=step.targets[n];
+    if(v===t){ n++; if(n<step.targets.length){ say(fb,"ok","<b>Helyes.</b> Jöhet a következő."); start(); }
+      else { record(id,misses===0,true); check.disabled=true; say(fb,"ok","<b>Helyes.</b> "+step.why); complete(); } }
+    else { misses++; record(id,false,true); say(fb,"no",`<b>Ez most ${v}.</b> ${v<t?"Még kevés":"Már sok"}: a cél ${t}. Kezdd a legnagyobb helyiértékkel.`); }
+  };
+  box.append(task,holder,check,fb); start();
+ },
+ term(box,step,id,complete){
+  box.appendChild(el("p","",step.q));
+  const cli=el("div","cli"), out=el("div","out"), form=el("form",""), inp=el("input",""), run=el("button","btn","Futtatás"), after=el("div","");
+  inp.type="text"; inp.autocomplete="off"; inp.setAttribute("autocapitalize","off"); inp.setAttribute("autocorrect","off"); inp.spellcheck=false; inp.setAttribute("aria-label","Parancs"); inp.placeholder="parancs…";
+  run.type="submit"; out.textContent="Parancssor (szimuláció)\n";
+  const list=el("div","cmdlist"); list.textContent="Használható parancsok: "+Object.keys(step.cmds).join("  |  ");
+  form.append(el("span","","C:\\&gt;"),inp,run); cli.append(out,form,list);
+  const ran=new Set(); let shown=false;
+  form.onsubmit=e=>{
+    e.preventDefault(); const c=inp.value.trim().toLowerCase().replace(/\s+/g," "); if(!c) return;
+    const known=Object.prototype.hasOwnProperty.call(step.cmds,c);
+    out.textContent+="\nC:\\>"+c+"\n"+(known?step.cmds[c]:"Ismeretlen parancs. Használható: "+Object.keys(step.cmds).join(", "))+"\n";
+    out.scrollTop=out.scrollHeight; inp.value=""; if(known) ran.add(c);
+    const rest=step.need.filter(n=>!ran.has(n)); if(known&&!shown&&rest.length){ out.textContent+="\nMég futtasd: "+rest.join(",  ")+"\n"; out.scrollTop=out.scrollHeight; }
+    if(!shown&&step.need.every(n=>ran.has(n))){ shown=true;
+      if(step.fields) fieldForm(after,step,id,complete);
+      else question(after,{q:"<b>Mi a hiba?</b>",right:step.right,wrong:step.wrong,why:step.why},id,complete);
+    }
+  };
+  box.append(cli,after);
+ }
+});
+
+/* ---------- kezdőlap ---------- */
+function home(){
+  main.appendChild(el("section","panel",`<h2>Számítógép-hálózatok, internet és web</h2>
+   <p>Interaktív gyakorlat középiskolásoknak, <b>két 35 perces órára</b>. Az elmélet az <b>Elmélet</b> gombbal bármikor megnyitható, feladat közben is. A szaggatott aláhúzású fogalmakra koppintva megjelenik a magyarázatuk.</p>
+   <p>Az értékelésben az első próbálkozás számít, de minden feladatot meg lehet oldani többször is.</p>`));
+  const wrap=el("div","choose");
+  LESSONS.forEach((L,l)=>{
+    const started=S.max[l]>l*3||Object.keys(S.res).some(k=>lessonOf(+k.split(".")[0])===l);
+    const c=el("div","lesson",`<h3>${l+1}. óra: ${L.title}</h3><p>${L.goal}</p>`);
+    const b=el("button","btn",started?"Folytatás":`A ${l+1}. óra indítása`.replace("A 1.","Az 1."));
+    b.onclick=()=> S.max[l]===END(l)?goEnd(l):go(S.max[l],0);
+    c.appendChild(b); wrap.appendChild(c);
+  });
+  main.appendChild(wrap);
+}
+
+/* ---------- óra lezárása ---------- */
+function finish(l){
+  const res=Object.entries(S.res).filter(([k])=>lessonOf(+k.split(".")[0])===l);
+  const per=[0,1,2].map(i=>{ const r=res.filter(([k])=>+k.split(".")[0]===l*3+i);
+    const total=STATIONS[l*3+i].steps.reduce((n,s)=>n+(s.type==="learn"?0:s.type==="sort"?s.items.length:1),0);
+    return [STATIONS[l*3+i].name, r.filter(([,v])=>v.ok).length, total]; });
+  const ok=per.reduce((a,b)=>a+b[1],0), all=per.reduce((a,b)=>a+b[2],0);
+  const box=el("section","panel",`<h2>${l+1}. óra lezárása: ${LESSONS[l].title}</h2><div class="score">${Math.round(100*ok/all)}%</div>
+    <p>${ok} / ${all} feladatelem volt helyes elsőre.${res.length<all?" A ki nem töltött elemek is beleszámítanak.":""}</p>
+    <p class="noprint"><label>Név és osztály:<br><input class="name" id="name"></label></p><p class="printonly" id="pname"></p>
+    ${table(["Rész","Elsőre helyes"],per.map(p=>[p[0],`${p[1]} / ${p[2]}`]))}`);
+  main.appendChild(box);
+  const inp=box.querySelector("#name"), pn=box.querySelector("#pname");
+  inp.value=S.name; pn.textContent="Név és osztály: "+S.name;
+  inp.oninput=()=>{ S.name=inp.value; pn.textContent="Név és osztály: "+S.name; save(); };
+
+  const wrong=res.filter(([,v])=>!v.ok&&v.review&&!v.fixed);
+  const rep=el("section","panel noprint",`<h2>Hibák átismétlése</h2>`);
+  if(!wrong.length) rep.appendChild(el("p","","Nincs átismételendő kérdés."));
+  else {
+    rep.appendChild(el("p","",`Hátralévő kérdések: ${wrong.length}.`));
+    const [k,v]=wrong[0], area=el("div",""), more=el("button","btn","Következő kérdés");
+    more.hidden=true; more.onclick=()=>render();
+    const fixed=()=>{ v.fixed=true; save(); more.hidden=false; };
+    const [ks,kp]=k.split(".").map(Number), src=STATIONS[ks].steps[kp];
+    if(v.review===true){ area.appendChild(el("h3","",src.title)); mount(area,src,k,fixed); }
+    else { if(src.fig){ const f=el("div","fig"); f.innerHTML=src.fig; area.appendChild(f); } question(area,Object.assign({review:v.review},v.review),k,fixed); }
+    rep.append(area,more);
+  }
+  main.appendChild(rep);
+
+  main.appendChild(el("section","panel",`<h2>Vázlat a füzetbe</h2>${
+    Object.values(TH).filter(t=>t.l===l).map(t=>`<h4>${t.title}</h4><ul>${t.key.map(x=>`<li>${x}</li>`).join("")}</ul>`).join("")}`));
+  const nav=el("div","nav"), p=el("button","btn","Nyomtatás / mentés PDF-be"), h=el("button","btn alt","Kezdőlap");
+  p.onclick=()=>window.print(); h.onclick=goHome; nav.append(h,p); main.appendChild(nav);
+}
+
+/* ---------- indítás ---------- */
+$("#homeBtn").onclick=goHome;
+const dlg=$("#dlg");
+$("#resetBtn").onclick=()=>dlg.showModal();
+$("#no").onclick=()=>dlg.close();
+$("#yes").onclick=()=>{ S=fresh(); dlg.close(); show(); };
+buildTheory();
+setTheory(window.matchMedia("(min-width:1000px)").matches);
+render();
+</script>
+</body>
+</html>
