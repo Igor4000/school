@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spektar vodonika — virtuelna laboratorija</title>
+<style>
+:root{
+  --bg:#f8f4f6; --surface:#fffdfe; --surface2:#fbf5f8; --ink:#2a2520; --muted:#7b7267;
+  --line:#ebdde4; --line2:#dac6d1;
+  --accent:#a33a6b; --accent-soft:#f9e3ee; --accent-ink:#7a2550;
+  --blue:#2f6f9f; --blue-soft:#e2eef7; --blue-ink:#1d4e74;
+  --ok:#3f7d4f; --ok-soft:#e5f0e4; --bad:#b4453c; --bad-soft:#fae7e3; --warn:#b5842a; --warn-soft:#fbf0d9;
+  --stage:#171a21; --stage2:#0f1217; --stage-line:#2b313d; --stage-ink:#e9eef5; --stage-muted:#9aa6b6;
+  --glow:#ffb257; --elec:#7fd4ff; --uv:#b79cff;
+  --r:16px; --r2:10px; --shadow:0 1px 2px rgba(42,37,32,.06), 0 6px 18px rgba(42,37,32,.06);
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+  font-size:16px; line-height:1.5;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+}
+h1,h2,h3{line-height:1.25;margin:0 0 .4em}
+h1{font-size:1.45rem;letter-spacing:-.01em}
+h2{font-size:1.15rem}
+h3{font-size:1rem}
+p{margin:0 0 .7em}
+.num{font-variant-numeric:tabular-nums}
+table,input,output,.read,.chip,.pill{font-variant-numeric:tabular-nums}
+a{color:var(--blue-ink)}
+small{font-size:.82rem}
+
+/* ---------- layout ---------- */
+.topbar{
+  position:sticky; top:0; z-index:40; background:rgba(255,253,249,.94); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line); padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
+}
+.topbar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lesson-badge{
+  display:inline-flex;align-items:center;gap:7px;background:var(--accent-soft);color:var(--accent-ink);
+  border:1px solid #eccfb7;border-radius:999px;padding:5px 11px;font-weight:650;font-size:.86rem;white-space:nowrap
+}
+.place-badge{
+  display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:.78rem;
+  border:1px solid var(--line2);background:var(--surface2);color:var(--muted);white-space:nowrap
+}
+.place-badge.home{background:#eef0fb;border-color:#d4d8f2;color:#4a4f86}
+.topbar-title{font-weight:700;font-size:.95rem;margin-right:auto}
+.prog{display:flex;gap:4px;width:100%;max-width:260px}
+.prog span{height:6px;flex:1;background:var(--line);border-radius:999px;overflow:hidden}
+.prog span i{display:block;height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .4s ease}
+.prog span.done i{width:100%}
+.prog span.cur i{width:45%}
+
+.wrap{max-width:1180px;margin:0 auto;padding:16px 14px 40px;display:block}
+.side{display:none}
+@media (min-width:1000px){
+  .wrap{display:grid;grid-template-columns:238px 1fr;gap:26px;align-items:start}
+  .side{display:block;position:sticky;top:84px}
+}
+.side .grp{margin-bottom:14px}
+.side .grp-h{font-size:.73rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 6px 10px}
+.side .grp.home .grp-h{color:#4a4f86}
+.navbtn{
+  display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:1px solid transparent;
+  border-radius:var(--r2);padding:10px 11px;font:inherit;color:var(--ink);cursor:pointer;min-height:44px
+}
+.navbtn:hover{background:var(--surface)}
+.navbtn.active{background:var(--surface);border-color:var(--line2);box-shadow:var(--shadow);font-weight:650}
+.navbtn .dot{width:9px;height:9px;border-radius:50%;background:var(--line2);flex:none}
+.navbtn.active .dot{background:var(--accent)}
+.navbtn.ok .dot{background:var(--ok)}
+.navbtn small{display:block;color:var(--muted);font-size:.74rem;font-weight:400}
+
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(255,253,249,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px
+}
+@media (min-width:1000px){.tabbar{display:none} body{padding-bottom:20px}}
+.tabbar button{
+  flex:1;min-height:52px;background:transparent;border:0;border-radius:12px;font:inherit;font-size:.72rem;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:4px 2px
+}
+.tabbar button b{font-size:.78rem;font-weight:650}
+.tabbar button.active{background:var(--accent-soft);color:var(--accent-ink)}
+.tabbar button.ok::after{content:"✓";position:absolute;margin:-26px 0 0 26px;font-size:.7rem;color:var(--ok)}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin:0 0 14px}
+.card.tight{padding:13px}
+.card-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.card-h h2,.card-h h3{margin:0}
+.hero{
+  background:linear-gradient(170deg,#fffdfe,#f7e8f0 85%);border:1px solid #ecd8e3;border-radius:var(--r);
+  padding:18px;margin-bottom:14px;box-shadow:var(--shadow)
+}
+.hero .kicker{font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.hero-grid{display:grid;gap:16px}
+@media (min-width:720px){.hero-grid{grid-template-columns:1.1fr .9fr;align-items:center}}
+.law{
+  background:var(--surface);border:1px dashed var(--line2);border-radius:var(--r2);padding:12px 14px;margin:10px 0 0;
+  text-align:center;font-size:1.05rem
+}
+.law .lbl{display:block;font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:700}
+figure{margin:0}
+figcaption{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+.goal{background:var(--surface2);border:1px solid var(--line2);border-left:4px solid var(--accent);border-radius:var(--r2);padding:13px 15px;margin:0 0 14px}
+.goal.home{border-left-color:#5a5fa0;background:#f4f5fd;border-color:#dfe2f6}
+.goal h3{margin:0 0 4px;font-size:1rem}
+.goal .meta{font-size:.78rem;color:var(--muted);margin-bottom:8px}
+.goal ul{list-style:none;margin:8px 0 0;padding:0}
+.goal li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:.9rem;color:var(--muted)}
+.goal li b{font-weight:600}
+.goal li .bx{
+  width:19px;height:19px;border:1.5px solid var(--line2);border-radius:5px;flex:none;margin-top:2px;
+  display:flex;align-items:center;justify-content:center;font-size:.72rem;color:transparent;background:var(--surface)
+}
+.goal li.done{color:var(--ink)}
+.goal li.done .bx{background:var(--ok);border-color:var(--ok);color:#fff}
+.goal li.done .bx::after{content:"✓"}
+
+/* ---------- buttons ---------- */
+.btn{
+  -webkit-appearance:none;appearance:none;border:1px solid var(--line2);background:var(--surface);color:var(--ink);
+  font:inherit;font-weight:600;border-radius:12px;padding:11px 15px;min-height:44px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .08s ease, background .15s ease
+}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{background:var(--bad-soft);border-color:#ecc6c0;color:var(--bad)}
+.btn.xl{font-size:1.05rem;padding:15px 22px;min-height:56px;border-radius:14px}
+.btn.wide{width:100%}
+.btn.sm{padding:7px 11px;min-height:38px;font-size:.86rem;border-radius:10px}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap}
+.btn-row.right{justify-content:flex-end}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:8px}
+
+/* ---------- bits ---------- */
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:.8rem;border:1px solid var(--line2);background:var(--surface2);color:var(--muted)}
+.pill.ok{background:var(--ok-soft);border-color:#cde0cb;color:var(--ok)}
+.pill.bad{background:var(--bad-soft);border-color:#ecc6c0;color:var(--bad)}
+.pill.warn{background:var(--warn-soft);border-color:#ecdcb4;color:var(--warn)}
+.pill.blue{background:var(--blue-soft);border-color:#c9dcec;color:var(--blue-ink)}
+.banner{display:flex;gap:10px;align-items:flex-start;background:var(--blue-soft);border:1px solid #c9dcec;border-radius:var(--r2);padding:11px 13px;margin:12px 0;font-size:.9rem;color:var(--blue-ink)}
+.banner.warn{background:var(--warn-soft);border-color:#ecdcb4;color:#7a5712}
+.banner.ok{background:var(--ok-soft);border-color:#cde0cb;color:#2f6040}
+.banner b{font-weight:700}
+.banner .ic{flex:none;font-size:1.05rem;line-height:1.3}
+.why{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px;font-size:.87rem;color:var(--muted);margin:8px 0 0}
+.why b{color:var(--accent-ink)}
+.note{font-size:.84rem;color:var(--muted)}
+.hr{height:1px;background:var(--line);margin:16px 0;border:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0}
+.chip{display:inline-flex;align-items:center;gap:7px;background:var(--blue-soft);border:1px solid #c9dcec;color:var(--blue-ink);border-radius:999px;padding:5px 7px 5px 11px;font-size:.84rem;font-weight:600}
+.chip button{border:0;background:#cfe0ee;color:var(--blue-ink);width:22px;height:22px;border-radius:50%;cursor:pointer;font:inherit;line-height:1;display:flex;align-items:center;justify-content:center}
+.seg{display:inline-flex;background:var(--surface2);border:1px solid var(--line2);border-radius:999px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;font:inherit;font-size:.86rem;font-weight:600;color:var(--muted);padding:7px 13px;border-radius:999px;cursor:pointer;min-height:38px}
+.seg button.sel{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+/* ---------- forms ---------- */
+label.f{display:block;margin:0 0 12px}
+label.f > span{display:block;font-size:.84rem;font-weight:600;margin-bottom:5px}
+label.f small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+input[type=text],input[type=number],input[type=date],textarea{
+  width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line2);border-radius:var(--r2);
+  background:var(--surface);color:var(--ink);min-height:44px
+}
+textarea{min-height:150px;resize:vertical;line-height:1.55}
+input.ok,textarea.ok{border-color:var(--ok);background:var(--ok-soft)}
+input.bad{border-color:var(--bad);background:var(--bad-soft)}
+.grid2{display:grid;gap:12px}
+@media (min-width:620px){.grid2{grid-template-columns:1fr 1fr}.grid2 .span{grid-column:1/-1}}
+.slider{width:100%;-webkit-appearance:none;appearance:none;height:40px;background:transparent;cursor:pointer}
+.slider::-webkit-slider-runnable-track{height:8px;background:var(--line);border-radius:999px}
+.slider::-moz-range-track{height:8px;background:var(--line);border-radius:999px}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);margin-top:-10px}
+.slider::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--accent);border:3px solid #fff}
+.slider.blue::-webkit-slider-thumb{background:var(--blue)}
+.slider.blue::-moz-range-thumb{background:var(--blue)}
+.srow{display:flex;justify-content:space-between;align-items:baseline;font-size:.84rem;font-weight:600}
+.srow .v{color:var(--accent-ink);font-weight:700}
+.vcards{display:grid;gap:10px;margin:4px 0 0}
+@media (min-width:620px){.vcards{grid-template-columns:1fr 1fr}}
+.vcard{text-align:left;background:var(--surface);border:1.5px solid var(--line2);border-radius:var(--r2);padding:12px;cursor:pointer;font:inherit}
+.vcard b{display:block;margin-bottom:2px}
+.vcard small{color:var(--muted)}
+.vcard.sel{border-color:var(--accent);background:var(--accent-soft)}
+
+/* ---------- stage ---------- */
+.stage{
+  background:linear-gradient(165deg,var(--stage),var(--stage2));border:1px solid var(--stage-line);border-radius:var(--r);
+  padding:14px;color:var(--stage-ink);margin:0 0 14px;box-shadow:var(--shadow)
+}
+.stage svg{display:block;width:100%;height:auto}
+.reads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.reads>*{min-width:0}
+.two>*{min-width:0}
+.grid2>*{min-width:0}
+.statgrid>*{min-width:0}
+.read .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read .k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:620px){.reads{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.read{background:rgba(255,255,255,.055);border:1px solid var(--stage-line);border-radius:var(--r2);padding:10px 12px}
+.read .k{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--stage-muted);font-weight:700}
+.read .v{font-size:1.7rem;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.read .v small{font-size:.8rem;font-weight:600;color:var(--stage-muted)}
+.read.hi .v{color:var(--glow)}
+.read.blue .v{color:var(--elec)}
+.trend{font-size:.8rem;color:var(--stage-muted);margin-top:2px;min-height:1.2em}
+.trend.minim{color:var(--glow);font-weight:700}
+@media (min-width:1000px){.stage.sticky{position:sticky;top:84px}}
+.two{display:grid;gap:14px}
+@media (min-width:1000px){.two{grid-template-columns:1.05fr .95fr;align-items:start}}
+
+.ctrlbar{
+  position:fixed;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:35;
+  background:rgba(255,253,249,.97);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:14px;
+  padding:10px;box-shadow:0 -2px 16px rgba(42,37,32,.16);margin:0
+}
+body.measuring{padding-bottom:calc(300px + env(safe-area-inset-bottom))}
+@media (min-width:1000px){
+  .ctrlbar{position:static;left:auto;right:auto;bottom:auto;margin:0 0 14px;box-shadow:var(--shadow)}
+  body.measuring{padding-bottom:20px}
+}
+@media (max-width:559px){
+  .reads{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .read{padding:8px 9px}
+  .read .k{font-size:.62rem;letter-spacing:.03em}
+  .read .v{font-size:1.25rem}
+  .read .v small{font-size:.68rem}
+  .trend{font-size:.68rem}
+}
+.ctrlbar .mini{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+.ctrlbar .mr{font-size:.92rem;font-weight:700;color:var(--ink);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctrlbar .mr i{font-style:normal;color:var(--muted);font-weight:600}
+.ctrlbar .mr b{color:var(--accent-ink)}
+.ctrlbar .seg button{padding:6px 11px;min-height:34px;font-size:.82rem}
+@media (min-width:1000px){.ctrlbar .mr{display:none}}
+.ctrlbar .line1{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.ctrlbar .line1 .btn{flex:1}
+.fine{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.fine .btn{flex:1;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:.8rem;padding:7px 4px}
+
+canvas{display:block;width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r2)}
+
+/* ---------- table ---------- */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+table{border-collapse:collapse;width:100%;min-width:430px;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right}
+th{font-size:.78rem;color:var(--muted);font-weight:700;text-align:right;white-space:nowrap;vertical-align:bottom}
+th:first-child,td:first-child{text-align:center;width:46px}
+tbody tr.excl{opacity:.55}
+td input{min-height:40px;padding:7px 8px;text-align:right;border-style:dashed}
+td input.ok{border-style:solid}
+tfoot td{font-weight:700;border-top:2px solid var(--line2)}
+.cnt{font-size:.84rem;font-weight:700}
+
+/* ---------- fractions ---------- */
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .22em}
+.frac>span{padding:0 .3em}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding-bottom:.08em}
+.frac>span:last-child{padding-top:.08em}
+
+/* ---------- steps / excel ---------- */
+.step{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .n{flex:none;width:27px;height:27px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.step .b{flex:1;min-width:0}
+.step .b b{display:block;margin-bottom:2px}
+.step .b .z{font-size:.86rem;color:var(--muted);margin-top:5px;padding-left:9px;border-left:2px solid var(--line2)}
+.step .b .z i{font-style:normal;color:var(--accent-ink);font-weight:700}
+.excel{background:#f1f7f1;border:1px solid #cfe2cf;border-radius:var(--r);padding:16px;margin:14px 0}
+.excel h3{color:#2f6040}
+.calcrow{display:grid;gap:10px;align-items:end;margin:0 0 6px}
+@media (min-width:620px){.calcrow{grid-template-columns:1fr auto}}
+.res{background:var(--accent-soft);border:1px solid #eccfb7;border-radius:var(--r2);padding:14px;text-align:center;margin:12px 0}
+.res .k{font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--accent-ink);font-weight:700}
+.res .v{font-size:1.5rem;font-weight:700}
+
+/* ---------- modal / toast ---------- */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(32,28,24,.44);padding:0}
+.modal.open{display:flex}
+.modal .box{background:var(--surface);border-radius:18px 18px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:580px;max-height:88vh;overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+@media (min-width:620px){.modal{align-items:center;padding:20px}.modal .box{border-radius:18px;padding-bottom:20px}}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;background:#2a2520;color:#fff;padding:11px 16px;border-radius:12px;font-size:.9rem;font-weight:600;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+@media (min-width:1000px){#toast{bottom:28px}}
+.view{display:none}
+.view.active{display:block}
+.empty{text-align:center;padding:26px 14px;color:var(--muted)}
+.empty .big{font-size:1.9rem;margin-bottom:6px}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* ---------- serije merenja ---------- */
+.serbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px}
+.serbar>*{min-width:0;overflow:hidden}
+.sertab{background:var(--surface);border:1.5px solid var(--line2);border-radius:var(--r2);padding:9px 8px;text-align:left;font:inherit;cursor:pointer;min-height:58px}
+.sertab b{display:block;font-size:.84rem}
+.sertab small{display:block;color:var(--muted);font-size:.72rem;line-height:1.3}
+.sertab.sel{border-color:var(--blue);background:var(--blue-soft)}
+.sertab.full{border-color:var(--ok);background:var(--ok-soft)}
+.sertab.lock{opacity:.55}
+.gate{background:var(--warn-soft);border:1px solid #ecdcb4;border-radius:var(--r2);padding:13px;margin:0 0 12px}
+.gate h3{margin:0 0 6px;font-size:.98rem;color:#7a5712}
+.bigtime{font-size:2rem;font-weight:700;text-align:center;margin:8px 0;color:#7a5712}
+.statgrid{display:grid;gap:10px}
+@media (min-width:620px){.statgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.statbox{background:var(--surface2);border:1px solid var(--line2);border-radius:var(--r2);padding:10px 12px}
+.statbox .k{font-size:.76rem;color:var(--muted);font-weight:700}
+.statbox input{margin-top:5px}
+.mini-ex{background:var(--blue-soft);border:1px solid #c9dcec;border-radius:var(--r2);padding:9px 11px;font-size:.85rem;color:var(--blue-ink);margin:8px 0 0}
+table.t3 th:first-child,table.t3 td:first-child{width:38px}
+.sub{font-size:.8rem;color:var(--muted);font-weight:400}
+.io{background:#f2f6fa;border:1px solid #cfe0ee}
+.io h3{color:var(--blue-ink)}
+.iolabel{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.iofile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.okmark{color:var(--ok);font-weight:700}
+.badmark{color:var(--bad);font-weight:700}
+.quiz{background:#fbf5f8;border-color:#ecd8e3}
+.qblock{border-top:1px solid var(--line);padding:12px 0 2px;margin-top:10px}
+.qblock:first-of-type{border-top:0}
+.qq{font-weight:650;margin:0 0 9px}
+.qopt{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:var(--surface);
+  border:1.5px solid var(--line2);border-radius:var(--r2);padding:10px 12px;margin:0 0 7px;font:inherit;
+  cursor:pointer;min-height:44px;line-height:1.4}
+.qopt:hover{border-color:var(--accent)}
+.qopt .ql{flex:none;width:22px;height:22px;border-radius:50%;background:var(--surface2);border:1px solid var(--line2);
+  display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--muted);margin-top:1px}
+.qopt.qok{border-color:var(--ok);background:var(--ok-soft)}
+.qopt.qok .ql{background:var(--ok);border-color:var(--ok);color:#fff}
+.qopt.qbad{border-color:var(--bad);background:var(--bad-soft)}
+.qopt.qbad .ql{background:var(--bad);border-color:var(--bad);color:#fff}
+.qopt.qsol{border-color:var(--ok);border-style:dashed}
+.qfb{border-radius:var(--r2);padding:10px 12px;font-size:.89rem;margin:4px 0 2px}
+.qfb.good{background:var(--ok-soft);color:#2f6040;border:1px solid #cde0cb}
+.qfb.bad{background:var(--warn-soft);color:#7a5712;border:1px solid #ecdcb4}
+
+.view-strip{position:relative;height:96px;background:#07080c;border:1px solid #2b313d;border-radius:10px;overflow:hidden;margin-top:10px}
+.view-strip .ln{position:absolute;top:8px;bottom:8px;width:3px;border-radius:2px}
+.view-strip .cross{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.55)}
+.view-strip .cross::before,.view-strip .cross::after{content:"";position:absolute;left:-6px;width:13px;height:1px;background:rgba(255,255,255,.55)}
+.view-strip .cross::before{top:16px}.view-strip .cross::after{bottom:16px}
+.view-strip .deg{position:absolute;bottom:3px;font-size:9px;color:#8b94a6;transform:translateX(-50%)}
+.linechips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;
+  padding:3px 9px;font-size:.78rem;background:var(--surface2)}
+.lchip i{width:10px;height:10px;border-radius:50%;display:block}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-in">
+    <span class="lesson-badge" id="lessonBadge">Čas 1 / 3</span>
+    <span class="place-badge" id="placeBadge">u školi</span>
+    <span class="topbar-title" id="lessonTitle">Merenje</span>
+    <div class="prog" id="prog" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <nav class="side" aria-label="Koraci vežbe">
+    <div class="grp">
+      <p class="grp-h">Čas 1 · u školi</p>
+      <button class="navbtn" data-go="priprema"><span class="dot"></span><span>Priprema<small>rešetka i nula skale</small></span></button>
+      <button class="navbtn" data-go="merenje"><span class="dot"></span><span>Merenje<small>četiri serije · 16 uglova</small></span></button>
+    </div>
+    <div class="grp">
+      <p class="grp-h">Čas 2 · u školi</p>
+      <button class="navbtn" data-go="obrada1"><span class="dot"></span><span>Obrada I<small>uglovi → λ → talasni brojevi</small></span></button>
+    </div>
+    <div class="grp home">
+      <p class="grp-h">Čas 3 · u školi</p>
+      <button class="navbtn" data-go="obrada2"><span class="dot"></span><span>Obrada II<small>grafik i nagib → R ± Δ</small></span></button>
+      <button class="navbtn" data-go="zakljucak"><span class="dot"></span><span>Zaključak<small>rezime i tekst</small></span></button>
+    </div>
+    <p class="note" style="margin:14px 10px 0">Podaci se čuvaju samo na ovom uređaju.</p>
+  </nav>
+
+  <main>
+  <!-- ================= PRIPREMA ================= -->
+  <section class="view" id="v-priprema" aria-labelledby="h-priprema">
+    <div class="hero">
+      <div class="hero-grid">
+        <div>
+          <p class="kicker">Virtuelna laboratorija · IV razred gimnazije</p>
+          <h1 id="h-priprema">Spektar vodonika i Ridbergova konstanta</h1>
+          <p class="note" style="margin-bottom:0">Vodonikova cev ne svetli belo nego daje <b>nekoliko oštrih linija</b>.
+          Difrakcionom rešetkom im izmeriš uglove, iz uglova dobiješ talasne dužine, a iz talasnih dužina — konstantu
+          koju je Ridberg izveo iz merenja, a Bor izračunao iz teorije.</p>
+          <div class="law">
+            <span class="lbl">Zakoni koje spajamo</span>
+            <div style="margin-bottom:8px"><span class="num">d · sin θ = m · λ&nbsp;&nbsp;⟹&nbsp;&nbsp; λ =</span>
+              <span class="frac"><span>d · sin θ</span><span>m</span></span></div>
+            <div><span class="frac"><span>1</span><span>λ</span></span>
+              <span class="num">= R ·</span>
+              <span class="frac"><span>1</span><span>2<sup>2</sup></span></span>
+              <span class="num">−</span>
+              <span class="frac"><span>1</span><span>m<sup>2</sup></span></span>
+              <span class="num">&nbsp;&nbsp;(Balmerova serija, n = 2)</span></div>
+            <div class="note" style="margin-top:8px">Prva je uslov za difrakcionu rešetku, druga Ridbergova formula iz
+            skripte. Ako talasni broj <b>1/λ</b> naneseš u zavisnosti od <b>(1/4 − 1/m²)</b>, nagib prave je baš <b>R</b>.</div>
+          </div>
+        </div>
+        <figure>
+          <svg viewBox="0 0 300 200" role="img" aria-label="Spektroskop: cev, kolimator, rešetka i durbin">
+            <rect x="10" y="84" width="34" height="32" rx="6" fill="#d98fb5" stroke="#a33a6b"/>
+            <text x="27" y="130" font-size="9" fill="#7b6a73" text-anchor="middle">H₂ cev</text>
+            <rect x="48" y="92" width="70" height="16" rx="4" fill="#efe6eb" stroke="#dac6d1"/>
+            <text x="83" y="86" font-size="9" fill="#7b6a73" text-anchor="middle">kolimator</text>
+            <g transform="translate(140,100)">
+              <rect x="-4" y="-26" width="8" height="52" rx="2" fill="#a33a6b"/>
+              <text x="0" y="40" font-size="9" fill="#7b6a73" text-anchor="middle">rešetka</text>
+            </g>
+            <g stroke-width="2" fill="none">
+              <line x1="144" y1="100" x2="268" y2="100" stroke="#cbbfc6"/>
+              <line x1="144" y1="100" x2="258" y2="58" stroke="#e05b5b"/>
+              <line x1="144" y1="100" x2="248" y2="48" stroke="#5bc8e0"/>
+              <line x1="144" y1="100" x2="258" y2="142" stroke="#e05b5b"/>
+              <line x1="144" y1="100" x2="248" y2="152" stroke="#5bc8e0"/>
+            </g>
+            <g transform="translate(252,56) rotate(-20)">
+              <rect x="-26" y="-7" width="52" height="14" rx="4" fill="#efe6eb" stroke="#dac6d1"/>
+            </g>
+            <text x="276" y="48" font-size="9" fill="#7b6a73" text-anchor="end">durbin</text>
+            <path d="M144 100 m 46 0 a 46 46 0 0 0 -8 -26" fill="none" stroke="#a33a6b" stroke-dasharray="3 3"/>
+            <text x="196" y="88" font-size="10" fill="#a33a6b">θ</text>
+          </svg>
+          <figcaption>Durbin se okreće oko rešetke. Svaka linija se vidi pod svojim uglom — i levo i desno od
+          pravca upadnog snopa, i to u više redova.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="goal">
+      <h3>Cilj 1. časa — Merenje <span class="pill">u školi</span></h3>
+      <p class="meta">~45 min (procena: 35–45 min samostalnog rada, sa zadacima) · ishod: 16 uglova u četiri serije, zapisanih u svesci</p>
+      <p style="margin:0">Četiri Balmerove linije meriš <b>i levo i desno</b> od centra, i to u <b>prvom i drugom
+      redu</b> — ukupno 16 uglova.</p>
+      <ul id="ck1">
+        <li data-ck="inp"><span class="bx"></span><span>konstanta rešetke i nula skale</span></li>
+        <li data-ck="start"><span class="bx"></span><span>cev uključena</span></li>
+        <li data-ck="s1"><span class="bx"></span><span>serija 1 — 1. red levo (4)</span></li>
+        <li data-ck="s2"><span class="bx"></span><span>serija 2 — 1. red desno (4)</span></li>
+        <li data-ck="s3"><span class="bx"></span><span>serija 3 — 2. red levo (4)</span></li>
+        <li data-ck="s4"><span class="bx"></span><span>serija 4 — 2. red desno (4)</span></li>
+        <li data-ck="qm"><span class="bx"></span><span>provera razumevanja (2 pitanja)</span></li>
+        <li data-ck="l1"><span class="bx"></span><span>sve prepisano u svesku, fajl preuzet i 1. čas završen</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Zašto radimo ovu vežbu</h2></div>
+      <p>Užareni čvrsti predmeti daju sve boje, a razređeni vodonik samo nekoliko oštrih linija. To znači da elektron u atomu ne može imati bilo koju energiju. Iz položaja tih linija dobijaš <b>Ridbergovu konstantu</b>, jednu od najtačnije izmerenih konstanti u fizici.</p>
+      <div class="tscroll"><table><thead><tr><th>Šta merimo</th><th>Čime</th><th>Zašto</th></tr></thead><tbody><tr><td><b>konstantu rešetke d</b></td><td>sa natpisa rešetke</td><td>svaka talasna dužina je d · sin θ : m, pa greška u d menja sve rezultate</td></tr><tr><td><b>nulu skale θ₀</b></td><td>durbinom na direktnom snopu</td><td>pokazuje koliko su svi uglovi pomereni</td></tr><tr><td><b>uglove θ levo i desno</b></td><td>durbinom</td><td>iz njih se dobija λ, a usrednjavanje strana poništava θ₀</td></tr><tr><td><b>prvi i drugi red</b></td><td>durbinom</td><td>dva nezavisna određivanja iste talasne dužine</td></tr><tr><td><b>ponovljene uglove</b></td><td>durbinom</td><td>pokazuju koliko tačno umeš da namestiš liniju</td></tr></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>1. Tvoji podaci</h2></div>
+      <div class="grid2">
+        <label class="f"><span>Ime i prezime</span><input type="text" id="sName" autocomplete="name" placeholder="npr. Ana Marković"></label>
+        <label class="f"><span>Grupa / odeljenje</span><input type="text" id="sGroup" placeholder="npr. IV-2"></label>
+        <label class="f span"><span>Datum</span><input type="date" id="sDate"></label>
+      </div>
+      <p class="note">Po imenu i grupi aparatura dobija svoje male nesavršenosti — tvoji podaci nisu identični podacima suseda.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>2. Podešavanje</h2></div>
+      <label class="f" style="margin-top:4px">
+        <span class="srow"><span>Širina proreza kolimatora</span><span class="v num" id="lblSlit">0,10 mm</span></span>
+        <input type="range" class="slider" id="rSlit" min="0.04" max="0.20" step="0.01" value="0.10" aria-label="Širina proreza">
+        <small>Uži prorez → oštrija linija i tačniji ugao, ali slabija svetlost. Širi prorez → svetlije, ali se centar linije teže pogađa.</small>
+      </label>
+      <label class="f">
+        <span class="srow"><span>Struja kroz cev</span><span class="v num" id="lblCur">6,0 mA</span></span>
+        <input type="range" class="slider blue" id="rCur" min="3" max="9" step="0.5" value="6" aria-label="Struja kroz cev">
+        <small>Jača struja → svetlije linije, ali se cev brže troši. Ne utiče na položaj linija, samo na njihovu vidljivost.</small>
+      </label>
+      <p class="why"><b>Zašto to uopšte biraš:</b> podešavanja menjaju <b>koliko dobro vidiš</b> liniju, ali ne i
+      <b>gde</b> se ona nalazi. Položaj zavisi samo od talasne dužine i rešetke. Deo posla u laboratoriji je naučiti
+      šta sme da se menja, a šta ne.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>3. Ulazna merenja</h2><span class="pill" id="pIn">0 od 2</span></div>
+      <p class="note"><b>Zašto nam treba d:</b> durbin meri samo ugao. Tek poznat razmak zareza pretvara ugao u talasnu dužinu.</p>
+      <p class="note">Na okviru rešetke ugravirano je koliko zareza ima po milimetru. Iz toga izračunaj konstantu
+      rešetke <b>d</b>. Zatim namesti durbin na direktan snop i pročitaj šta skala pokazuje — to je <b>nula skale</b>.</p>
+      <div class="stage" style="margin-top:12px">
+        <svg viewBox="0 0 300 150" role="img" aria-label="Natpis na rešetki i ugao nulte linije">
+          <rect x="6" y="8" width="288" height="60" rx="10" fill="rgba(255,255,255,.05)" stroke="#2b313d"/>
+          <text x="20" y="30" font-size="10" fill="#9aa6b6" letter-spacing="1.2">NATPIS NA REŠETKI</text>
+          <text x="20" y="58" font-size="22" font-weight="700" fill="#f3a7c8" id="gratVal" style="font-variant-numeric:tabular-nums">—</text>
+          <rect x="6" y="80" width="288" height="60" rx="10" fill="rgba(255,255,255,.05)" stroke="#2b313d"/>
+          <text x="20" y="102" font-size="10" fill="#9aa6b6" letter-spacing="1.2">SKALA NA DIREKTNOM SNOPU</text>
+          <text x="20" y="130" font-size="22" font-weight="700" fill="#7fd4ff" id="zeroVal" style="font-variant-numeric:tabular-nums">—</text>
+          <text x="276" y="130" font-size="12" fill="#9aa6b6" text-anchor="end">°</text>
+        </svg>
+      </div>
+      <div class="grid2" style="margin-top:12px">
+        <label class="f"><span>Konstanta rešetke d (nm)<small>d = 1 : N, pa prevedi u nanometre</small></span>
+          <input type="text" inputmode="decimal" id="inD" placeholder="npr. 1666,7"></label>
+        <label class="f"><span>Nula skale θ₀ (°)<small>rezolucija 0,01°</small></span>
+          <input type="text" inputmode="decimal" id="inZero" placeholder="npr. 0,37"></label>
+      </div>
+      <div class="btn-row"><button class="btn blue" id="btnInCheck">Proveri oba</button></div>
+      <p class="why"><b>Šta je nula skale:</b> skala durbina nije savršeno poravnata sa pravcem upadnog snopa, pa su
+      svi uglovi pomereni za isti iznos. Zato ćeš svaku liniju meriti <b>sa obe strane</b> — pri usrednjavanju se taj
+      pomeraj sam potire. Nulu ipak merimo, da bismo znali koliko iznosi i da bismo mogli da proverimo da li se
+      zaista potire.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>4. Kako ćeš meriti</h2><span class="pill">~30 min</span></div>
+      <div class="step"><span class="n">1</span><div class="b"><b>Okreći durbin dok se linija ne nađe na krstu niti</b>
+        <span class="note">Liniju dovodiš tačno na krst da bi svaki ugao bio očitan na isti način. U vidnom polju vidiš boje redom. Najjača je crvena (H<sub>α</sub>), najslabija ljubičasta (H<sub>δ</sub>).</span></div></div>
+      <div class="step"><span class="n">2</span><div class="b"><b>Serije 1 i 2: prvi red, levo pa desno</b>
+        <span class="note">Četiri linije sa svake strane.</span></div></div>
+      <div class="step"><span class="n">3</span><div class="b"><b>Serije 3 i 4: drugi red, levo pa desno</b>
+        <span class="note"><i>Zašto i drugi red:</i> uglovi su tamo veći, pa ista greška očitavanja manje kvari talasnu
+        dužinu. Drugi red je nezavisna provera prvog.</span></div></div>
+      <div class="btn-row" style="margin-top:14px"><button class="btn primary xl wide" id="btnStart">Uključi cev i počni merenje →</button></div>
+    </div>
+  </section>
+
+  <!-- ================= MERENJE ================= -->
+  <section class="view" id="v-merenje" aria-labelledby="h-merenje">
+    <div class="goal">
+      <h3 id="h-merenje">Čas 1 — Merenje <span class="pill">u školi</span></h3>
+      <p class="meta">Četiri serije po 4 linije · ukupno 16 uglova</p>
+      <p style="margin:0">Okreći durbin dok linija ne stane na krst niti, pa pritisni „Zabeleži ugao".</p>
+    </div>
+
+    <div class="two">
+      <div>
+        <div class="stage sticky">
+          <svg viewBox="0 0 300 150" role="img" aria-label="Spektroskop sa durbinom koji se okreće">
+            <circle cx="150" cy="118" r="52" fill="none" stroke="#2b313d" stroke-dasharray="3 4"/>
+            <rect x="14" y="110" width="26" height="18" rx="4" fill="#d98fb5"/>
+            <rect x="44" y="113" width="62" height="12" rx="3" fill="rgba(255,255,255,.08)" stroke="#39414f"/>
+            <rect x="146" y="92" width="8" height="52" rx="2" fill="#a33a6b"/>
+            <g id="telG" transform="rotate(0 150 118)">
+              <rect x="150" y="112" width="74" height="13" rx="4" fill="rgba(255,255,255,.1)" stroke="#49526a"/>
+              <circle cx="228" cy="118" r="7" fill="#1a1d26" stroke="#49526a"/>
+            </g>
+            <text x="150" y="18" font-size="10" fill="#9aa6b6" text-anchor="middle" id="telLbl">durbin</text>
+          </svg>
+          <div class="view-strip" id="strip" aria-label="Vidno polje durbina"></div>
+          <div class="reads">
+            <div class="read hi"><div class="k">Ugao θ</div><div class="v num" id="rdT">0,00<small>°</small></div></div>
+            <div class="read blue"><div class="k">Linija</div><div class="v num" id="rdLine" style="font-size:1.05rem">—</div>
+              <div class="trend" id="rdTrend">—</div></div>
+            <div class="read"><div class="k" id="rdNk">Serija 1</div><div class="v num" id="rdN">0<small> / 4</small></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="serbar" id="serBar"></div>
+        <div class="banner" id="mBanner"><span class="ic">→</span><span><b>Šta sledeće:</b> okreni durbin do prve linije.</span></div>
+        <div class="linechips" id="lineChips"></div>
+
+        <div class="ctrlbar">
+          <div class="mini">
+            <span class="mr num" id="miniRead">—</span>
+          </div>
+          <div class="line1">
+            <button class="btn ghost" id="btnFind">Nađi sledeću liniju</button>
+            <button class="btn blue" id="btnRec">Zabeleži ugao</button>
+          </div>
+          <div class="fine">
+            <button class="btn sm" data-step="-1">−1°</button>
+            <button class="btn sm" data-step="-0.05">−0,05</button>
+            <input type="range" class="slider" id="rT" min="-60" max="60" step="0.05" value="0" aria-label="Ugao durbina" style="flex:3">
+            <button class="btn sm" data-step="0.05">+0,05</button>
+            <button class="btn sm" data-step="1">+1°</button>
+          </div>
+        </div>
+
+        <div class="card tight">
+          <div class="card-h"><h3>Zabeleženo</h3><span class="cnt" id="cntRec">0 od 16</span>
+            <span style="margin-left:auto"><button class="btn sm ghost" id="btnModel">O modelu</button></span>
+          </div>
+          <div class="tscroll">
+            <table class="t3" id="tblRec"><thead><tr><th>linija</th><th>m</th><th>1. red L</th><th>1. red D</th><th>2. red L</th><th>2. red D</th></tr></thead><tbody></tbody></table>
+          </div>
+          <p class="note" style="margin:10px 0 0">Prepiši celu tabelu u svesku.</p>
+          <div class="btn-row" style="margin-top:12px">
+            <button class="btn ghost" id="btnClearSer">Obriši tekuću seriju</button>
+            <button class="btn primary" id="btnEnd1">Završi 1. čas</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= OBRADA I ================= -->
+  <section class="view" id="v-obrada1" aria-labelledby="h-obrada1">
+    <div class="goal">
+      <h3 id="h-obrada1">Cilj 2. časa — I. obrada <span class="pill">u školi</span></h3>
+      <p class="meta">~45 min (procena: 35–45 min samostalnog rada, sa zadacima) · ishod: talasni brojevi i rasipanje</p>
+      <ul id="ck2">
+        <li data-ck="tA"><span class="bx"></span><span>tabela A: 1. red → λ i 1/λ</span></li>
+        <li data-ck="tB"><span class="bx"></span><span>tabela B: 2. red → λ</span></li>
+        <li data-ck="tS"><span class="bx"></span><span>rasipanje: R po linijama, σ</span></li>
+        <li data-ck="qo1"><span class="bx"></span><span>provera razumevanja (2 pitanja)</span></li>
+        <li data-ck="l2"><span class="bx"></span><span>2. čas završen</span></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>A. Prvi red</h2><span class="cnt" id="cntA">tačno 0 od 16</span></div>
+      <div class="law" style="text-align:center;margin:10px 0">
+        <span class="num">θ̄ =</span>
+        <span class="frac"><span>|θ<sub>L</sub>| + |θ<sub>D</sub>|</span><span>2</span></span>
+        <span class="num">&nbsp;·&nbsp; λ = d · sin θ̄ &nbsp;·&nbsp;</span>
+        <span class="frac"><span>1</span><span>λ</span></span>
+        <span class="num">&nbsp;·&nbsp; x =</span>
+        <span class="frac"><span>1</span><span>4</span></span>
+        <span class="num">−</span>
+        <span class="frac"><span>1</span><span>m<sup>2</sup></span></span>
+      </div>
+      <div class="mini-ex">Primer, linija H<sub>α</sub> (m = 3): ako je θ<sub>L</sub> = −22,80° i θ<sub>D</sub> = 23,56°, onda je
+        θ̄ = (22,80 + 23,56) : 2 = <b>23,18°</b>. Dalje: λ = 1666,7 · sin 23,18° = <b>656,1 nm</b>,
+        1/λ = 1 : 656,1 nm = <b>1,524</b> (u 10⁶ m⁻¹), x = 1/4 − 1/9 = <b>0,1389</b>.</div>
+      <div class="tscroll" style="margin-top:12px">
+        <table id="tblA">
+          <thead><tr><th>linija</th><th>m</th><th>θ<sub>L</sub> (°)</th><th>θ<sub>D</sub> (°)</th>
+            <th>θ̄ (°)<br><small>2 dec.</small></th><th>λ (nm)<br><small>1 dec.</small></th>
+            <th>1/λ (10⁶ m⁻¹)<br><small>3 dec.</small></th><th>x = 1/4 − 1/m²<br><small>4 dec.</small></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn blue" id="btnCheckA">Proveri tabelu A</button>
+        <button class="btn ghost" id="btnFromRec">Vrati izmerene uglove</button>
+      </div>
+      <p class="why"><b>Zašto se uzimaju obe strane:</b> skala durbina ima nulu pomerenu za θ₀. Sa jedne strane taj
+      pomeraj uvećava ugao, sa druge ga umanjuje za isti iznos — pa u srednjoj vrednosti nestaje. Sistematska greška
+      se, dakle, ne „računa i oduzima" nego se <b>način merenja</b> tako postavi da je i nema.<br>
+      <b>Zašto 1/λ, a ne λ:</b> Ridbergova formula je linearna po <b>1/λ</b>. Ako bismo crtali λ, dobili bismo krivu
+      iz koje se ništa ne čita.</p>
+      <div class="banner" id="bAhint" style="display:none"><span class="ic">!</span><span id="bAhintTxt"></span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>B. Drugi red</h2><span class="cnt" id="cntB">tačno 0 od 12</span></div>
+      <p class="note">Isti postupak, ali je sada <span class="num">m = 2</span> u uslovu rešetke, pa se deli sa 2:
+        <span class="num">λ = d · sin θ̄ : 2</span>. Talasni broj računaj iznova — to je nezavisno merenje istih linija.</p>
+      <div class="tscroll" style="margin-top:12px">
+        <table id="tblB">
+          <thead><tr><th>linija</th><th>θ<sub>L</sub> (°)</th><th>θ<sub>D</sub> (°)</th>
+            <th>θ̄ (°)</th><th>λ (nm)</th><th>1/λ (10⁶ m⁻¹)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="btn-row" style="margin-top:12px"><button class="btn blue" id="btnCheckB">Proveri tabelu B</button></div>
+      <div id="cmpBox"></div>
+      <p class="why"><b>Zašto uopšte meriti drugi red:</b> uglovi su veći, pa ista nesigurnost u uglu daje manju
+      nesigurnost u talasnoj dužini. Ako se dva reda slože, to je dobar znak da nema grube greške u očitavanju. Zajedničku grešku, na primer pogrešno d, ovo poređenje ne može da otkrije.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>C. Koliko se rasipaju vrednosti za R</h2><span class="cnt" id="cntS">tačno 0 od 11</span></div>
+      <p>Iz <b>svake</b> izmerene linije možeš da dobiješ Ridbergovu konstantu posebno:
+        <span class="num">R<sub>i</sub> = (1/λ<sub>i</sub>) : x<sub>i</sub></span>. Četiri linije u dva reda →
+        <b>osam nezavisnih vrednosti</b>. Njihova srednja vrednost je tvoj rezultat, a rasipanje daje nesigurnost.</p>
+      <div class="tscroll" style="margin-top:12px">
+        <table id="tblS" class="t3"><thead><tr><th>linija</th><th>red</th><th>1/λ</th><th>x</th>
+          <th>R<sub>i</sub> (10⁶ m⁻¹)<br><small>2 dec.</small></th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="statgrid" style="margin:12px 0">
+        <div class="statbox"><div class="k">Srednje R̄ (10⁶ m⁻¹)</div>
+          <input type="text" inputmode="decimal" id="inRbar" placeholder="2 decimale" aria-label="Srednja vrednost R"></div>
+        <div class="statbox"><div class="k">Zbir kvadrata Σd²</div>
+          <input type="text" inputmode="decimal" id="inSum" placeholder="4 decimale" aria-label="Zbir kvadrata odstupanja"></div>
+        <div class="statbox"><div class="k">σ (10⁶ m⁻¹)</div>
+          <input type="text" inputmode="decimal" id="inSig" placeholder="3 decimale" aria-label="Standardna devijacija"></div>
+      </div>
+      <p class="note">Odstupanja <span class="num">d<sub>i</sub> = R<sub>i</sub> − R̄</span> izračunaj digitronom i
+        saberi njihove kvadrate; zatim <span class="num">σ = √(Σd² : (N − 1))</span>, N = 8.</p>
+      <div class="btn-row"><button class="btn blue" id="btnCheckS">Proveri rasipanje</button></div>
+      <p class="why"><b>Zašto je rezultat srednja vrednost, a ne nagib sa grafika:</b> sve četiri linije leže u uskom
+      opsegu x (od 0,14 do 0,22), pa je prava kroz njih „kratka" — mala greška jedne tačke jako zaljulja nagib. Srednja
+      vrednost osam pojedinačnih određivanja je u ovom slučaju stabilnija. Grafik ostaje <b>provera zakona</b>: ako su
+      tačke na pravoj koja prolazi kroz nulu, Ridbergova formula važi.</p>
+      <div class="banner" id="bShint" style="display:none"><span class="ic">!</span><span id="bShintTxt"></span></div>
+    </div>
+
+    <div id="excelBox" hidden></div>
+
+    <div class="card">
+      <div class="btn-row"><button class="btn primary xl wide" id="btnEnd2">Završi 2. čas</button></div>
+      <p class="note" style="margin:10px 0 0;text-align:center">Uputstvo pročitaj <b>dok si još u školi</b>.</p>
+    </div>
+  </section>
+
+  <!-- ================= OBRADA II ================= -->
+  <section class="view" id="v-obrada2" aria-labelledby="h-obrada2">
+    <div class="goal">
+      <h3 id="h-obrada2">Cilj 3. časa — II. obrada <span class="pill">u školi</span></h3>
+      <p class="meta">~45 min · u školi, na telefonu · ishod: <span class="num">R ± Δ</span>, energija jonizacije i granica serije</p>
+      <ul id="ck3">
+        <li data-ck="slope"><span class="bx"></span><span>nagibi, odsečak i R² uneti</span></li>
+        <li data-ck="rbar"><span class="bx"></span><span>srednja vrednost R preneta iz tabele C</span></li>
+        <li data-ck="delta"><span class="bx"></span><span>nesigurnost Δ izračunata</span></li>
+        <li data-ck="fin"><span class="bx"></span><span>konačan rezultat upisan</span></li>
+        <li data-ck="eion"><span class="bx"></span><span>energija jonizacije izračunata</span></li>
+        <li data-ck="cmp"><span class="bx"></span><span>granica serije, nagib i odsečak provereni</span></li>
+        <li data-ck="qo2"><span class="bx"></span><span>provera razumevanja (2 pitanja)</span></li>
+        <li data-ck="zak"><span class="bx"></span><span>zaključak napisan</span></li>
+      </ul>
+    </div>
+
+    <div id="grHost"></div>
+    <div class="card">
+      <div class="card-h"><h2>Korak 1 — nagib sa grafika</h2></div>
+      <p class="note">Na oba grafika iznad postavi pravu, nacrtaj trougao i sam očitaj Δx i Δy. Očitani nagibi se prenose u sledeće korake.</p>
+      <p class="why"><b>Zašto ovde presek <i>ne</i> postavljamo na nulu:</b> Ridbergova formula ga zaista nema — ali
+      baš zato je koristan. Ako ti odsečak ispadne osetno različit od nule, to je znak da nešto sistematski ne valja
+      (pogrešna konstanta rešetke, neispravno usrednjavanje strana). Odsečak ovde služi kao <b>kontrola</b>, i zato
+      ga ne smeš unapred nametnuti.</p>
+    <div hidden><span class="pill" id="pSlope"></span><button id="btnCheckSlope"></button><button id="btnShowExcel"></button><input id="inR1"><input id="inR2s"><input id="inB"><input id="inRsq"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Korak 2 — srednja vrednost</h2><span class="pill" id="pRbar">čeka unos</span></div>
+      <p>Rezultat je <b>srednja vrednost osam pojedinačnih određivanja</b> iz tabele C sa 2. časa — prepiši R̄ iz sveske.
+      Nagibi sa grafika služe kao provera (vidi 6. korak).</p>
+      <div class="calcrow" style="margin-top:12px">
+        <label class="f" style="margin:0"><span>R̄ iz tabele C (10⁶ m⁻¹)<small>2 decimale</small></span>
+          <input type="text" inputmode="decimal" id="inRm" placeholder="npr. 10,97"></label>
+        <div class="btn-row"><button class="btn blue" id="btnCheckRbar">Proveri</button></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Korak 3 — nesigurnost</h2><span class="pill" id="pD">čeka unos</span></div>
+      <p>Iz rasipanja osam pojedinačnih vrednosti sa 2. časa:</p>
+      <div class="law" style="text-align:center">
+        <span class="num">Δ =</span> <span class="frac"><span>σ</span><span>√N</span></span>
+        <span class="num">,&nbsp; N = 8</span>
+      </div>
+      <div class="grid2" style="margin-top:12px">
+        <label class="f"><span>σ sa 2. časa (10⁶ m⁻¹)</span><input type="text" inputmode="decimal" id="inSig2" placeholder="prepiši iz sveske"></label>
+        <label class="f"><span>Δ (10⁶ m⁻¹)<small>2 decimale</small></span><input type="text" inputmode="decimal" id="inDelta" placeholder="npr. 0,04"></label>
+      </div>
+      <div class="btn-row"><button class="btn blue" id="btnCheckD">Proveri</button></div>
+      <p class="why"><b>Zašto √N:</b> greške pojedinačnih linija su slučajne — neke su gore, neke dole. Kad se uzme
+      srednja vrednost, one se delom poništavaju, i to tačno u odnosu √N. Osam vrednosti zato daje nesigurnost
+      skoro tri puta manju od rasipanja jedne jedine.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Korak 4 — konačan rezultat</h2><span class="pill" id="pFin">čeka unos</span></div>
+      <div class="grid2" style="margin-top:4px">
+        <label class="f"><span>R (10⁶ m⁻¹)</span><input type="text" inputmode="decimal" id="inFinR" placeholder="npr. 10,97"></label>
+        <label class="f"><span>Δ (10⁶ m⁻¹)</span><input type="text" inputmode="decimal" id="inFinD" placeholder="npr. 0,04"></label>
+        <label class="f span"><span>Relativna nesigurnost (%)<small>2 decimale</small></span>
+          <input type="text" inputmode="decimal" id="inRel" placeholder="npr. 0,36"></label>
+      </div>
+      <div class="btn-row"><button class="btn primary" id="btnCheckFin">Proveri rezultat</button></div>
+      <div class="res" id="resBox" style="display:none"><div class="k">Tvoj rezultat</div><div class="v num" id="resVal">—</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Korak 5 — energija jonizacije vodonika</h2><span class="pill" id="pE">čeka unos</span></div>
+      <p>Iz skripte: <span class="num">R<sub>E</sub> = R · h · c</span>. To je energija potrebna da se elektron iz
+      osnovnog stanja otkine od atoma.</p>
+      <div class="law" style="text-align:center">
+        <span class="num">E<sub>jon</sub> = R · h · c</span>
+        <div class="note" style="margin-top:8px">R u m⁻¹ (pomnoži svoj broj sa 10⁶), h = 6,626 · 10⁻³⁴ J s,
+        c = 3,00 · 10⁸ m/s; rezultat podeli sa 1,602 · 10⁻¹⁹ da dobiješ eV.</div>
+      </div>
+      <div class="calcrow" style="margin-top:12px">
+        <label class="f" style="margin:0"><span>E<sub>jon</sub> (eV)<small>2 decimale</small></span>
+          <input type="text" inputmode="decimal" id="inEion" placeholder="npr. 13,62"></label>
+        <div class="btn-row"><button class="btn blue" id="btnCheckE">Proveri</button></div>
+      </div>
+      <p class="why"><b>Zašto je ovo važno:</b> izmerio si uglove na skali durbina — a dobio energiju kojom je elektron
+      vezan u atomu vodonika. Borov model tu istu vrednost računa iz mase i naelektrisanja elektrona i Plankove
+      konstante, veličina koje sa tvojim durbinom nemaju nikakve veze.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Korak 6 — granica serije i kontrola odsečka</h2><span class="pill" id="pCmp">čeka unos</span></div>
+      <p>Kada <span class="num">m → ∞</span>, drugi član u zagradi iščezava i dobija se najkraća talasna dužina u
+      Balmerovoj seriji:</p>
+      <p class="note" style="margin:0 0 6px">Uz to uporedi <b>nagib sa grafika</b> sa srednjom vrednošću. Pošto sve
+      četiri tačke leže u uskom opsegu x, nagib je osetljiv na svaku pojedinačnu tačku i sme da odstupa i do oko
+      <b>1 %</b> od R̄ — to nije greška, nego svojstvo kratke prave. Veće odstupanje znači da jedna tačka zaista beži.</p>
+      <div class="law" style="text-align:center">
+        <span class="num">λ<sub>gr</sub> =</span> <span class="frac"><span>4</span><span>R</span></span>
+        <div class="note" style="margin-top:8px">Iza granice serije spektar postaje neprekidan. Skripta daje 364,6 nm.</div>
+      </div>
+      <div class="grid2" style="margin-top:12px">
+        <label class="f"><span>λ<sub>gr</sub> (nm)<small>1 decimala</small></span><input type="text" inputmode="decimal" id="inLgr" placeholder="npr. 364,6"></label>
+        <label class="f"><span>|R₁ − R̄| (10⁶ m⁻¹)<small>2 decimale · nagib prvog reda prema srednjoj vrednosti</small></span>
+          <input type="text" inputmode="decimal" id="inDiff" placeholder="npr. 0,02"></label>
+      </div>
+      <div class="btn-row"><button class="btn blue" id="btnCheckCmp">Proveri</button></div>
+      <div id="cmpRes"></div>
+      <div class="btn-row" style="margin-top:12px"><button class="btn primary wide" id="btnToZak">Dalje: zaključak →</button></div>
+    </div>
+  </section>
+
+  <!-- ================= ZAKLJUČAK ================= -->
+  <section class="view" id="v-zakljucak" aria-labelledby="h-zakljucak">
+    <div class="goal">
+      <h3 id="h-zakljucak">Cilj 3. časa — Zaključak <span class="pill">u školi</span></h3>
+      <p class="meta">završni deo 3. časa · na telefonu · ishod: napisan zaključak (3–5 rečenica)</p>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Rezime rezultata</h2></div>
+      <div id="sumBox"></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h2>Tvoj zaključak</h2><span class="pill" id="pZak">nije sačuvan</span></div>
+      <p class="note">Napiši 3–5 rečenica. Pomeni obavezno:</p>
+      <p style="margin:0 0 .3em">• koju si vrednost R dobio, sa nesigurnošću,</p>
+      <p style="margin:0 0 .3em">• da li se slaže sa 1,097 · 10⁷ m⁻¹ iz skripte,</p>
+      <p style="margin:0 0 .3em">• šta znači to što su prvi i drugi red dali istu vrednost,</p>
+      <p style="margin:0 0 .8em">• zašto je slaganje izmerene i Borove izračunate vrednosti argument u prilog modelu.</p>
+      <textarea id="taZak" placeholder="Merenjem uglova difrakcije Balmerovih linija dobio sam…" aria-label="Zaključak"></textarea>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn primary" id="btnSaveZak">Sačuvaj zaključak</button>
+        <button class="btn danger" id="btnWipe">Obriši sve podatke</button>
+      </div>
+      <p class="note" style="margin:12px 0 0">Tekst se čuva automatski, na ovom uređaju.</p>
+    </div>
+  </section>
+  </main>
+</div>
+
+<nav class="tabbar" aria-label="Navigacija po časovima">
+  <button data-go="priprema"><b>Priprema</b><span>čas 1</span></button>
+  <button data-go="merenje"><b>Merenje</b><span>čas 1</span></button>
+  <button data-go="obrada1"><b>Obrada I</b><span>čas 2</span></button>
+  <button data-go="obrada2"><b>Obrada II</b><span>čas 3</span></button>
+  <button data-go="zakljucak"><b>Zaključak</b><span>čas 3</span></button>
+</nav>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="box"><h2 id="modalTitle">Naslov</h2><div id="modalBody"></div>
+  <div class="btn-row right" style="margin-top:16px" id="modalBtns"></div></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+/* ======================= KONFIGURACIJA ======================= */
+var CFG={
+  slug:'spektar', naziv:'Spektar vodonika i Ridbergova konstanta',
+  N:4, SER:4,
+  lines:[ {m:3, lam:656.3, name:'Hα', col:'#e8463f', br:1.00},
+          {m:4, lam:486.1, name:'Hβ', col:'#3fc3e8', br:0.72},
+          {m:5, lam:434.0, name:'Hγ', col:'#5d7fe8', br:0.48},
+          {m:6, lam:410.2, name:'Hδ', col:'#9a5ee8', br:0.33} ],
+  grooves:600,            // zareza po mm → d = 1666,67 nm
+  tolRec:0.06, stepT:0.05, win:2.5,
+  ax:{x:'x = 1/4 − 1/m²', y:'1/λ (10⁶ m⁻¹)'}, dec:4, throughZero:false,
+  ref:{R:10.97, Eion:13.6, lgr:364.6}
+};
+var KEY=CFG.slug+'-lab-v1';
+var SERDEF=[{o:1,s:-1,t:'1. red levo'},{o:1,s:1,t:'1. red desno'},
+            {o:2,s:-1,t:'2. red levo'},{o:2,s:1,t:'2. red desno'}];
+
+/* ======================= POMOĆNE ======================= */
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+function nf(x,d){ if(x===null||x===undefined||!isFinite(x)) return '—'; if(d===undefined)d=2; return x.toFixed(d).replace('.',','); }
+function pf(s){ if(s===null||s===undefined) return NaN; s=String(s).trim().replace(/\s/g,'').replace(',','.');
+  if(s==='') return NaN; var v=Number(s); return isFinite(v)?v:NaN; }
+function near(a,t,abs,rel){ return Math.abs(a-t)<=abs+Math.abs(t)*rel; }
+function clamp(x,a,b){ return x<a?a:(x>b?b:x); }
+var reduceMo=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var toastT=null;
+function toast(m){ var el=$('#toast'); el.innerHTML=m; el.classList.add('show');
+  if(toastT) clearTimeout(toastT); toastT=setTimeout(function(){el.classList.remove('show');},2900); }
+var modalEl=$('#modal');
+function openModal(t,b,btns){ $('#modalTitle').innerHTML=t; $('#modalBody').innerHTML=b;
+  var bb=$('#modalBtns'); bb.innerHTML='';
+  (btns||[{t:'Zatvori',c:'primary'}]).forEach(function(x){ var e=document.createElement('button');
+    e.className='btn '+(x.c||'ghost'); e.textContent=x.t;
+    e.addEventListener('click',function(){ if(x.f) x.f(); if(!x.k) closeModal(); }); bb.appendChild(e); });
+  modalEl.classList.add('open'); }
+function closeModal(){ modalEl.classList.remove('open'); }
+modalEl.addEventListener('click',function(e){ if(e.target===modalEl) closeModal(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+
+
+/* ======================= STANJE ======================= */
+function arr(n,v){ var a=[],i; for(i=0;i<n;i++) a.push(v); return a; }
+function DEF(){
+  return {
+    v:1,
+    student:{name:'',group:'',date:''},
+    setup:{slit:0.10, cur:6.0, dMeas:'', dOk:false, zMeas:'', zOk:false, seed:0, started:false},
+    meas:{ser:1},
+    rec:{1:arr(CFG.N,null), 2:arr(CFG.N,null), 3:arr(CFG.N,null), 4:arr(CFG.N,null)},
+    o1:{ A1:arr(CFG.N,''), A2:arr(CFG.N,''), B1:arr(CFG.N,''), B2:arr(CFG.N,''),
+         tA:arr(CFG.N,''), lA:arr(CFG.N,''), wA:arr(CFG.N,''), xA:arr(CFG.N,''),
+         tB:arr(CFG.N,''), lB:arr(CFG.N,''), wB:arr(CFG.N,''),
+         R:arr(2*CFG.N,''), rbar:'', sum:'', sig:'',
+         okA:false, okB:false, okS:false, excelSeen:false },
+    o2:{ r1:'', r2:'', b:'', rsq:'', rm:'', sig2:'', delta:'', finR:'', finD:'', rel:'',
+         eion:'', lgr:'', diff:'',
+         gr:{}, okSlope:false, okRbar:false, okD:false, okFin:false, okE:false, okCmp:false },
+    quiz:{}, ex:{},
+    done:{l1:false,l2:false,l3:false},
+    zak:'', zakSaved:false
+  };
+}
+var S=DEF();
+function sanitize(){
+  [1,2,3,4].forEach(function(i){
+    if(!Array.isArray(S.rec[i])||S.rec[i].length!==CFG.N) S.rec[i]=arr(CFG.N,null);
+    S.rec[i]=S.rec[i].map(function(x){ return (typeof x==='number'&&isFinite(x))?x:null; });
+  });
+  ['A1','A2','B1','B2','tA','lA','wA','xA','tB','lB','wB'].forEach(function(k){
+    if(!Array.isArray(S.o1[k])||S.o1[k].length!==CFG.N) S.o1[k]=arr(CFG.N,'');
+  });
+  if(!Array.isArray(S.o1.R)||S.o1.R.length!==2*CFG.N) S.o1.R=arr(2*CFG.N,'');
+  S.setup.slit=clamp(Number(S.setup.slit)||0.10,0.04,0.20);
+  S.setup.cur=clamp(Number(S.setup.cur)||6,3,9);
+  S.meas.ser=clamp(Number(S.meas.ser)||1,1,4);
+}
+
+function mergeDeep(def,src){
+  if(src===null||typeof src!=='object'||Array.isArray(src)) return (src===undefined||src===null)?def:src;
+  if(!Array.isArray(def)&&def&&typeof def==='object'&&!Object.keys(def).length) return Array.isArray(src)?def:src;
+  var out=Array.isArray(def)?def.slice():Object.assign({},def);
+  for(var k in def){ if(Object.prototype.hasOwnProperty.call(src,k)) out[k]=mergeDeep(def[k],src[k]); }
+  return out;
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY); if(!raw) return false;
+    S=mergeDeep(DEF(),JSON.parse(raw));
+    sanitize();
+    return true;
+  }catch(e){ S=DEF(); return false; }
+}
+var saveT=null;
+function saveNow(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function save(){ if(saveT) clearTimeout(saveT); saveT=setTimeout(saveNow,400); }
+window.addEventListener('beforeunload',saveNow);
+
+
+function hash01(i,sd){ var x=Math.sin(i*127.1+sd*311.7)*43758.5453; return x-Math.floor(x); }
+function seedFromText(t){ t=(t||'')+'|'; var h=7,i;
+  for(i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))%99991; return (h%9973)/83.7+0.7; }
+var MODS={};
+
+function regress(xs,ys){
+  var n=xs.length; if(n<2) return null; var mx=0,my=0,i;
+  for(i=0;i<n;i++){mx+=xs[i];my+=ys[i];} mx/=n; my/=n;
+  var sxy=0,sxx=0;
+  for(i=0;i<n;i++){ sxy+=(xs[i]-mx)*(ys[i]-my); sxx+=(xs[i]-mx)*(xs[i]-mx); }
+  if(!sxx) return null; var m=sxy/sxx; return {m:m,b:my-m*mx};
+}
+
+/* ======================= FIZIČKI MODEL =======================
+   d·sin θ = m·λ  (uslov difrakcione rešetke)
+   Balmerove linije: 656,3 / 486,1 / 434,0 / 410,2 nm
+   Skala durbina ima pomerenu nulu θ₀ (ista za sve uglove),
+   a svako očitavanje nosi i malo slučajno rasipanje.
+   ============================================================ */
+var MOD={d:1666.67, z0:0, ang:{}, seed:1};
+function buildModel(){
+  var sd=S.setup.seed||1, i, k;
+  MOD.seed=sd;
+  MOD.d=1e6/CFG.grooves;
+  MOD.z0=Math.round(((hash01(3,sd)-0.5)*1.1)*100)/100;      // nula skale, °
+  MOD.ang={};
+  for(k=0;k<SERDEF.length;k++){
+    var def=SERDEF[k];
+    MOD.ang[k+1]=[];
+    for(i=0;i<CFG.N;i++){
+      var sn=def.o*CFG.lines[i].lam/MOD.d;
+      var th=(sn<1)?Math.asin(sn)*180/Math.PI:NaN;
+      var jit=(hash01(i+1+13*(k+1),sd*1.7)-0.5)*0.16;       // ±0,08° rasipanje očitavanja
+      MOD.ang[k+1].push(isFinite(th)?Math.round((def.s*th+MOD.z0+jit)*100)/100:NaN);
+    }
+  }
+}
+function trueD(){ return MOD.d; }
+function trueZero(){ return MOD.z0; }
+function lineBright(i,order){
+  var b=CFG.lines[i].br*(order===2?0.45:1);
+  b*=0.55+0.08*S.setup.cur;                 // struja kroz cev
+  b*=0.75+1.6*S.setup.slit;                 // širina proreza
+  return clamp(b,0.08,1);
+}
+function lineWidth(){ return clamp(1.4+S.setup.slit*16,2,5); }
+function recCount(i){ return S.rec[i].filter(function(x){return x!==null;}).length; }
+function recTotal(){ var t=0,i; for(i=1;i<=CFG.SER;i++) t+=recCount(i); return t; }
+
+/* ======================= NAVIGACIJA ======================= */
+var VIEWS={priprema:1,merenje:1,obrada1:2,obrada2:3,zakljucak:3};
+var TITLES={priprema:'Priprema',merenje:'Merenje',obrada1:'I. obrada',obrada2:'II. obrada',zakljucak:'Zaključak'};
+var cur='priprema';
+function lessonPlace(l){ return 'u školi'; }
+function lessonName(l){ return l===1?'Merenje':(l===2?'I. obrada':'II. obrada i zaključak'); }
+function paintTop(){
+  var l=VIEWS[cur];
+  $('#lessonBadge').textContent='Čas '+l+' / 3';
+  var pb=$('#placeBadge'); pb.textContent=lessonPlace(l); 
+  $('#lessonTitle').textContent=TITLES[cur];
+  var dn=[S.done.l1,S.done.l2,S.done.l3];
+  $$('#prog span').forEach(function(sp,i){ sp.classList.toggle('done',dn[i]); sp.classList.toggle('cur',!dn[i]&&(i+1)===l); });
+}
+function paintNav(){
+  var okv={priprema:S.setup.started, merenje:recTotal()>=CFG.N*CFG.SER,
+           obrada1:S.o1.okA&&S.o1.okB&&S.o1.okS, obrada2:S.o2.okFin&&S.o2.okCmp, zakljucak:S.zakSaved};
+  $$('.navbtn').forEach(function(b){ var v=b.getAttribute('data-go');
+    b.classList.toggle('active',v===cur); b.classList.toggle('ok',!!okv[v]); });
+  $$('.tabbar button').forEach(function(b){ b.classList.toggle('active',b.getAttribute('data-go')===cur); });
+}
+function paintChecks(){
+  var st={ inp:S.setup.dOk&&S.setup.zOk, start:S.setup.started,
+    s1:recCount(1)>=CFG.N, s2:recCount(2)>=CFG.N, s3:recCount(3)>=CFG.N, s4:recCount(4)>=CFG.N, l1:S.done.l1,
+    tA:S.o1.okA, tB:S.o1.okB, tS:S.o1.okS, excel:S.o1.excelSeen, l2:S.done.l2,
+    slope:S.o2.okSlope, rbar:S.o2.okRbar, delta:S.o2.okD, fin:S.o2.okFin, eion:S.o2.okE, cmp:S.o2.okCmp,
+    zak:S.zakSaved, qm:quizDone('m'), qo1:quizDone('o1'), qo2:quizDone('o2') };
+  $$('[data-ck]').forEach(function(li){ li.classList.toggle('done',!!st[li.getAttribute('data-ck')]); });
+}
+function go(v){
+  if(!VIEWS[v]) v='priprema';
+  if(v==='merenje'&&!S.setup.started) toast('Prvo uključi cev na stranici „Priprema".');
+  if(v==='obrada1'&&recTotal()<CFG.N*CFG.SER) toast('Zabeleženo je '+recTotal()+' od 16 uglova — tabele će biti nepotpune.');
+  if(v==='obrada2'&&!(S.o1.okA&&S.o1.okS)) toast('Tabele sa 2. časa nisu dovršene — možeš nastaviti, ali proveri ih.');
+  cur=v;
+  document.body.classList.toggle('measuring',v==='merenje');
+  $$('.view').forEach(function(s){ s.classList.remove('active'); });
+  var el=$('#v-'+v); if(el) el.classList.add('active');
+  paintTop(); paintNav(); paintChecks();
+  if(v==='merenje'){ paintMeas(); }
+  if(v==='obrada1'){ renderA(); renderB(); renderS(); renderExcel(); }
+  if(v==='obrada2'){ paintO2(); }
+  if(v==='zakljucak'){ renderSummary(); }
+  if(v==='merenje'||v==='obrada1'||v==='obrada2') renderQuiz(quizKeyFor(v));
+  renderEx(v);
+  window.scrollTo({top:0,behavior:reduceMo?'auto':'smooth'});
+}
+$$('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ go(b.getAttribute('data-go')); }); });
+function pillSet(id,ok,a,b){ var p=$(id); if(!p) return; p.className='pill '+(ok?'ok':''); p.textContent=ok?(a||'tačno ✓'):(b||'čeka unos'); }
+function repaintAll(){
+  paintPrep(); renderSerBar(); paintMeas();
+  renderA(); renderB(); renderS(); renderExcel(); paintO2(); renderSummary();
+  $('#taZak').value=S.zak||'';
+  pillSet('#pZak',!!S.zakSaved,'sačuvan ✓','nije sačuvan');
+  $('#taZak').classList.toggle('ok',!!S.zakSaved);
+  ['m','o1','o2'].forEach(renderQuiz);
+}
+
+/* ======================= PRIPREMA ======================= */
+function paintPrep(){
+  $('#sName').value=S.student.name; $('#sGroup').value=S.student.group; $('#sDate').value=S.student.date;
+  $('#rSlit').value=S.setup.slit; $('#rCur').value=S.setup.cur;
+  $('#lblSlit').textContent=nf(S.setup.slit,2)+' mm';
+  $('#lblCur').textContent=nf(S.setup.cur,1)+' mA';
+  $('#inD').value=S.setup.dMeas; $('#inZero').value=S.setup.zMeas;
+  $('#gratVal').textContent=CFG.grooves+' zareza/mm';
+  $('#zeroVal').textContent=nf(trueZero(),2);
+  $('#inD').classList.toggle('ok',S.setup.dOk);
+  $('#inZero').classList.toggle('ok',S.setup.zOk);
+  var n=(S.setup.dOk?1:0)+(S.setup.zOk?1:0);
+  var p=$('#pIn'); p.className='pill '+(n===2?'ok':''); p.textContent=n+' od 2';
+  $('#btnStart').textContent=S.setup.started?'Nastavi merenje →':'Uključi cev i počni merenje →';
+}
+function reseed(){
+  if(S.setup.started) return;
+  S.setup.seed=seedFromText((S.student.name||'ucenik')+'/'+(S.student.group||'grupa'));
+  buildModel();
+  if(S.setup.zOk||S.setup.zMeas){ S.setup.zOk=false; S.setup.zMeas=''; }
+  paintPrep(); paintChecks();
+}
+$('#sName').addEventListener('input',function(){ S.student.name=this.value; reseed(); save(); });
+$('#sGroup').addEventListener('input',function(){ S.student.group=this.value; reseed(); save(); });
+$('#sDate').addEventListener('change',function(){ S.student.date=this.value; save(); });
+$('#rSlit').addEventListener('input',function(){ S.setup.slit=Number(this.value);
+  $('#lblSlit').textContent=nf(S.setup.slit,2)+' mm'; save(); if(cur==='merenje') paintMeas(); });
+$('#rCur').addEventListener('input',function(){ S.setup.cur=Number(this.value);
+  $('#lblCur').textContent=nf(S.setup.cur,1)+' mA'; save(); if(cur==='merenje') paintMeas(); });
+$('#inD').addEventListener('input',function(){ S.setup.dMeas=this.value; save(); });
+$('#inZero').addEventListener('input',function(){ S.setup.zMeas=this.value; save(); });
+$('#btnInCheck').addEventListener('click',function(){
+  var a=pf(S.setup.dMeas), b=pf(S.setup.zMeas), msg=[];
+  S.setup.dOk=isFinite(a)&&near(a,trueD(),2,0);
+  S.setup.zOk=isFinite(b)&&near(b,trueZero(),0.015,0);
+  if(!isFinite(a)||!isFinite(b)) msg.push('Popuni oba polja.');
+  else{
+    if(!S.setup.dOk){
+      if(near(a,1/CFG.grooves,0,0.05)) msg.push('Konstanta rešetke je tačna, ali u milimetrima — traži se u nanometrima (1 mm = 10⁶ nm).');
+      else if(near(a,CFG.grooves,0,0.02)) msg.push('To je broj zareza, a ne njihovo rastojanje: d = 1 : N.');
+      else msg.push('d = 1 : 600 mm, pa prevedi u nanometre.');
+    }
+    if(!S.setup.zOk) msg.push('Nula skale: prepiši tačno šta skala pokazuje, sa dve decimale i znakom.');
+  }
+  toast(msg.length?msg.join(' '):'Oba unosa tačna ✓');
+  paintPrep(); paintChecks(); save();
+});
+$('#btnStart').addEventListener('click',function(){
+  if(!(S.setup.dOk&&S.setup.zOk)){ toast('Prvo uradi oba ulazna merenja.'); return; }
+  if(!S.setup.started){ S.setup.started=true; buildModel(); }
+  save(); paintPrep(); go('merenje');
+});
+
+/* ======================= MERENJE ======================= */
+var TH=0;
+function serDef(){ return SERDEF[S.meas.ser-1]; }
+function allPositions(){
+  var out=[],k,i;
+  for(k=1;k<=CFG.SER;k++) for(i=0;i<CFG.N;i++)
+    if(isFinite(MOD.ang[k][i])) out.push({ser:k,i:i,th:MOD.ang[k][i],o:SERDEF[k-1].o});
+  return out;
+}
+function nearestHere(){
+  var best=null,bd=1e9;
+  allPositions().forEach(function(p){ var d=Math.abs(p.th-TH); if(d<bd){ bd=d; best=p; } });
+  return best?{p:best,d:bd}:null;
+}
+function nearestInSer(){
+  var best=null,bd=1e9,i;
+  for(i=0;i<CFG.N;i++){
+    var th=MOD.ang[S.meas.ser][i]; if(!isFinite(th)) continue;
+    var d=Math.abs(th-TH);
+    if(d<bd){ bd=d; best={ser:S.meas.ser,i:i,th:th,o:SERDEF[S.meas.ser-1].o}; }
+  }
+  return best?{p:best,d:bd}:null;
+}
+function renderSerBar(){
+  var box=$('#serBar'), s='';
+  box.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';
+  [1,2,3,4].forEach(function(i){
+    var c=recCount(i);
+    s+='<button class="sertab'+(S.meas.ser===i?' sel':'')+(c>=CFG.N?' full':'')+'" data-ser="'+i+'">'+
+       '<b>Serija '+i+(c>=CFG.N?' ✓':'')+'</b><small>'+SERDEF[i-1].t+'<br>'+c+' / '+CFG.N+'</small></button>';
+  });
+  box.innerHTML=s;
+  $$('[data-ser]',box).forEach(function(b){
+    b.addEventListener('click',function(){
+      var i=Number(b.getAttribute('data-ser'));
+      if(i===S.meas.ser) return;
+      S.meas.ser=i; save(); renderSerBar(); paintMeas();
+      toast('Serija '+i+': '+SERDEF[i-1].t+'.');
+    });
+  });
+}
+function renderStrip(){
+  var box=$('#strip'); if(!box) return;
+  var W=box.clientWidth||320, H=96, s='', k;
+  var half=CFG.win;
+  s+='<div class="cross"></div>';
+  allPositions().forEach(function(p){
+    var dx=p.th-TH;
+    if(Math.abs(dx)>half) return;
+    var x=(dx/half*0.5+0.5)*100;
+    var L=CFG.lines[p.i], br=lineBright(p.i,p.o);
+    if(p.ser!==S.meas.ser) br*=0.3;
+    s+='<div class="ln" style="left:'+x.toFixed(2)+'%;width:'+lineWidth().toFixed(1)+'px;'+
+       'background:'+L.col+';opacity:'+br.toFixed(2)+';box-shadow:0 0 '+(6*br).toFixed(0)+'px '+L.col+'"></div>';
+  });
+  for(k=-2;k<=2;k++){
+    var tv=Math.round((TH+k)*10)/10;
+    var x2=((k)/half*0.5+0.5)*100;
+    if(x2<2||x2>98) continue;
+    s+='<div class="deg" style="left:'+x2.toFixed(1)+'%">'+nf(tv,1)+'°</div>';
+  }
+  box.innerHTML=s;
+}
+function renderRecTable(){
+  var tb=$('#tblRec tbody'), s='', i, j;
+  for(i=0;i<CFG.N;i++){
+    s+='<tr><td><span class="lchip" style="border:0;background:transparent;padding:0"><i style="background:'+
+       CFG.lines[i].col+'"></i>'+CFG.lines[i].name+'</span></td><td class="num">'+CFG.lines[i].m+'</td>';
+    for(j=1;j<=CFG.SER;j++){
+      var v=S.rec[j][i];
+      s+='<td>'+(v===null?'<span class="note">—</span>':
+        '<span class="num">'+nf(v,2)+'</span> <button class="btn sm ghost" style="min-height:26px;padding:1px 6px" data-del="'+j+'-'+i+'" aria-label="Obriši">×</button>')+'</td>';
+    }
+    s+='</tr>';
+  }
+  tb.innerHTML=s;
+  $$('[data-del]',tb).forEach(function(b){
+    b.addEventListener('click',function(){
+      var p=b.getAttribute('data-del').split('-');
+      S.rec[Number(p[0])][Number(p[1])]=null;
+      save(); paintMeas(); paintChecks(); paintNav();
+    });
+  });
+}
+function nextUnrec(){
+  for(var i=0;i<CFG.N;i++){ if(S.rec[S.meas.ser][i]===null) return i; }
+  return -1;
+}
+function paintMeas(){
+  if(!MOD.ang[1]) buildModel();
+  $('#rdT').innerHTML=nf(TH,2)+'<small>°</small>';
+  $('#rdNk').textContent='Serija '+S.meas.ser;
+  $('#rdN').innerHTML=recCount(S.meas.ser)+'<small> / '+CFG.N+'</small>';
+  $('#rT').value=TH;
+  var g=$('#telG'); if(g) g.setAttribute('transform','rotate('+(-TH).toFixed(2)+' 150 118)');
+  $('#telLbl').textContent='durbin · '+SERDEF[S.meas.ser-1].t;
+  var nh=nearestInSer(), tr=$('#rdTrend'), nm='—', trend='—';
+  if(nh&&nh.d<CFG.win){
+    nm=CFG.lines[nh.p.i].name+' · '+nh.p.o+'. red';
+    if(nh.d<=CFG.tolRec){ trend='na krstu niti'; tr.className='trend minim'; }
+    else{ trend=(nh.p.th>TH?'linija je desno ›':'‹ linija je levo'); tr.className='trend'; }
+  } else {
+    var og=nearestHere();
+    if(og&&og.d<CFG.win){ nm=CFG.lines[og.p.i].name+' · '+og.p.o+'. red'; trend='linija iz druge serije'; }
+    else trend='nema linije u vidnom polju';
+    tr.className='trend';
+  }
+  $('#rdLine').textContent=nm;
+  tr.textContent=trend;
+  $('#miniRead').innerHTML='<b>θ '+nf(TH,2)+'°</b> · '+nm+' · <i>'+trend+'</i>';
+  $('#cntRec').textContent=recTotal()+' od '+(CFG.N*CFG.SER);
+  var chips='';
+  CFG.lines.forEach(function(L,i){
+    chips+='<span class="lchip"><i style="background:'+L.col+'"></i>'+L.name+' · m = '+L.m+
+      (S.rec[S.meas.ser][i]!==null?' ✓':'')+'</span>';
+  });
+  $('#lineChips').innerHTML=chips;
+  renderSerBar(); renderRecTable(); renderStrip();
+  var bn=$('#mBanner'), n=recCount(S.meas.ser), nx=nextUnrec();
+  function set(cls,html){ bn.className='banner'+(cls?' '+cls:''); bn.innerHTML=html; }
+  if(recTotal()>=CFG.N*CFG.SER) set('ok','<span class="ic">✓</span><span><b>Sve četiri serije su gotove.</b> Prepiši tabelu u svesku i završi 1. čas.</span>');
+  else if(n>=CFG.N) set('ok','<span class="ic">✓</span><span><b>Serija '+S.meas.ser+' je gotova.</b> Pređi na sledeću seriju (gore).</span>');
+  else set('','<span class="ic">→</span><span><b>Šta sledeće:</b> u seriji „'+SERDEF[S.meas.ser-1].t+'" nađi liniju <b>'+
+    CFG.lines[nx].name+'</b> i stavi je na krst niti. ('+n+' / '+CFG.N+')</span>');
+}
+function setT(v){ TH=clamp(Math.round(v/CFG.stepT)*CFG.stepT,-60,60); TH=Math.round(TH*100)/100; paintMeas(); }
+$('#rT').addEventListener('input',function(){ setT(Number(this.value)); });
+$$('[data-step]').forEach(function(b){ b.addEventListener('click',function(){ setT(TH+Number(b.getAttribute('data-step'))); }); });
+$('#btnFind').addEventListener('click',function(){
+  var nx=nextUnrec();
+  if(nx<0){ toast('U ovoj seriji su sve linije zabeležene.'); return; }
+  var t=MOD.ang[S.meas.ser][nx];
+  var off=(hash01(nx+1+S.meas.ser*7,MOD.seed*3.1)-0.5)*0.7;   // ostaje ±0,35° posla
+  setT(Math.round((t+off)/CFG.stepT)*CFG.stepT);
+  toast('Durbin je dovezen blizu linije '+CFG.lines[nx].name+' — sada je sam dovedi na krst niti.');
+});
+$('#btnClearSer').addEventListener('click',function(){
+  if(!confirm('Obrisati sva očitavanja serije '+S.meas.ser+'?')) return;
+  S.rec[S.meas.ser]=arr(CFG.N,null); save(); paintMeas(); paintChecks(); paintNav();
+  toast('Serija '+S.meas.ser+' je obrisana.');
+});
+$('#btnRec').addEventListener('click',function(){
+  if(!S.setup.started){ toast('Cev još nije uključena.'); return; }
+  var nh=nearestInSer(), og=nearestHere();
+  if(og&&og.p.ser!==S.meas.ser&&og.d<=CFG.tolRec&&(!nh||nh.d>CFG.tolRec)){
+    toast('Ovo je linija iz serije „'+SERDEF[og.p.ser-1].t+'", a ti si u seriji „'+SERDEF[S.meas.ser-1].t+
+          '". Promeni seriju ili potraži liniju svoje serije.');
+    return;
+  }
+  if(!nh||nh.d>1.2){ toast('Nijedna linija iz ove serije nije na krstu niti. Okreni durbin dok se linija ne poklopi sa krstom.'); return; }
+  var p=nh.p;
+  if(nh.d>CFG.tolRec){
+    toast('Blizu si, ali linija nije tačno na krstu niti. Dotera'+'j koracima od <b>0,05°</b>.');
+    return;
+  }
+  if(S.rec[S.meas.ser][p.i]!==null){ toast('Linija '+CFG.lines[p.i].name+' je u ovoj seriji već zabeležena.'); return; }
+  S.rec[S.meas.ser][p.i]=TH;
+  var col=['A1','A2','B1','B2'][S.meas.ser-1];
+  S.o1[col][p.i]=nf(TH,2);
+  save(); paintMeas(); paintChecks(); paintNav();
+  toast('Serija '+S.meas.ser+', '+CFG.lines[p.i].name+': θ = '+nf(TH,2)+'°');
+  if(recCount(S.meas.ser)>=CFG.N&&S.meas.ser<CFG.SER) toast('Serija '+S.meas.ser+' je gotova — pređi na seriju '+(S.meas.ser+1)+'.');
+});
+$('#btnModel').addEventListener('click',function(){
+  openModal('O modelu',
+    '<p>Uglovi se računaju iz uslova rešetke <span class="num">d·sin θ = m·λ</span>, sa talasnim dužinama Balmerovih '+
+    'linija (656,3 / 486,1 / 434,0 / 410,2 nm) i konstantom rešetke d = 1 : 600 mm.</p>'+
+    '<p><b>Šta je namerno nesavršeno:</b> nula skale pomerena je za '+nf(trueZero(),2)+'° (ista za sve uglove — '+
+    'sistematska greška), a svako očitavanje nosi i slučajno rasipanje do ±0,08°. Prva greška se potire '+
+    'usrednjavanjem leve i desne strane; druga ostaje i daje ti nesigurnost.</p>'+
+    '<p><b>Šta je kalibrisano:</b> talasne dužine linija, tako da tačna obrada daje R ≈ 1,097·10⁷ m⁻¹ — vrednost iz skripte.</p>');
+});
+$('#btnEnd1').addEventListener('click',function(){
+  var n=recTotal();
+  if(n<CFG.N*CFG.SER){
+    openModal('Merenje još nije gotovo',
+      '<p>Zabeleženo je <b>'+n+'</b> od 16 uglova (serije: '+recCount(1)+' / '+recCount(2)+' / '+recCount(3)+' / '+recCount(4)+').</p>'+
+      '<p class="note">Bez obe strane ne možeš da ukloniš grešku nule skale, a bez drugog reda nemaš nezavisnu proveru.</p>',
+      [{t:'Vrati se na merenje',c:'primary'},{t:'Ipak završi čas',c:'ghost',f:end1}]);
+    return;
+  }
+  end1();
+});
+function end1(){
+  S.done.l1=true; saveNow(); paintTop(); paintNav(); paintChecks();
+  var rows='<div class="tscroll"><table class="t3"><thead><tr><th>linija</th><th>1L</th><th>1D</th><th>2L</th><th>2D</th></tr></thead><tbody>';
+  for(var i=0;i<CFG.N;i++){
+    rows+='<tr><td>'+CFG.lines[i].name+'</td>'+
+      [1,2,3,4].map(function(j){ return '<td class="num">'+(S.rec[j][i]===null?'—':nf(S.rec[j][i],2))+'</td>'; }).join('')+'</tr>';
+  }
+  rows+='</tbody></table></div>';
+  openModal('1. čas je završen ✓',
+    exWarn('merenje')+'<p><b>Tvoji uglovi</b> (d = '+(S.setup.dMeas||'—')+' nm, nula skale '+nf(trueZero(),2)+'°):</p>'+rows+
+    '<div class="banner"><span class="ic">✎</span><span>Prepiši celu tabelu u svesku. U pregledaču podaci mogu da se '+
+    'izgube — zato <b>preuzmi i fajl</b>.</span></div>'+
+    '<p>Sledeći čas, u školi: <b>I. obrada</b> — od uglova do talasnih dužina i talasnih brojeva.</p>',
+    [{t:'Sačuvaj fajl (.json)',c:'blue',k:true,f:doExport},
+     {t:'Idi na 2. čas',c:'primary',f:function(){go('obrada1');}},{t:'Ostani ovde',c:'ghost'}]);
+}
+
+/* ======================= OBRADA I ======================= */
+function dUsed(){ var d=pf(S.setup.dMeas); return isFinite(d)?d:MOD.d; }
+function sinDeg(x){ return Math.sin(x*Math.PI/180); }
+function mkRow(i){ return '<td><span class="lchip" style="border:0;background:transparent;padding:0"><i style="background:'+
+  CFG.lines[i].col+'"></i>'+CFG.lines[i].name+'</span></td>'; }
+function bindCells(root,prefix){
+  $$('['+prefix+']',root).forEach(function(inp){
+    inp.addEventListener('input',function(){ var p=inp.getAttribute(prefix).split('-');
+      S.o1[p[0]][Number(p[1])]=inp.value; save(); });
+    inp.addEventListener('blur',function(){ checkA(false); checkB(false); checkS(false); });
+  });
+}
+function renderA(){
+  var tb=$('#tblA tbody'), s='', i;
+  for(i=0;i<CFG.N;i++){
+    s+='<tr>'+mkRow(i)+'<td class="num">'+CFG.lines[i].m+'</td>'+
+      '<td><input type="text" inputmode="decimal" data-a="A1-'+i+'" value="'+(S.o1.A1[i]||'')+'" placeholder="—" aria-label="Levo '+(i+1)+'"></td>'+
+      '<td><input type="text" inputmode="decimal" data-a="A2-'+i+'" value="'+(S.o1.A2[i]||'')+'" placeholder="—" aria-label="Desno '+(i+1)+'"></td>'+
+      '<td><input type="text" inputmode="decimal" data-a="tA-'+i+'" value="'+(S.o1.tA[i]||'')+'" placeholder="—" aria-label="Srednji ugao '+(i+1)+'"></td>'+
+      '<td><input type="text" inputmode="decimal" data-a="lA-'+i+'" value="'+(S.o1.lA[i]||'')+'" placeholder="—" aria-label="Talasna dužina '+(i+1)+'"></td>'+
+      '<td><input type="text" inputmode="decimal" data-a="wA-'+i+'" value="'+(S.o1.wA[i]||'')+'" placeholder="—" aria-label="Talasni broj '+(i+1)+'"></td>'+
+      '<td><input type="text" inputmode="decimal" data-a="xA-'+i+'" value="'+(S.o1.xA[i]||'')+'" placeholder="—" aria-label="x '+(i+1)+'"></td></tr>';
+  }
+  tb.innerHTML=s; bindCells(tb,'data-a'); checkA(false);
+}
+function checkA(loud){
+  var ok=0, tot=4*CFG.N, hints=[], i, all=true, d=dUsed();
+  for(i=0;i<CFG.N;i++){
+    var tl=pf(S.o1.A1[i]), tr=pf(S.o1.A2[i]);
+    // θ̄
+    var e1=$('[data-a="tA-'+i+'"]'), a1=pf(S.o1.tA[i]);
+    var t1=(isFinite(tl)&&isFinite(tr))?(Math.abs(tl)+Math.abs(tr))/2:NaN;
+    e1.classList.remove('ok','bad');
+    if(!isFinite(a1)) all=false;
+    else if(isFinite(t1)&&near(a1,t1,0.02,0)){ e1.classList.add('ok'); ok++; }
+    else{ e1.classList.add('bad'); all=false;
+      if(isFinite(t1)&&near(a1,(tl+tr)/2,0.02,0)) hints.push(CFG.lines[i].name+': saberi <b>apsolutne vrednosti</b> — levi ugao je negativan, pa bi se inače potrli.');
+      else hints.push(CFG.lines[i].name+': θ̄ = (|θL| + |θD|) : 2.'); }
+    // λ
+    var e2=$('[data-a="lA-'+i+'"]'), a2=pf(S.o1.lA[i]);
+    var t2=isFinite(a1)?d*sinDeg(a1):NaN;
+    e2.classList.remove('ok','bad');
+    if(!isFinite(a2)) all=false;
+    else if(isFinite(t2)&&near(a2,t2,1.2,0)){ e2.classList.add('ok'); ok++; }
+    else{ e2.classList.add('bad'); all=false;
+      if(isFinite(a1)&&near(a2,d*Math.sin(a1),2,0.02)) hints.push(CFG.lines[i].name+': digitron je u radijanima — prebaci ga u stepene (DEG).');
+      else if(isFinite(t2)&&near(a2,t2/2,1,0)) hints.push(CFG.lines[i].name+': u prvom redu je m = 1, pa se ne deli sa 2.');
+      else hints.push(CFG.lines[i].name+': λ = d · sin θ̄.'); }
+    // 1/λ
+    var e3=$('[data-a="wA-'+i+'"]'), a3=pf(S.o1.wA[i]);
+    var t3=isFinite(a2)?1000/a2:NaN;
+    e3.classList.remove('ok','bad');
+    if(!isFinite(a3)) all=false;
+    else if(isFinite(t3)&&near(a3,t3,0.006,0)){ e3.classList.add('ok'); ok++; }
+    else{ e3.classList.add('bad'); all=false;
+      if(isFinite(a2)&&near(a3,1/a2,0,0.05)) hints.push(CFG.lines[i].name+': to je 1/λ u nm⁻¹. Traži se u 10⁶ m⁻¹ — podeli 1000 talasnom dužinom u nm.');
+      else hints.push(CFG.lines[i].name+': 1/λ [10⁶ m⁻¹] = 1000 : λ[nm].'); }
+    // x
+    var e4=$('[data-a="xA-'+i+'"]'), a4=pf(S.o1.xA[i]);
+    var m=CFG.lines[i].m, t4=0.25-1/(m*m);
+    e4.classList.remove('ok','bad');
+    if(!isFinite(a4)) all=false;
+    else if(near(a4,t4,0.0005,0)){ e4.classList.add('ok'); ok++; }
+    else{ e4.classList.add('bad'); all=false;
+      if(near(a4,1/(m*m)-0.25,0.0005,0)) hints.push(CFG.lines[i].name+': redosled je 1/4 − 1/m², a ne obrnuto — talasni broj mora biti pozitivan.');
+      else hints.push(CFG.lines[i].name+': x = 1/4 − 1/'+m+'².'); }
+  }
+  S.o1.okA=all&&ok===tot;
+  $('#cntA').textContent='tačno '+ok+' od '+tot;
+  $('#cntA').style.color=ok===tot?'var(--ok)':'var(--muted)';
+  var bh=$('#bAhint');
+  if(hints.length){ bh.style.display='flex'; $('#bAhintTxt').innerHTML=hints.slice(0,2).join(' '); }
+  else bh.style.display='none';
+  if(loud) toast(ok===tot?'Tabela A je tačna ✓':(hints.length?'Nekoliko polja treba ispraviti.':'Popuni sva polja, pa proveri.'));
+  maybeOpenExcel(); paintChecks(); paintNav(); save();
+}
+$('#btnCheckA').addEventListener('click',function(){ checkA(true); });
+$('#btnFromRec').addEventListener('click',function(){
+  if(!recTotal()){ toast('Nema sačuvanih merenja — unesi uglove iz sveske.'); return; }
+  var cols=['A1','A2','B1','B2'];
+  for(var j=1;j<=CFG.SER;j++) for(var i=0;i<CFG.N;i++)
+    if(S.rec[j][i]!==null) S.o1[cols[j-1]][i]=nf(S.rec[j][i],2);
+  save(); renderA(); renderB(); renderS(); toast('Izmereni uglovi su vraćeni u tabele.');
+});
+function renderB(){
+  var tb=$('#tblB tbody'), s='', i;
+  for(i=0;i<CFG.N;i++){
+    s+='<tr>'+mkRow(i)+
+      '<td><input type="text" inputmode="decimal" data-b="B1-'+i+'" value="'+(S.o1.B1[i]||'')+'" placeholder="—" aria-label="2. red levo '+(i+1)+'"></td>'+
+      '<td><input type="text" inputmode="decimal" data-b="B2-'+i+'" value="'+(S.o1.B2[i]||'')+'" placeholder="—" aria-label="2. red desno '+(i+1)+'"></td>'+
+      '<td><input type="text" inputmode="decimal" data-b="tB-'+i+'" value="'+(S.o1.tB[i]||'')+'" placeholder="—" aria-label="Srednji ugao 2. red '+(i+1)+'"></td>'+
+      '<td><input type="text" inputmode="decimal" data-b="lB-'+i+'" value="'+(S.o1.lB[i]||'')+'" placeholder="—" aria-label="Talasna dužina 2. red '+(i+1)+'"></td>'+
+      '<td><input type="text" inputmode="decimal" data-b="wB-'+i+'" value="'+(S.o1.wB[i]||'')+'" placeholder="—" aria-label="Talasni broj 2. red '+(i+1)+'"></td></tr>';
+  }
+  tb.innerHTML=s; bindCells(tb,'data-b'); checkB(false);
+}
+function checkB(loud){
+  var ok=0, tot=3*CFG.N, hints=[], i, all=true, d=dUsed();
+  for(i=0;i<CFG.N;i++){
+    var tl=pf(S.o1.B1[i]), tr=pf(S.o1.B2[i]);
+    var e1=$('[data-b="tB-'+i+'"]'), a1=pf(S.o1.tB[i]);
+    var t1=(isFinite(tl)&&isFinite(tr))?(Math.abs(tl)+Math.abs(tr))/2:NaN;
+    e1.classList.remove('ok','bad');
+    if(!isFinite(a1)) all=false;
+    else if(isFinite(t1)&&near(a1,t1,0.02,0)){ e1.classList.add('ok'); ok++; }
+    else{ e1.classList.add('bad'); all=false; hints.push(CFG.lines[i].name+' (2. red): θ̄ = (|θL| + |θD|) : 2.'); }
+    var e2=$('[data-b="lB-'+i+'"]'), a2=pf(S.o1.lB[i]);
+    var t2=isFinite(a1)?d*sinDeg(a1)/2:NaN;
+    e2.classList.remove('ok','bad');
+    if(!isFinite(a2)) all=false;
+    else if(isFinite(t2)&&near(a2,t2,1.2,0)){ e2.classList.add('ok'); ok++; }
+    else{ e2.classList.add('bad'); all=false;
+      if(isFinite(t2)&&near(a2,2*t2,1.5,0)) hints.push(CFG.lines[i].name+' (2. red): ovde je m = 2, pa se d·sin θ̄ deli sa 2.');
+      else hints.push(CFG.lines[i].name+' (2. red): λ = d · sin θ̄ : 2.'); }
+    var e3=$('[data-b="wB-'+i+'"]'), a3=pf(S.o1.wB[i]);
+    var t3=isFinite(a2)?1000/a2:NaN;
+    e3.classList.remove('ok','bad');
+    if(!isFinite(a3)) all=false;
+    else if(isFinite(t3)&&near(a3,t3,0.006,0)){ e3.classList.add('ok'); ok++; }
+    else{ e3.classList.add('bad'); all=false; hints.push(CFG.lines[i].name+' (2. red): 1/λ = 1000 : λ.'); }
+  }
+  S.o1.okB=all&&ok===tot;
+  $('#cntB').textContent='tačno '+ok+' od '+tot;
+  $('#cntB').style.color=ok===tot?'var(--ok)':'var(--muted)';
+  var cb=$('#cmpBox');
+  if(S.o1.okA&&S.o1.okB){
+    var dmax=0;
+    for(i=0;i<CFG.N;i++){ var p=pf(S.o1.lA[i]), q=pf(S.o1.lB[i]); if(isFinite(p)&&isFinite(q)) dmax=Math.max(dmax,Math.abs(p-q)); }
+    cb.innerHTML='<div class="banner '+(dmax<3?'ok':'warn')+'"><span class="ic">'+(dmax<3?'✓':'!')+'</span><span>'+
+      'Najveća razlika talasnih dužina iz prvog i drugog reda je <b>'+nf(dmax,1)+' nm</b>. '+
+      (dmax<3?'Dva reda, dva sasvim različita ugla — a iste talasne dužine. To znači da ti merenje nije pomereno nekom sistematskom greškom.'
+             :'Razlika je velika; proveri da li si u drugom redu zaista delio sa 2 i da li su uglovi dobro očitani.')+'</span></div>';
+  } else cb.innerHTML='';
+  if(loud) toast(ok===tot?'Tabela B je tačna ✓':(hints.length?hints[0]:'Popuni sva polja.'));
+  maybeOpenExcel(); paintChecks(); paintNav(); save();
+}
+$('#btnCheckB').addEventListener('click',function(){ checkB(true); });
+function renderS(){
+  var tb=$('#tblS tbody'), s='', i;
+  for(i=0;i<2*CFG.N;i++){
+    var li=i%CFG.N, ord=(i<CFG.N)?1:2;
+    var wv=(ord===1?S.o1.wA[li]:S.o1.wB[li]);
+    s+='<tr'+(i===CFG.N?' style="border-top:2px solid var(--line2)"':'')+'>'+mkRow(li)+
+      '<td class="num">'+ord+'</td><td class="num">'+(wv||'—')+'</td><td class="num">'+(S.o1.xA[li]||'—')+'</td>'+
+      '<td><input type="text" inputmode="decimal" data-r="'+i+'" value="'+(S.o1.R[i]||'')+'" placeholder="—" aria-label="R '+(i+1)+'"></td></tr>';
+  }
+  tb.innerHTML=s;
+  $$('[data-r]',tb).forEach(function(inp){
+    inp.addEventListener('input',function(){ S.o1.R[Number(inp.getAttribute('data-r'))]=inp.value; save(); });
+    inp.addEventListener('blur',function(){ checkS(false); });
+  });
+  $('#inRbar').value=S.o1.rbar; $('#inSum').value=S.o1.sum; $('#inSig').value=S.o1.sig;
+  checkS(false);
+}
+['inRbar','inSum','inSig'].forEach(function(id){
+  var key={inRbar:'rbar',inSum:'sum',inSig:'sig'}[id];
+  $('#'+id).addEventListener('input',function(){ S.o1[key]=this.value; save(); });
+  $('#'+id).addEventListener('blur',function(){ checkS(false); });
+});
+function checkS(loud){
+  var NT=2*CFG.N;
+  var ok=0, tot=NT+3, hints=[], i, all=true, rs=[], good=0;
+  for(i=0;i<NT;i++){
+    var el=$('[data-r="'+i+'"]'); if(!el) continue;
+    var li=i%CFG.N, ord=(i<CFG.N)?1:2;
+    var a=pf(S.o1.R[i]), w=pf(ord===1?S.o1.wA[li]:S.o1.wB[li]), x=pf(S.o1.xA[li]);
+    var t=(isFinite(w)&&isFinite(x)&&x!==0)?w/x:NaN;
+    rs.push(a); if(isFinite(a)) good++;
+    el.classList.remove('ok','bad');
+    if(!isFinite(a)){ all=false; continue; }
+    if(isFinite(t)&&near(a,t,0.03,0)){ el.classList.add('ok'); ok++; }
+    else{ el.classList.add('bad'); all=false;
+      if(isFinite(t)&&near(a,1/t,0.01,0.05)) hints.push(CFG.lines[li].name+': deli talasni broj sa x, ne obrnuto.');
+      else hints.push(CFG.lines[li].name+' ('+ord+'. red): R = (1/λ) : x.'); }
+  }
+  var sum=0,n=0; rs.forEach(function(v){ if(isFinite(v)){ sum+=v; n++; } });
+  var tbar=(n===NT)?sum/NT:NaN;
+  var eb=$('#inRbar'); eb.classList.remove('ok','bad');
+  var abar=pf(S.o1.rbar);
+  if(isFinite(abar)&&isFinite(tbar)){
+    if(near(abar,tbar,0.02,0)){ eb.classList.add('ok'); ok++; }
+    else{ eb.classList.add('bad'); all=false; hints.push('R̄: zbir svih osam vrednosti podeljen sa 8.'); }
+  } else all=false;
+  var sq=0, allR=true;
+  for(i=0;i<NT;i++){ var v=pf(S.o1.R[i]); if(isFinite(v)&&isFinite(abar)) sq+=(v-abar)*(v-abar); else allR=false; }
+  var es=$('#inSum'); es.classList.remove('ok','bad');
+  var asum=pf(S.o1.sum);
+  if(isFinite(asum)&&allR){
+    if(near(asum,sq,0.002,0.08)){ es.classList.add('ok'); ok++; }
+    else{ es.classList.add('bad'); all=false; hints.push('Σd²: od svake vrednosti oduzmi R̄, kvadriraj, pa saberi.'); }
+  } else all=false;
+  var eg=$('#inSig'); eg.classList.remove('ok','bad');
+  var asig=pf(S.o1.sig), tsig=isFinite(asum)?Math.sqrt(Math.max(0,asum)/(NT-1)):NaN;
+  if(isFinite(asig)&&isFinite(tsig)){
+    if(near(asig,tsig,0.008,0.05)){ eg.classList.add('ok'); ok++; }
+    else{ eg.classList.add('bad'); all=false;
+      if(near(asig,Math.sqrt(Math.max(0,asum)/NT),0.005,0.03)) hints.push('Ovde se deli sa N − 1 = 7, jer je R̄ izračunato iz istih podataka.');
+      else hints.push('σ = √(Σd² : 7).'); }
+  } else all=false;
+  S.o1.okS=all&&ok===tot;
+  $('#cntS').textContent='tačno '+ok+' od '+tot;
+  $('#cntS').style.color=ok===tot?'var(--ok)':'var(--muted)';
+  var bh=$('#bShint');
+  if(hints.length){ bh.style.display='flex'; $('#bShintTxt').innerHTML=hints.slice(0,2).join(' '); }
+  else bh.style.display='none';
+  if(loud) toast(ok===tot?'Rasipanje je tačno izračunato ✓':(hints.length?'Proveri označena polja.':'Popuni sva polja.'));
+  maybeOpenExcel(); paintChecks(); paintNav(); save();
+}
+$('#btnCheckS').addEventListener('click',function(){ checkS(true); });
+function maybeOpenExcel(){
+  if(S.o1.okA&&S.o1.okB&&S.o1.okS){
+    var w=document.getElementById('excelWrap');
+    if(!w||w.style.display==='none') renderExcel();
+  }
+}
+
+function renderExcel(){ var b=$('#excelBox'); if(b) b.innerHTML=''; }
+$('#btnEnd2').addEventListener('click',function(){
+  S.done.l2=true; saveNow(); paintTop(); paintNav(); paintChecks();
+  openModal('2. čas je završen ✓', exWarn('obrada1')+
+    '<p>Sledeći čas, u školi, na telefonu: crtaš grafik, postavljaš pravu, crtaš trougao i sam očitavaš Δx i Δy.</p>'+
+    '<p class="note">Ponesi svesku i isti telefon, ili sačuvaj fajl pa ga učitaj na drugom uređaju.</p>',
+    [{t:'Sačuvaj fajl (.json)',c:'blue',k:true,f:doExport},{t:'Ostani ovde',c:'ghost'},{t:'Idi na 3. čas',c:'primary',f:function(){go('obrada2');}}]);
+});
+
+/* ======================= OBRADA II ======================= */
+function fitCol(col){
+  var xs=[],ys=[],i;
+  for(i=0;i<CFG.N;i++){
+    var x=pf(S.o1.xA[i]), y=pf(col[i]);
+    if(isFinite(x)&&isFinite(y)){ xs.push(x); ys.push(y); }
+  }
+  if(xs.length<3) return null;
+  return regress(xs,ys);
+}
+function fitA(){ return fitCol(S.o1.wA)||{m:CFG.ref.R,b:0}; }
+function fitB(){ return fitCol(S.o1.wB)||{m:CFG.ref.R,b:0}; }
+var O2F=[['inR1','r1'],['inR2s','r2'],['inB','b'],['inRsq','rsq'],['inRm','rm'],['inSig2','sig2'],
+         ['inDelta','delta'],['inFinR','finR'],['inFinD','finD'],['inRel','rel'],
+         ['inEion','eion'],['inLgr','lgr'],['inDiff','diff']];
+O2F.forEach(function(p){ $('#'+p[0]).addEventListener('input',function(){ S.o2[p[1]]=this.value; save(); }); });
+function paintO2(){
+  O2F.forEach(function(p){ var e=$('#'+p[0]); e.value=S.o2[p[1]]||''; e.classList.remove('ok','bad'); });
+  pillSet('#pSlope',S.o2.okSlope); pillSet('#pRbar',S.o2.okRbar); pillSet('#pD',S.o2.okD);
+  pillSet('#pFin',S.o2.okFin); pillSet('#pE',S.o2.okE); pillSet('#pCmp',S.o2.okCmp);
+  if(S.o2.okSlope) ['inR1','inR2s','inB','inRsq'].forEach(function(i){ $('#'+i).classList.add('ok'); });
+  if(S.o2.okRbar) $('#inRm').classList.add('ok');
+  if(S.o2.okD) ['inSig2','inDelta'].forEach(function(i){ $('#'+i).classList.add('ok'); });
+  if(S.o2.okE) $('#inEion').classList.add('ok');
+  if(S.o2.okCmp) ['inLgr','inDiff'].forEach(function(i){ $('#'+i).classList.add('ok'); });
+  if(S.o2.okFin){
+    ['inFinR','inFinD','inRel'].forEach(function(i){ $('#'+i).classList.add('ok'); });
+    $('#resBox').style.display='block';
+    $('#resVal').innerHTML='R = ('+nf(pf(S.o2.finR),2)+' ± '+nf(pf(S.o2.finD),2)+') · 10⁶ m⁻¹';
+  } else $('#resBox').style.display='none';
+  renderCmp(); paintChecks();
+}
+function renderCmp(){
+  var box=$('#cmpRes');
+  if(!S.o2.okCmp){ box.innerHTML=''; return; }
+  var lg=pf(S.o2.lgr), df=pf(S.o2.diff), dl=pf(S.o2.delta), b=pf(S.o2.b), rm=pf(S.o2.rm);
+  var rr=isFinite(rm)?rm:CFG.ref.R;
+  var okR=df<0.15, okB=Math.abs(b)<0.03*rr;
+  box.innerHTML='<div class="banner '+(okR&&okB?'ok':'warn')+'"><span class="ic">'+(okR&&okB?'✓':'!')+'</span><span>'+
+    'Granica Balmerove serije: <b>'+nf(lg,1)+' nm</b> (skripta: 364,6 nm). '+
+    'Nagib prema srednjoj vrednosti: |R₁ − R̄| = <b>'+nf(df,2)+'</b> ('+nf(df/rr*100,1)+' %) — '+
+    (okR?'u očekivanom opsegu za kratku pravu':'veće od očekivanog, potraži tačku koja beži')+'. '+
+    'Odsečak je '+nf(b,3)+' · 10⁶ m⁻¹, '+(okB?'dakle praktično nula, kako Ridbergova formula i zahteva.'
+      :'što je previše: nešto sistematski ne valja (proveri konstantu rešetke i usrednjavanje strana).')+'</span></div>';
+}
+$('#btnCheckSlope').addEventListener('click',function(){
+  var r1=pf(S.o2.r1), r2=pf(S.o2.r2), b=pf(S.o2.b), rsq=pf(S.o2.rsq);
+  if(!isFinite(r1)||!isFinite(r2)||!isFinite(b)||!isFinite(rsq)){ toast('Unesi sva četiri broja iz Excela.'); return; }
+  var f1=fitA(), f2=fitB();
+  var o1=near(r1,f1.m,0.09,0.004), o2=near(r2,f2.m,0.09,0.004);
+  var ob=near(b,f1.b,0.02,0.12), oR=(rsq>=0.97&&rsq<=1.0001);
+  S.o2.okSlope=o1&&o2&&ob&&oR;
+  if(S.o2.okSlope) toast('Tačno ✓ Nagibi, odsečak i R² se slažu sa tvojim tačkama.');
+  else if(!oR&&rsq>1) toast('R² ne može biti veće od 1 — prepiši broj sa grafika.');
+  else if(!oR) toast('R² = '+nf(rsq,4)+' je nisko: jedna linija verovatno odstupa. Nađi je na grafiku.');
+  else if(!o1&&near(r1,f1.m*1e6,0,0.05)) toast('Brojevi se unose u jedinicama 10⁶ m⁻¹ — dakle oko 11, a ne 11 miliona.');
+  else if(!o1&&near(r1,1/f1.m,0.01,0.05)) toast('Zamenio si ose: x ide na x-osu, talasni broj na y-osu.');
+  else if(!ob) toast('Odsečak je slobodan član jednačine (broj bez x), sa svojim znakom.');
+  else toast('Nagib ne odgovara tvojim tačkama — proveri koju si jednačinu prepisao.');
+  save(); paintO2(); paintNav();
+});
+$('#btnCheckRbar').addEventListener('click',function(){
+  var rm=pf(S.o2.rm), t=pf(S.o1.rbar), r1=pf(S.o2.r1), r2=pf(S.o2.r2);
+  if(!isFinite(rm)){ toast('Upiši srednju vrednost iz tabele C.'); return; }
+  S.o2.okRbar=isFinite(t)?near(rm,t,0.012,0):(isFinite(r1)&&isFinite(r2)&&near(rm,(r1+r2)/2,0.09,0));
+  if(S.o2.okRbar) toast('Tačno ✓');
+  else if(isFinite(r1)&&near(rm,(r1+r2)/2,0.012,0)) toast('To je srednja vrednost nagiba. Rezultat je R̄ iz tabele C — srednja vrednost osam pojedinačnih vrednosti.');
+  else toast('Prepiši R̄ iz tabele C sa 2. časa.');
+  save(); paintO2(); paintNav();
+});
+$('#btnCheckD').addEventListener('click',function(){
+  var sg=pf(S.o2.sig2), dl=pf(S.o2.delta), tsig=pf(S.o1.sig);
+  if(!isFinite(sg)||!isFinite(dl)){ toast('Popuni oba polja.'); return; }
+  var oS=isFinite(tsig)?near(sg,tsig,0.008,0.03):true;
+  var oD=near(dl,sg/Math.sqrt(2*CFG.N),0.012,0);
+  S.o2.okD=oS&&oD;
+  if(S.o2.okD) toast('Tačno ✓ Δ = '+nf(sg/Math.sqrt(2*CFG.N),3));
+  else if(!oS) toast('σ se ne slaže sa onim sa 2. časa — prepiši ga iz sveske.');
+  else if(near(dl,sg,0.005,0)) toast('To je σ. Δ se dobija deljenjem sa √8 ≈ 2,83.');
+  else if(near(dl,sg/2,0.005,0)) toast('Deli se sa √N, a N je ovde 8 (osam vrednosti), pa je √8 ≈ 2,83.');
+  else toast('Δ = σ : √8.');
+  save(); paintO2(); paintNav();
+});
+$('#btnCheckFin').addEventListener('click',function(){
+  var rm=pf(S.o2.rm), dl=pf(S.o2.delta), a=pf(S.o2.finR), b=pf(S.o2.finD), r=pf(S.o2.rel);
+  if(!isFinite(a)||!isFinite(b)||!isFinite(r)){ toast('Popuni sva tri polja.'); return; }
+  if(!isFinite(rm)||!isFinite(dl)){ toast('Prvo dovrši 2. i 3. korak.'); return; }
+  var oA=near(a,rm,0.012,0), oB=near(b,dl,0.012,0), oR=near(r,dl/rm*100,0.03,0);
+  S.o2.okFin=oA&&oB&&oR;
+  if(S.o2.okFin){
+    var agree=Math.abs(a-CFG.ref.R)<2*b+0.011;
+    openModal('Rezultat',
+      '<div class="res" style="margin-top:0"><div class="k">Ridbergova konstanta</div>'+
+      '<div class="v num">R = ('+nf(a,2)+' ± '+nf(b,2)+') · 10⁶ m⁻¹</div></div>'+
+      '<p>Relativna nesigurnost: <b class="num">'+nf(r,2)+' %</b>. Vrednost iz skripte: <b class="num">10,97 · 10⁶ m⁻¹</b>.</p>'+
+      '<p>'+(agree?'Odstupanje je manje od 2Δ — rezultati se slažu. Ridberg je istu konstantu dobio prilagođavanjem '+
+                   'izmerenim linijama, a Bor je izračunao iz mase i naelektrisanja elektrona i Plankove konstante.'
+                 :'Odstupanje je veće od 2Δ. Najverovatniji uzrok je sistematska greška: konstanta rešetke ili '+
+                  'usrednjavanje leve i desne strane.')+'</p>',
+      [{t:'Nastavi',c:'primary'}]);
+  }
+  else if(!oA) toast('Vrednost je R iz 2. koraka.');
+  else if(!oB) toast('Nesigurnost je Δ iz 3. koraka.');
+  else toast('Relativna nesigurnost: (Δ : R) · 100.');
+  save(); paintO2(); paintNav();
+});
+$('#btnCheckE').addEventListener('click',function(){
+  var rm=pf(S.o2.rm), e=pf(S.o2.eion);
+  if(!isFinite(e)){ toast('Upiši energiju u elektronvoltima.'); return; }
+  if(!isFinite(rm)){ toast('Prvo izračunaj R u 2. koraku.'); return; }
+  var t=rm*1e6*6.626e-34*3.00e8/1.602e-19;
+  S.o2.okE=near(e,t,0.12,0);
+  if(S.o2.okE) toast('Tačno ✓ E = '+nf(t,2)+' eV — energija jonizacije vodonika.');
+  else if(near(e,rm*1e6*6.626e-34*3.00e8,0,0.05)) toast('To je u džulima — podeli sa 1,602 · 10⁻¹⁹ da dobiješ eV.');
+  else if(near(e,t/1.602,0.1,0)) toast('Podelio si jednom previše: E[eV] = R·h·c : (1,602·10⁻¹⁹).');
+  else toast('E = R · h · c, sa R u m⁻¹ (tvoj broj puta 10⁶).');
+  save(); paintO2(); paintNav();
+});
+$('#btnCheckCmp').addEventListener('click',function(){
+  var rm=pf(S.o2.rm), r1=pf(S.o2.r1), r2=pf(S.o2.r2), lg=pf(S.o2.lgr), df=pf(S.o2.diff);
+  if(!isFinite(lg)||!isFinite(df)){ toast('Popuni oba polja.'); return; }
+  if(!isFinite(rm)||!isFinite(r1)||!isFinite(r2)){ toast('Prvo dovrši 1. i 2. korak.'); return; }
+  var tl=4000/rm, oL=near(lg,tl,1.5,0), oD=near(df,Math.abs(r1-rm),0.012,0);
+  S.o2.okCmp=oL&&oD;
+  if(S.o2.okCmp) toast('Tačno ✓ λ_gr = '+nf(tl,1)+' nm');
+  else if(!oL&&near(lg,4/rm,0,0.05)) toast('Pazi na jedinice: R je u 10⁶ m⁻¹, pa je λ u metrima 4 : (R·10⁶). U nanometrima: 4000 : R.');
+  else if(!oL) toast('λ_gr = 4 : R; sa R u jedinicama 10⁶ m⁻¹ to je 4000 : R nanometara.');
+  else toast('Razlika se uzima po apsolutnoj vrednosti: |R₁ − R̄|, dakle nagib prvog reda minus srednja vrednost.');
+  save(); paintO2(); paintNav();
+});
+$('#btnToZak').addEventListener('click',function(){ go('zakljucak'); });
+
+/* ======================= ZAKLJUČAK ======================= */
+function renderSummary(){
+  var box=$('#sumBox'), a=pf(S.o2.finR), b=pf(S.o2.finD);
+  if(!isFinite(a)||!isFinite(b)){
+    box.innerHTML='<div class="empty"><div class="big">—</div><p>Rezultat još nije upisan.</p>'+
+      '<button class="btn primary" id="toO2">Idi na II. obradu</button></div>';
+    var t=$('#toO2'); if(t) t.addEventListener('click',function(){ go('obrada2'); });
+    return;
+  }
+  var dev=Math.abs(a-CFG.ref.R)/CFG.ref.R*100, agree=Math.abs(a-CFG.ref.R)<2*b+0.011;
+  var e=pf(S.o2.eion), lg=pf(S.o2.lgr), bb=pf(S.o2.b);
+  var s='<div class="res" style="margin-top:0"><div class="k">Tvoj rezultat</div>'+
+    '<div class="v num">R = ('+nf(a,2)+' ± '+nf(b,2)+') · 10⁶ m⁻¹</div></div>'+
+    '<div class="tscroll"><table style="min-width:360px"><tbody>'+
+    '<tr><td style="text-align:left">Relativna nesigurnost</td><td class="num">'+nf(pf(S.o2.rel),2)+' %</td></tr>'+
+    '<tr><td style="text-align:left">Vrednost iz skripte</td><td class="num">10,97 · 10⁶ m⁻¹</td></tr>'+
+    '<tr><td style="text-align:left">Odstupanje</td><td class="num">'+nf(dev,2)+' %</td></tr>'+
+    '<tr><td style="text-align:left">Slaganje u granicama 2Δ</td><td><b class="'+(agree?'okmark':'badmark')+'">'+(agree?'da':'ne')+'</b></td></tr>'+
+    (isFinite(e)?'<tr><td style="text-align:left">Energija jonizacije R·h·c</td><td class="num">'+nf(e,2)+' eV <span class="sub">(skripta: 13,6 eV)</span></td></tr>':'')+
+    (isFinite(lg)?'<tr><td style="text-align:left">Granica Balmerove serije</td><td class="num">'+nf(lg,1)+' nm <span class="sub">(skripta: 364,6 nm)</span></td></tr>':'')+
+    (isFinite(bb)?'<tr><td style="text-align:left">Odsečak (kontrola)</td><td class="num">'+nf(bb,3)+' <span class="sub">(treba ≈ 0)</span></td></tr>':'')+
+    '</tbody></table></div>';
+  s+='<div class="banner '+(agree?'ok':'warn')+'"><span class="ic">'+(agree?'✓':'!')+'</span><span>'+
+    (agree?'Iz uglova na skali durbina dobio si konstantu koju Bor računa iz mase i naelektrisanja elektrona i '+
+           'Plankove konstante. Te veličine sa tvojim spektroskopom nemaju nikakve veze — zato je slaganje jak '+
+           'argument da su stacionarna stanja stvarna, a ne samo zgodan način računanja.'
+          :'Rezultat odstupa više od 2Δ. Pogledaj odsečak: ako i on beži od nule, greška je sistematska i treba je '+
+           'tražiti u konstanti rešetke ili u usrednjavanju strana.')+'</span></div>';
+  box.innerHTML=s;
+}
+$('#taZak').addEventListener('input',function(){ S.zak=this.value; S.zakSaved=false; save(); pillSet('#pZak',false,'','nije sačuvan'); });
+$('#btnSaveZak').addEventListener('click',function(){
+  var t=(S.zak||'').trim();
+  if(t.length<90){ toast('Napiši još malo — traže se 4 do 6 rečenica.'); return; }
+  S.zakSaved=true; S.done.l3=true; saveNow();
+  pillSet('#pZak',true,'sačuvan ✓',''); $('#taZak').classList.add('ok');
+  paintTop(); paintNav(); paintChecks();
+  openModal('Vežba je završena ✓',
+    '<p>Zaključak je sačuvan. Prepiši ceo postupak u vežbanku: teorija, tabele, grafik sa trouglom, rezultat sa nesigurnošću i zaključak.</p>'+
+    '<p class="note">Preuzmi i fajl sa svim podacima — njega možeš poslati nastavniku ili sačuvati uz vežbanku.</p>',
+    [{t:'Sačuvaj fajl (.json)',c:'blue',k:true,f:doExport},{t:'Zatvori',c:'primary'}]);
+});
+$('#btnWipe').addEventListener('click',function(){
+  if(!confirm('Obrisati sve podatke ove vežbe (sva merenja, tabele, rezultat i zaključak)? Ovo se ne može vratiti.')) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  S=DEF(); TH=0;
+  if(!S.student.date) S.student.date=new Date().toISOString().slice(0,10);
+  S.setup.seed=seedFromText('ucenik/grupa'); buildModel();
+  repaintAll();
+  $$('.io-info').forEach(function(el){ el.innerHTML=''; });
+  go('priprema'); toast('Svi podaci su obrisani.');
+});
+
+/* ======================= PROVERA RAZUMEVANJA (zajednička komponenta) ======================= */
+function quizKeyFor(v){ return (v==='merenje'||v==='priprema')?'m':(v==='obrada1'?'o1':'o2'); }
+function renderQuiz(key){
+  var box=document.getElementById('quiz-'+key); if(!box) return;
+  var qs=QUIZ[key]||[], s='', i;
+  var nOk=0;
+  qs.forEach(function(q,qi){ if(S.quiz[key+'-'+qi]===q.ok) nOk++; });
+  s+='<div class="card-h"><h2>Proveri razumevanje</h2><span class="pill'+(nOk===qs.length?' ok':'')+'">'+
+     nOk+' od '+qs.length+'</span></div>'+
+     '<p class="note">Nije ocena — služi da proveriš da li ti je jasno <b>zašto</b> radiš ovo što radiš. '+
+     'Pogrešan odgovor ti objasni gde je greška u razmišljanju.</p>';
+  qs.forEach(function(q,qi){
+    var sel=S.quiz[key+'-'+qi], answered=(sel!==undefined&&sel!==null), ok=(sel===q.ok);
+    s+='<div class="qblock"><p class="qq">'+(qi+1)+'. '+q.q+'</p>';
+    q.a.forEach(function(t,ai){
+      var cls='qopt';
+      if(answered&&ai===sel) cls+=ok?' qok':' qbad';
+      if(answered&&ok===false&&ai===q.ok&&S.quiz[key+'-'+qi+'-r']) cls+=' qsol';
+      s+='<button class="'+cls+'" data-q="'+key+'" data-qi="'+qi+'" data-ai="'+ai+'">'+
+         '<span class="ql">'+'abv'.charAt(ai)+'</span><span>'+t+'</span></button>';
+    });
+    if(answered){
+      s+='<div class="qfb '+(ok?'good':'bad')+'">'+(ok?'<b>Tačno.</b> ':'<b>Nije tačno.</b> ')+
+         (ok?q.why:(q.no&&q.no[sel]?q.no[sel]:q.why))+'</div>';
+    }
+    s+='</div>';
+  });
+  box.innerHTML=s;
+  Array.prototype.slice.call(box.querySelectorAll('[data-q]')).forEach(function(b){
+    b.addEventListener('click',function(){
+      var k=b.getAttribute('data-q'), qi=Number(b.getAttribute('data-qi')), ai=Number(b.getAttribute('data-ai'));
+      var q=QUIZ[k][qi];
+      S.quiz[k+'-'+qi]=ai;
+      if(ai!==q.ok) S.quiz[k+'-'+qi+'-r']=(S.quiz[k+'-'+qi+'-r']||0)+1;
+      save(); renderQuiz(k); paintChecks(); paintNav();
+      if(ai===q.ok) toast('Tačno ✓');
+    });
+  });
+}
+function quizDone(key){
+  var qs=QUIZ[key]||[]; if(!qs.length) return false;
+  for(var i=0;i<qs.length;i++){ if(S.quiz[key+'-'+i]!==qs[i].ok) return false; }
+  return true;
+}
+function installQuiz(){
+  [['merenje','m'],['obrada1','o1'],['obrada2','o2']].forEach(function(p){
+    var v=document.getElementById('v-'+p[0]); if(!v) return;
+    var d=document.createElement('div');
+    d.className='card quiz'; d.id='quiz-'+p[1];
+    v.appendChild(d);
+  });
+  ['m','o1','o2'].forEach(renderQuiz);
+}
+
+/* ======================= ČUVANJE U FAJL (.json) ======================= */
+function lessonNow(){ return VIEWS[cur]||1; }
+function slugName(t){
+  t=(t||'ucenik').toLowerCase();
+  var from='čćžšđáéíóúöüőű', to='cczsdaeiouoouu', out='', i, k;
+  for(i=0;i<t.length;i++){ k=from.indexOf(t[i]); out+=(k>=0?to[k]:t[i]); }
+  return out.replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,28)||'ucenik';
+}
+function exportObj(){
+  return { app:CFG.slug+'-lab', ver:2, vezba:CFG.naziv,
+           ucenik:S.student.name||'', grupa:S.student.group||'',
+           cas:lessonNow(), ocitavanja:recTotal(), sacuvano:new Date().toISOString(), state:S };
+}
+function doExport(){
+  var obj=exportObj();
+  var txt=JSON.stringify(obj,null,1);
+  var fname=CFG.slug+'_'+slugName(S.student.name)+'_cas'+obj.cas+'.json';
+  var url;
+  try{
+    var blob=new Blob([txt],{type:'application/json'});
+    url=(window.URL&&window.URL.createObjectURL)?window.URL.createObjectURL(blob):null;
+  }catch(e){ url=null; }
+  if(!url) url='data:application/json;charset=utf-8,'+encodeURIComponent(txt);
+  var a=document.createElement('a');
+  a.href=url; a.download=fname; a.rel='noopener'; a.style.display='none';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ try{ if(window.URL&&window.URL.revokeObjectURL&&url.indexOf('blob:')===0) window.URL.revokeObjectURL(url); }catch(e){}
+    if(a.parentNode) a.parentNode.removeChild(a); },1500);
+  $$('.io-info').forEach(function(el){ el.innerHTML='Poslednji put sačuvano: <b>'+fname+'</b>'; });
+  toast('Fajl <b>'+fname+'</b> je preuzet.');
+  return fname;
+}
+function applyImport(obj){
+  if(!obj||obj.app!==CFG.slug+'-lab'||!obj.state){ toast('To nije fajl ove vežbe.'); return false; }
+  S=mergeDeep(DEF(),obj.state);
+  sanitize();
+  if(!S.setup.seed) S.setup.seed=seedFromText((S.student.name||'ucenik')+'/'+(S.student.group||'grupa'));
+  saveNow(); buildModel();
+  repaintAll();
+  go(resumeView());
+  toast('Učitano: '+(obj.ucenik||'bez imena')+' · '+(obj.ocitavanja||0)+' očitavanja.');
+  return true;
+}
+function handleFile(file){
+  if(!file){ return; }
+  var fr=new FileReader();
+  fr.onload=function(){
+    var obj=null;
+    try{ obj=JSON.parse(String(fr.result)); }catch(e){ toast('Fajl nije ispravan .json.'); return; }
+    if(obj&&obj.app===CFG.slug+'-lab'&&(recTotal()>0||S.setup.started)){
+      if(!confirm('Učitavanje će zameniti podatke koji su sada u pregledaču. Nastaviti?')) return;
+    }
+    applyImport(obj);
+  };
+  fr.onerror=function(){ toast('Fajl se ne može pročitati.'); };
+  fr.readAsText(file);
+}
+function installDataIO(){
+  var html='<div class="card io">'+
+    '<div class="card-h"><h3>Podaci vežbe — čuvanje u fajl</h3><span class="pill blue">.json</span></div>'+
+    '<p class="note">Pregledač može da izgubi podatke: obrisana istorija, drugi telefon ili računar, drugi nalog. '+
+    '<b>Posle svakog časa preuzmi fajl</b> i sačuvaj ga na telefon. Sledeći put ga ovde učitaš i nastavljaš odatle.</p>'+
+    '<div class="btn-row" style="margin-top:10px">'+
+      '<button class="btn blue io-save">Sačuvaj na telefon (.json)</button>'+
+      '<label class="btn ghost iolabel">Učitaj iz fajla'+
+        '<input type="file" accept=".json,application/json" class="iofile io-load" aria-label="Učitaj podatke iz fajla"></label>'+
+    '</div>'+
+    '<p class="note io-info" style="margin:10px 0 0"></p></div>';
+  $$('.view').forEach(function(v){
+    var d=document.createElement('div'); d.innerHTML=html;
+    v.appendChild(d.firstChild);
+  });
+  $$('.io-save').forEach(function(b){ b.addEventListener('click',function(){ doExport(); }); });
+  $$('.io-load').forEach(function(inp){
+    inp.addEventListener('change',function(){
+      var f=inp.files&&inp.files[0]; handleFile(f); inp.value='';
+    });
+  });
+}
+
+
+/* ======================= PITANJA ZA RAZUMEVANJE ======================= */
+var QUIZ={
+ m:[
+  {q:'Zašto svaku liniju meriš i levo i desno od centra?',
+   a:['Da bi imao duplo više podataka, pa manju slučajnu grešku.',
+      'Zato što se linije levo i desno razlikuju po talasnoj dužini.',
+      'Zato što je nula skale pomerena, a usrednjavanjem obe strane taj pomeraj nestaje.'],
+   ok:2,
+   why:'Nula skale dodaje isti iznos svakom uglu. Na jednoj strani ga uvećava, na drugoj umanjuje — pa u srednjoj vrednosti nestaje. Sistematsku grešku tako ne računamo, nego je <b>načinom merenja</b> uklanjamo.',
+   no:['Duplo više podataka smanjuje <b>slučajnu</b> grešku, ali ovde je glavna korist uklanjanje <b>sistematske</b> — nje nikakvo ponavljanje ne bi uklonilo.',
+       'Talasna dužina je ista; samo je smer skretanja suprotan.','']},
+  {q:'Promeniš širinu proreza kolimatora. Šta se dešava sa izmerenim uglom linije?',
+   a:['Ugao ostaje isti, menja se samo oštrina i svetlina linije.',
+      'Ugao se menja, jer širi prorez propušta više svetlosti.',
+      'Ugao se menja samo kod drugog reda.'],
+   ok:0,
+   why:'Položaj linije određuje uslov d·sin θ = m·λ — u njemu nema širine proreza. Prorez utiče na to koliko je linija oštra, dakle koliko tačno možeš da je namestiš na krst niti, ali ne i gde se ona nalazi.',
+   no:['',
+       'Količina svetlosti ne menja pravac u kom se konstruktivna interferencija dešava.',
+       'Red difrakcije ulazi u formulu, ali širina proreza ni u jednom redu ne menja ugao.']}
+ ],
+ o1:[
+  {q:'Zašto se crta 1/λ, a ne sama talasna dužina λ?',
+   a:['Zato što su brojevi manji pa se lakše crtaju.',
+      'Zato što je Ridbergova formula linearna po 1/λ — tek tako dobijamo pravu čiji je nagib R.',
+      'Zato što se talasne dužine ne mogu nacrtati na grafiku.'],
+   ok:1,
+   why:'Formula glasi 1/λ = R·(1/4 − 1/m²). Linearna je po talasnom broju, ne po talasnoj dužini. Da crtamo λ, dobili bismo krivu iz koje se nagib ne može očitati.',
+   no:['Veličina brojeva nije razlog; uvek možemo promeniti jedinice.',
+       '',
+       'Nacrtati se može bilo šta — pitanje je šta ima smisla.']},
+  {q:'Drugi red je dao gotovo iste talasne dužine kao prvi. Šta to dokazuje?',
+   a:['Da su linije stvarno tu gde jesu, a ne pomerene nekom sistematskom greškom.',
+      'Da je drugi red tačniji od prvog.',
+      'Da je rešetka ispravno postavljena pod pravim uglom.'],
+   ok:0,
+   why:'Dva reda se vide pod sasvim različitim uglovima. Kad oba daju istu talasnu dužinu, greška koja bi zavisila od ugla (loša nula, nagnuta rešetka) otpada — jer bi dva reda pomerila različito.',
+   no:['',
+       'Drugi red ima nešto manju <b>relativnu</b> grešku zbog većeg ugla, ali to nije ono što se slaganjem dokazuje.',
+       'Postavku proveravamo nulom skale i merenjem sa obe strane; slaganje redova govori o nečem širem.']}
+ ],
+ o2:[
+  {q:'Odsečak prave ispao je praktično nula. Zašto to i očekujemo?',
+   a:['Zato što smo pravu provukli kroz nulu.',
+      'Zato što Ridbergova formula nema slobodan član: kad je x = 0, talasni broj mora biti nula.',
+      'Zato što su sve izmerene vrednosti pozitivne.'],
+   ok:1,
+   why:'x = 0 znači prelaz sa drugog na drugi nivo — nema prelaza, nema ni zračenja. Zato prava mora proći kroz nulu. Pravu nismo vezali za nulu baš zato da bismo tu tvrdnju mogli da <b>proverimo</b>, a ne da je nametnemo.',
+   no:['U ovoj vežbi presek nismo postavljali na nulu — namerno, da bi odsečak služio kao kontrola.',
+       '',
+       'Znak izmerenih vrednosti ne govori ništa o odsečku.']},
+  {q:'Iz tvoje konstante R dobija se 13,6 eV. Zašto je slaganje sa Borovim modelom jak argument?',
+   a:['Zato što je 13,6 eV lepa, okrugla vrednost.',
+      'Zato što je Bor tu vrednost izveo tako da odgovara spektru vodonika.',
+      'Zato što Bor R računa iz mase i naelektrisanja elektrona i Plankove konstante — veličina koje sa spektroskopom nemaju veze.'],
+   ok:2,
+   why:'Slaganje dva potpuno nezavisna puta do istog broja teško je objasniti slučajnošću. Baš to je, kako kaže skripta, bio odlučujući argument u prilog Borovim postulatima.',
+   no:['Vrednost nije ni okrugla ni odabrana; ona ispada iz merenja.',
+       'Bor je postulate postavio nezavisno, a konstanta je iz njih <b>sledila</b> — nije bila ugrađena da bi se poklopila.','']}
+ ]
+};
+
+/* ======================= START ======================= */
+function resumeView(){
+  if(!S.done.l1) return S.setup.started?'merenje':'priprema';
+  if(!S.done.l2) return 'obrada1';
+  return (S.o2.okFin&&S.o2.okCmp)?'zakljucak':'obrada2';
+}
+function init(){
+  var had=load();
+  if(!S.student.date) S.student.date=new Date().toISOString().slice(0,10);
+  if(!S.setup.seed) S.setup.seed=seedFromText((S.student.name||'ucenik')+'/'+(S.student.group||'grupa'));
+  buildModel();
+  installQuiz(); installDataIO();
+  var cols=['A1','A2','B1','B2'];
+  for(var j=1;j<=CFG.SER;j++) for(var i=0;i<CFG.N;i++)
+    if(S.rec[j][i]!==null&&!S.o1[cols[j-1]][i]) S.o1[cols[j-1]][i]=nf(S.rec[j][i],2);
+  repaintAll();
+  var v=resumeView();
+  go(v);
+  window.addEventListener('resize',function(){ if(cur==='merenje') renderStrip(); });
+  if(had&&(S.setup.started||recTotal()||S.done.l1)){
+    var l=VIEWS[v];
+    var extra=(l===3)
+      ? '<div class="banner"><span class="ic">⚑</span><span>U toku je <b>3. čas</b>: grafik, prava, trougao, pa rezultat.</span></div>'
+      : (l===1?'<p class="note">Serije: '+recCount(1)+' / '+recCount(2)+' / '+recCount(3)+' / '+recCount(4)+' od '+CFG.N+'.</p>':'');
+    var btns=[{t:'Nastavi',c:'primary'}];
+    openModal('Nastavak vežbe',
+      '<p>Nastavljaš <b>'+l+'. čas — '+lessonName(l)+'</b> ('+lessonPlace(l)+').</p>'+extra+
+      '<p class="note">Zabeleženo ukupno: '+recTotal()+' od 16 uglova. Podaci su sa ovog uređaja.</p>',btns);
+  }
+}
+/* ======================= ZADACI ZA CEO ČAS ======================= */
+function exStore(id){ if(!S.ex) S.ex={}; if(!S.ex[id]) S.ex[id]={}; return S.ex[id]; }
+function exNum(id,key){ return pf(exStore(id)[key]); }
+function exOk(c,val){ return c.exp!==null && isFinite(c.exp) && isFinite(val) && Math.abs(val-c.exp)<=c.tol+1e-9; }
+function exCount(t){
+  var st=exStore(t.id), ok=0, tot=0, i;
+  for(i=0;i<t.rows;i++){
+    if(t.meter){ tot++; if(isFinite(pf(st['m'+i]))) ok++; continue; }
+    t.row(i).forEach(function(c){ if(c.key){ tot++; if(exOk(c,pf(st[c.key]))) ok++; } });
+  }
+  return {ok:ok,tot:tot};
+}
+function exViewCount(view){
+  var ok=0,tot=0;
+  EXQ.forEach(function(t){ if(t.view===view){ var c=exCount(t); ok+=c.ok; tot+=c.tot; } });
+  return {ok:ok,tot:tot};
+}
+function exWarn(view){
+  var n=exViewCount(view); if(view==='merenje'){ var p=exViewCount('priprema'); n={ok:n.ok+p.ok,tot:n.tot+p.tot}; }
+  if(n.ok>=n.tot) return '';
+  return '<div class="banner warn"><span class="ic">!</span><span><b>Čas još traje:</b> u zadacima ovog časa urađeno je '+
+    n.ok+' od '+n.tot+'. Vrati se i dovrši ih.</span></div>';
+}
+function exStatus(t){
+  var el=document.getElementById('ex-'+t.id); if(!el) return;
+  var n=exCount(t), p=el.querySelector('.pill');
+  p.textContent=(t.meter?'zabeleženo ':'tačno ')+n.ok+' od '+n.tot;
+  p.className='pill'+(n.ok===n.tot?' ok':'');
+  var v=exViewCount(t.view), li=document.querySelector('[data-ex="'+t.view+'"]');
+  if(li) li.classList.toggle('done',v.ok===v.tot);
+}
+function exMark(t){
+  var st=exStore(t.id), el=document.getElementById('ex-'+t.id), i;
+  for(i=0;i<t.rows;i++){
+    t.row(i).forEach(function(c){
+      if(!c.key) return;
+      var inp=el.querySelector('[data-exk="'+c.key+'"]'), raw=st[c.key]||'';
+      inp.classList.remove('ok','bad');
+      if(raw!=='') inp.classList.add(exOk(c,pf(raw))?'ok':'bad');
+    });
+  }
+  exStatus(t);
+}
+function exRender(t){
+  var el=document.getElementById('ex-'+t.id); if(!el) return;
+  var st=exStore(t.id), rows='', i;
+  for(i=0;i<t.rows;i++){
+    if(t.meter){
+      var v=pf(st['m'+i]);
+      rows+='<tr><td>'+t.meter.label(i)+'</td><td class="num">'+(isFinite(v)?nf(v,t.meter.dec):'—')+'</td></tr>';
+    } else {
+      rows+='<tr>'+t.row(i).map(function(c){
+        if(!c.key) return '<td class="num">'+c.g+'</td>';
+        return '<td><input type="text" inputmode="decimal" data-exk="'+c.key+'" value="'+String(st[c.key]||'').replace(/"/g,'')+
+          '" placeholder="—" aria-label="'+t.id+' red '+(i+1)+'"></td>';
+      }).join('')+'</tr>';
+    }
+  }
+  el.querySelector('tbody').innerHTML=rows;
+  if(t.meter){ exMeter(t); exStatus(t); return; }
+  $$('[data-exk]',el).forEach(function(inp){
+    inp.addEventListener('input',function(){ st[inp.getAttribute('data-exk')]=inp.value; save(); });
+    inp.addEventListener('change',function(){ exMark(t); });
+  });
+  exMark(t);
+}
+var exCur={};
+function exMeter(t){
+  var m=t.meter, box=document.getElementById('exm-'+t.id), st=exStore(t.id);
+  if(!exCur[t.id]) exCur[t.id]={i:0,v:null};
+  var c=exCur[t.id], truth=m.truth(c.i);
+  if(c.v===null) c.v=Math.round((truth+((c.i%2)?1:-1)*m.off)/m.step)*m.step;
+  var chips='', i;
+  for(i=0;i<t.rows;i++) chips+='<button class="btn sm '+(i===c.i?'primary':'ghost')+'" data-mi="'+i+'">'+(i+1)+(isFinite(pf(st['m'+i]))?' ✓':'')+'</button>';
+  box.innerHTML='<div class="btn-row">'+chips+'</div>'+
+    '<p style="margin:10px 0 6px"><b>'+m.label(c.i)+'</b></p>'+
+    '<div class="stage" style="max-width:420px">'+m.draw(c.v,truth)+'</div>'+
+    '<p class="num" style="font-size:1.4rem;margin:8px 0">'+nf(c.v,m.dec)+' '+m.unit+'</p>'+
+    '<div class="btn-row">'+[-m.big,-m.step,m.step,m.big].map(function(d){
+      return '<button class="btn" data-md="'+d+'">'+(d>0?'+':'−')+String(Math.abs(d)).replace('.',',')+'</button>'; }).join('')+
+    '<button class="btn primary" data-mrec="1">Zabeleži</button></div>';
+  $$('[data-mi]',box).forEach(function(b){ b.addEventListener('click',function(){ c.i=Number(b.getAttribute('data-mi')); c.v=null; exMeter(t); }); });
+  $$('[data-md]',box).forEach(function(b){ b.addEventListener('click',function(){
+    c.v=Math.round((c.v+Number(b.getAttribute('data-md')))*1000)/1000; exMeter(t); }); });
+  box.querySelector('[data-mrec]').addEventListener('click',function(){
+    if(!S.setup.started){ toast('Cev još nije uključena.'); return; }
+    if(Math.abs(c.v-truth)>m.tol+1e-9){ toast(c.v<truth?'Još nije namešteno — probaj <b>veću</b> vrednost.':'Još nije namešteno — probaj <b>manju</b> vrednost.'); return; }
+    st['m'+c.i]=String(Math.round(c.v*1000)/1000); save();
+    var k, nx=-1; for(k=1;k<=t.rows;k++){ var j=(c.i+k)%t.rows; if(!isFinite(pf(st['m'+j]))){ nx=j; break; } }
+    if(nx>=0){ c.i=nx; c.v=null; }
+    exRender(t);
+  });
+}
+function renderEx(view){ renderGraphs(view); EXQ.forEach(function(t){ if(t.view===view) exRender(t); }); }
+function installEx(){
+  var seen={};
+  EXQ.forEach(function(t){
+    var sec=document.getElementById('v-'+t.view);
+    var d=document.createElement('div'); d.className='card'; d.id='ex-'+t.id;
+    d.innerHTML='<div class="card-h"><h2>'+t.title+'</h2><span class="pill"></span></div>'+
+      '<div class="banner"><span class="ic">?</span><span><b>Zašto ovo radimo:</b> '+t.why+'</span></div>'+
+      '<p class="note">'+t.how+'</p>'+
+      (t.meter?'<div id="exm-'+t.id+'"></div>':'')+
+      '<div class="tscroll" style="margin-top:12px"><table><thead><tr>'+t.head.map(function(h){ return '<th>'+h+'</th>'; }).join('')+
+      '</tr></thead><tbody></tbody></table></div>'+
+      (t.meter?'':'<div class="btn-row" style="margin-top:10px"><button class="btn blue">Proveri</button></div>');
+    var before=null;
+    if(t.view==='priprema') $$('.card-h h2',sec).forEach(function(h){ if(h.textContent.indexOf('4.')===0) before=h.closest('.card'); });
+    var end=sec.querySelector('#btnEnd2');
+    if(before) before.parentNode.insertBefore(d,before); else if(end) end.parentNode.parentNode.insertBefore(d,end.parentNode); else sec.appendChild(d);
+    if(!t.meter) d.querySelector('.btn.blue').addEventListener('click',function(){ exRender(t); });
+    seen[t.view]=1;
+  });
+  // na telefonu: fiksna traka glavnog instrumenta ne sme da prekrije zadatke
+  if(window.IntersectionObserver){
+    var st=document.createElement('style');
+    st.textContent='@media (max-width:999px){body.exon .ctrlbar{display:none}}';
+    document.head.appendChild(st);
+    var vis={};
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ vis[e.target.id]=e.isIntersecting; });
+      document.body.classList.toggle('exon',Object.keys(vis).some(function(k){ return vis[k]; }));
+    },{rootMargin:'0px 0px -35% 0px'});
+    EXQ.forEach(function(t){ if(t.view==='merenje') io.observe(document.getElementById('ex-'+t.id)); });
+  }
+  [['merenje','ck1','dodatni zadaci 1. časa (merenja)'],['obrada1','ck2','dodatni zadaci 2. časa']].forEach(function(p){
+    var ul=document.getElementById(p[1]); if(!ul||!seen[p[0]]) return;
+    var li=document.createElement('li'); li.setAttribute('data-ex',p[0]);
+    li.innerHTML='<span class="bx"></span><span>'+p[2]+'</span>';
+    ul.insertBefore(li,ul.lastElementChild);
+  });
+}
+
+function sinTh(i,o){ return Math.asin(o*CFG.lines[i].lam/MOD.d)*180/Math.PI; }
+function rep(j){ var k=Math.floor(j/4), i=j%4;
+  return Math.round((MOD.ang[k+1][i]+(hash01(j+57,MOD.seed*2.3)-0.5)*0.1)*100)/100; }
+function thMean(i,o){ var a=S.rec[o===1?1:3][i], b=S.rec[o===1?2:4][i]; return (a===null||b===null)?null:(Math.abs(a)+Math.abs(b))/2; }
+function thRep(i,o){ var k=(o===1?0:2), a=exNum('z2','m'+(k*4+i)), b=exNum('z2','m'+((k+1)*4+i)); return (isFinite(a)&&isFinite(b))?(Math.abs(a)+Math.abs(b))/2:null; }
+function eLine(i){ var t=thMean(i,1); return t===null?null:6.626e-34*3e8/(MOD.d*Math.sin(t*Math.PI/180)*1e-9)/1.602e-19; }
+var EXQ=[
+  {id:'z1', view:'priprema', title:'Zadatak 1 · Gde da tražiš linije',
+    why:'Fizičar pre merenja proceni šta očekuje. Tako znaš kuda da okreneš durbin i odmah primetiš ako si uhvatio pogrešnu liniju ili red.',
+    how:'Iz d · sin θ = m · λ sledi θ = arcsin(m · λ : d). Koristi d koje si sam izračunao u koraku 3 i proveri da je digitron u stepenima. Na 2 decimale.',
+    head:['linija','λ iz tablica (nm)','θ, 1. red (°)','θ, 2. red (°)'], rows:4,
+    row:function(i){ return [{g:CFG.lines[i].name},{g:nf(CFG.lines[i].lam,1)},
+      {key:'a'+i, exp:sinTh(i,1), tol:0.05},{key:'b'+i, exp:sinTh(i,2), tol:0.05}]; }},
+  {id:'z2', view:'merenje', title:'Zadatak 2 · Ponovljeno merenje svih uglova',
+    why:'Jedno očitavanje ne govori koliko je pouzdano. Kada isti ugao izmeriš ponovo, razlika pokazuje tvoju grešku nameštanja krsta niti.',
+    how:'Pomeraj durbin dok obojena linija ne legne tačno na belu nit (krst u sredini), pa pritisni „Zabeleži". Levi uglovi su negativni.',
+    head:['linija, red i strana','θ′ ponovljeno (°)'], rows:16,
+    meter:{dec:2, unit:'°', step:0.01, big:0.1, off:0.35, tol:0.08, truth:rep,
+      label:function(j){ var k=Math.floor(j/4); return CFG.lines[j%4].name+', '+SERDEF[k].t; },
+      draw:function(v,t){ var x=150+(t-v)*220, j=exCur.z2.i;
+        return '<svg viewBox="0 0 300 120" role="img" aria-label="Vidno polje durbina" style="width:100%">'+
+          '<rect width="300" height="120" fill="#11141b"/><line x1="150" y1="0" x2="150" y2="120" stroke="#fff" stroke-width="1"/>'+
+          '<line x1="0" y1="60" x2="300" y2="60" stroke="#fff" stroke-width=".6" opacity=".5"/>'+
+          '<line x1="'+x+'" y1="8" x2="'+x+'" y2="112" stroke="'+CFG.lines[j%4].col+'" stroke-width="4" opacity=".85"/></svg>'; }}},
+  {id:'z3', view:'merenje', title:'Zadatak 3 · Kolika je nula skale',
+    why:'Na početku smo tvrdili da se pomeraj skale potire kad meriš levo i desno. Sada to proveravaš: svih osam vrednosti treba da daju približno istu nulu kao direktni snop.',
+    how:'z = (θ<sub>L</sub> + θ<sub>D</sub>) : 2, sa znakom, iz svoje tabele. Na 2 decimale.',
+    head:['linija i red','θ<sub>L</sub> (°)','θ<sub>D</sub> (°)','z (°)'], rows:8,
+    row:function(j){ var o=j<4?1:2, i=j%4, a=S.rec[o===1?1:3][i], b=S.rec[o===1?2:4][i];
+      return [{g:CFG.lines[i].name+', '+o+'. red'},{g:a===null?'—':nf(a,2)},{g:b===null?'—':nf(b,2)},
+        {key:'z'+j, exp:(a===null||b===null)?null:(a+b)/2, tol:0.011}]; }},
+  {id:'z4', view:'obrada1', title:'Zadatak 4 · Energija fotona i Borovi nivoi',
+    why:'Svaka linija je jedan foton, a njegova energija je razlika dva nivoa u atomu. Ovde svoje merenje poredi direktno sa Borovim modelom.',
+    how:'E = h · c : λ (λ iz tabele A), h = 6,626·10⁻³⁴ J s, c = 3·10⁸ m/s, 1 eV = 1,602·10⁻¹⁹ J. E<sub>B</sub> = 13,6 · (1/4 − 1/m²). Energije na 3, odstupanje na 2 decimale.',
+    head:['linija (m)','E merena (eV)','E<sub>B</sub> (eV)','odstupanje (%)'], rows:4,
+    row:function(i){ var m=CFG.lines[i].m, b=13.6*(0.25-1/(m*m)), e=eLine(i), se=exNum('z4','e'+i), sb=exNum('z4','b'+i);
+      return [{g:CFG.lines[i].name+' ('+m+')'},{key:'e'+i, exp:e, tol:0.003},{key:'b'+i, exp:b, tol:0.0015},
+        {key:'o'+i, exp:e===null?null:Math.abs((isFinite(se)?se:e)-(isFinite(sb)?sb:b))/b*100, tol:0.08}]; }},
+  {id:'z5', view:'obrada1', title:'Zadatak 5 · Da li se merenje ponavlja',
+    why:'Ako su prvo i ponovljeno merenje saglasni, razlika θ̄ − θ̄′ je mala i menja znak nasumično. Ako je uvek istog znaka, nešto si radio sistematski drugačije.',
+    how:'θ̄′ = (|θ′<sub>L</sub>| + |θ′<sub>D</sub>|) : 2 iz zadatka 2 (1. časa). δ = θ̄ − θ̄′, sa znakom, na 2 decimale.',
+    head:['linija','δ, 1. red (°)','δ, 2. red (°)'], rows:4,
+    row:function(i){ function d(o){ var a=thMean(i,o), b=thRep(i,o); return (a===null||b===null)?null:a-b; }
+      return [{g:CFG.lines[i].name},{key:'p'+i, exp:d(1), tol:0.011},{key:'q'+i, exp:d(2), tol:0.011}]; }}
+];
+installEx();
+
+/* ======================= GRAFIK, PRAVA I TROUGAO ======================= */
+function grState(G){
+  if(!S.o2.gr) S.o2.gr={};
+  if(!S.o2.gr[G.id]) S.o2.gr[G.id]={h1:null,h2:null,a:null,b:null,line:false,ok:false,inp:{}};
+  if(!S.o2.gr[G.id].inp) S.o2.gr[G.id].inp={};
+  return S.o2.gr[G.id];
+}
+function grInfo(G){
+  var P=G.data(), xs=P.map(function(p){return p.x;}), ys=P.map(function(p){return p.y;});
+  var x1=Math.min.apply(null,xs), x2=Math.max.apply(null,xs), fit;
+  if(G.origin){ var sxy=0,sxx=0; P.forEach(function(p){ sxy+=p.x*p.y; sxx+=p.x*p.x; }); fit={m:sxy/sxx,b:0}; }
+  else fit=regress(xs,ys);
+  var my=ys.reduce(function(a,c){return a+c;},0)/ys.length, sse=0, sst=0;
+  P.forEach(function(p){ sse+=Math.pow(p.y-fit.m*p.x-fit.b,2); sst+=Math.pow(p.y-my,2); });
+  var box=G.box(x1,x2,Math.min.apply(null,ys),Math.max.apply(null,ys));
+  return {P:P,x1:x1,x2:x2,fit:fit,r2:1-sse/sst,box:box};
+}
+function grLine(G,I,g){
+  if(G.origin) return {m:g.h2/I.x2, b:0};
+  var m=(g.h2-g.h1)/(I.x2-I.x1); return {m:m, b:g.h1-m*I.x1};
+}
+function grDefaults(G,I,g){
+  var span=I.box[3]-I.box[2];
+  if(g.h2===null){ g.h2=I.fit.m*I.x2+I.fit.b-span*0.09; g.h1=G.origin?0:I.fit.m*I.x1+I.fit.b+span*0.07; }
+  var w=I.x2-I.x1;
+  if(g.a===null){ g.a=grSnap(I.x1+w*0.3,G.xres); g.b=grSnap(I.x1+w*0.55,G.xres); }
+}
+function grSnap(v,r){ return Math.round(Math.round(v/r)*r*1e6)/1e6; }
+function grDec(r){ var d=0; while(d<5&&Math.abs(Math.round(r*Math.pow(10,d))-r*Math.pow(10,d))>1e-9) d++; return d; }
+function grRuler(v,r,name){
+  var big=5*r, c=Math.round(v/big)*big, s='', i;
+  for(i=-11;i<=11;i++){
+    var u=c+i*r, x=150+i*13, major=Math.abs(u/big-Math.round(u/big))<1e-6;
+    s+='<line x1="'+x+'" y1="22" x2="'+x+'" y2="'+(major?36:30)+'" stroke="#8b7d7c" stroke-width="'+(major?1.6:1)+'"/>';
+    if(major&&Math.abs(i)<=10) s+='<text x="'+x+'" y="49" font-size="11" text-anchor="middle" fill="#2b2525">'+nf(u,grDec(big))+'</text>';
+  }
+  var px=150+(v-c)/r*13;
+  s+='<line x1="'+px+'" y1="6" x2="'+px+'" y2="34" stroke="#c0392b" stroke-width="2"/><text x="4" y="12" font-size="11" fill="#6e6360">'+name+'</text>';
+  return '<svg viewBox="0 0 300 52" role="img" aria-label="Lupa na osi '+name+'" style="width:100%;display:block;background:#fffcfb;border:1px solid var(--line);border-radius:8px;margin:4px 0">'+s+'</svg>';
+}
+function grPlot(G){
+  var el=document.getElementById('gr-'+G.id); if(!el) return null;
+  var cv=el.querySelector('canvas'), w=cv.clientWidth; if(!w) return null;
+  var h=cv.clientHeight||320, dpr=Math.min(window.devicePixelRatio||1,2), I=grInfo(G), g=grState(G), c=cv.getContext('2d');
+  grDefaults(G,I,g);
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); c.setTransform(dpr,0,0,dpr,0,0);
+  var ml=46,mr=14,mt=12,mb=36, X0=I.box[0],X1=I.box[1],Y0=I.box[2],Y1=I.box[3];
+  function px(x){ return ml+(x-X0)/(X1-X0)*(w-ml-mr); }
+  function py(y){ return h-mb-(y-Y0)/(Y1-Y0)*(h-mt-mb); }
+  c.fillStyle='#fffcfb'; c.fillRect(0,0,w,h); c.font='11px system-ui,sans-serif';
+  function ticks(a,b){ var raw=(b-a)/5, mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)), n=raw/mag,
+    st=(n<1.5?1:n<3.5?2:n<7.5?5:10)*mag, out=[], t; for(t=Math.ceil(a/st-1e-6)*st;t<=b+st*1e-6;t+=st) out.push(t); return {v:out,d:grDec(Math.round(st*1e6)/1e6)}; }
+  var tx=ticks(X0,X1), ty=ticks(Y0,Y1);
+  c.strokeStyle='#e5dada'; c.fillStyle='#6e6360'; c.lineWidth=1;
+  c.textAlign='center'; tx.v.forEach(function(t){ c.beginPath(); c.moveTo(px(t),mt); c.lineTo(px(t),h-mb); c.stroke(); c.fillText(nf(t,tx.d),px(t),h-mb+14); });
+  c.textAlign='right'; ty.v.forEach(function(t){ c.beginPath(); c.moveTo(ml,py(t)); c.lineTo(w-mr,py(t)); c.stroke(); c.fillText(nf(t,ty.d),ml-5,py(t)+4); });
+  c.fillStyle='#2b2525'; c.textAlign='center'; c.fillText(G.xl,ml+(w-ml-mr)/2,h-4);
+  c.save(); c.translate(11,mt+(h-mt-mb)/2); c.rotate(-Math.PI/2); c.fillText(G.yl,0,0); c.restore();
+  var L=grLine(G,I,g);
+  c.save(); c.beginPath(); c.rect(ml,mt,w-ml-mr,h-mt-mb); c.clip();
+  c.strokeStyle='#9d5563'; c.lineWidth=2.2; c.beginPath(); c.moveTo(px(X0),py(L.m*X0+L.b)); c.lineTo(px(X1),py(L.m*X1+L.b)); c.stroke();
+  if(g.line){
+    var xa=g.a, xb=g.b, ya=L.m*xa+L.b, yb=L.m*xb+L.b;
+    c.fillStyle='rgba(176,138,32,.16)'; c.strokeStyle='#b08a20'; c.lineWidth=2;
+    c.beginPath(); c.moveTo(px(xa),py(ya)); c.lineTo(px(xb),py(ya)); c.lineTo(px(xb),py(yb)); c.closePath(); c.fill(); c.stroke();
+    c.setLineDash([3,3]); c.lineWidth=1;
+    [[xa,ya,'A'],[xb,yb,'B']].forEach(function(q){ c.beginPath(); c.moveTo(px(q[0]),py(q[1])); c.lineTo(px(q[0]),h-mb); c.moveTo(px(q[0]),py(q[1])); c.lineTo(ml,py(q[1])); c.stroke();
+      c.fillStyle='#73551a'; c.fillText(q[2],px(q[0])-8,py(q[1])-7); });
+    c.setLineDash([]); c.fillStyle='#73551a'; c.fillText('Δx',px((xa+xb)/2),py(ya)+13); c.fillText('Δy',px(xb)+12,py((ya+yb)/2));
+  }
+  I.P.forEach(function(p){ c.beginPath(); c.arc(px(p.x),py(p.y),4,0,7); c.fillStyle='#2f6690'; c.fill(); });
+  c.restore();
+  var hs=G.origin?[['h2',I.x2]]:[['h1',I.x1],['h2',I.x2]];
+  hs.forEach(function(q){ c.beginPath(); c.arc(px(q[1]),py(g[q[0]]),9,0,7); c.fillStyle='rgba(255,255,255,.55)'; c.fill(); c.strokeStyle='#9d5563'; c.lineWidth=3; c.stroke(); });
+  G.map={px:px,py:py,iy:function(sy){ return Y0+(h-mb-sy)/(h-mt-mb)*(Y1-Y0); },hs:hs,I:I};
+  return I;
+}
+function grChanged(G){ var g=grState(G); g.line=false; g.ok=false; g.acc=null; g.log=[]; grSync(); save(); grPaint(G); }
+function grPaint(G){
+  var el=document.getElementById('gr-'+G.id); if(!el) return;
+  var I=grPlot(G); if(!I) return;
+  var g=grState(G), tri=el.querySelector('.gr-tri'), p=el.querySelector('.pill');
+  p.textContent=g.acc?'nagib očitan ✓':(g.line?'prava postavljena':'postavi pravu'); p.className='pill '+(g.acc?'ok':(g.line?'blue':''));
+  el.querySelector('.gr-log').innerHTML=(g.log||[]).map(function(t,i){ return '<span class="pill">trougao '+(i+1)+': Δx = '+t+'</span>'; }).join(' ');
+  tri.style.display=g.line?'block':'none';
+  el.querySelector('.gr-r2').innerHTML=g.line?'R² = <b>'+nf(I.r2,4)+'</b> (računa aplikacija): što je bliže 1, to tačke bolje leže na pravoj.':'';
+  if(!g.line) return;
+  var L=grLine(G,I,g);
+  [['a','A'],['b','B']].forEach(function(q){
+    var x=g[q[0]], sl=el.querySelector('[data-grs="'+q[0]+'"]'); sl.value=x;
+    el.querySelector('.gr-'+q[0]).innerHTML='<b>Teme '+q[1]+'</b>'+grRuler(x,G.xres,'x')+grRuler(L.m*x+L.b,G.yres,'y');
+  });
+  G.fields.forEach(function(f){ var e=el.querySelector('[data-gri="'+f[0]+'"]'); e.value=g.inp[f[0]]||''; e.classList.toggle('ok',g.ok); if(g.ok) e.classList.remove('bad'); });
+}
+function grSync(){
+  if(!GR.length) return;
+  var all=GR.every(function(G){ return !!grState(G).acc; });
+  GR.forEach(function(G){
+    var g=grState(G);
+    Object.keys(G.out).forEach(function(k){ S.o2[G.out[k]]=g.acc?g.acc[k]:''; });
+    if(G.r2key) S.o2[G.r2key]=g.acc?nf(grInfo(G).r2,4):'';
+  });
+  S.o2.okSlope=all; paintO2(); paintNav();
+}
+function grCheckLine(G){
+  var I=grInfo(G), g=grState(G), L=grLine(G,I,g), msg=el(G).querySelector('.gr-msg');
+  var d1=(L.m*I.x1+L.b)-(I.fit.m*I.x1+I.fit.b), d2=(L.m*I.x2+L.b)-(I.fit.m*I.x2+I.fit.b);
+  var bad=[];
+  if(!G.origin&&Math.abs(d1)>G.tol) bad.push('levi kraj prave je '+(d1>0?'<b>previsoko</b>':'<b>prenisko</b>'));
+  if(Math.abs(d2)>G.tol) bad.push('desni kraj prave je '+(d2>0?'<b>previsoko</b>':'<b>prenisko</b>'));
+  g.line=!bad.length; if(!g.line){ g.ok=false; g.acc=null; g.log=[]; }
+  msg.innerHTML=bad.length?'<div class="banner warn"><span class="ic">!</span><span>Još ne: '+bad.join(', ')+'. Fino pomeraj dugmadima.</span></div>'
+    :'<div class="banner ok"><span class="ic">✓</span><span>Prava dobro prolazi kroz tačke. Sada nacrtaj trougao i očitaj.</span></div>';
+  grSync(); save(); grPaint(G);
+}
+function el(G){ return document.getElementById('gr-'+G.id); }
+function grCheckTri(G){
+  var I=grInfo(G), g=grState(G), L=grLine(G,I,g), box=el(G), msg=box.querySelector('.gr-msg2');
+  function fail(k,t){ g.ok=false; grSync(); save(); grPaint(G); var e=box.querySelector('[data-gri="'+k+'"]'); if(e) e.classList.add('bad');
+    msg.innerHTML='<div class="banner warn"><span class="ic">!</span><span>'+t+'</span></div>'; }
+  var v={}; G.fields.forEach(function(f){ v[f[0]]=pf(g.inp[f[0]]); });
+  if(G.fields.some(function(f){ return !isFinite(v[f[0]]); })) return fail('dx','Popuni sva polja.');
+  if(g.b-g.a<0.6*(I.x2-I.x1)-1e-9) return fail('dx','Trougao je premali. Razmakni temena A i B: na velikom trouglu ista greška očitavanja manje kvari nagib.');
+  var dx=g.b-g.a, dy=L.m*dx;
+  if(Math.abs(v.dx-dx)>G.xres*0.51) return fail('dx','Δx = x<sub>B</sub> − x<sub>A</sub>. Očitaj oba broja na lupi.');
+  if(Math.abs(v.dy-dy)>G.yres*1.6) return fail('dy','Δy = y<sub>B</sub> − y<sub>A</sub>. Očitaj na lupi y, svaku vrednost na najbližu crticu.');
+  if(Math.abs(v.k-v.dy/v.dx)>Math.abs(v.k)*0.002+Math.pow(10,-G.kdec)) return fail('k','Nagib je Δy podeljeno sa Δx, na '+G.kdec+' decimale.');
+  if(v.b0!==undefined){
+    var est=(L.m*g.a+L.b)-v.k*g.a;
+    if(Math.abs(v.b0-est)>G.btol) return fail('b0','Odsečak: b = y<sub>A</sub> − nagib · x<sub>A</sub>.');
+  }
+  g.ok=true; if(!g.acc){ g.acc={}; Object.keys(G.out).forEach(function(k){ g.acc[k]=g.inp[k]; }); }
+  if(!g.log) g.log=[]; var tag=nf(v.dx,3)+' → nagib '+nf(v.k,G.kdec); if(g.log.indexOf(tag)<0) g.log.push(tag);
+  grSync(); save(); grPaint(G);
+  msg.innerHTML='<div class="banner ok"><span class="ic">✓</span><span>Tačno. Nagib si sam očitao sa grafika: <b>'+nf(v.k,G.kdec)+'</b>. '+
+    'Ako očitaš i drugi trougao, dobićeš praktično isti nagib. U naredne korake ide tvoje prvo tačno očitavanje.</span></div>';
+}
+function installGraphs(){
+  if(!GR.length) return;
+  var host=document.getElementById('grHost');
+  GR.forEach(function(G){
+    var d=document.createElement('div'); d.className='card'; d.id='gr-'+G.id;
+    d.innerHTML='<div class="card-h"><h2>'+G.title+'</h2><span class="pill"></span></div>'+
+      '<p class="note">Prevuci kružić na kraju prave (ili koristi dugmad) tako da prava prođe što bliže svim tačkama.</p>'+
+      '<canvas aria-label="'+G.title+'" style="width:100%;height:320px;touch-action:none;display:block"></canvas>'+
+      (G.origin?[['h2','prava']]:[['h1','levi kraj'],['h2','desni kraj']]).map(function(q){
+        return '<div class="btn-row" style="margin-top:8px;align-items:center;flex-wrap:nowrap;gap:6px"><span class="note" style="flex:0 0 64px">'+q[1]+'</span>'+
+          [[-10,'▼▼'],[-1,'▼'],[1,'▲'],[10,'▲▲']].map(function(n){ return '<button class="btn" style="flex:1;min-width:44px;padding:0 4px" data-grn="'+q[0]+'" data-k="'+n[0]+'" aria-label="'+q[1]+' '+(n[0]>0?'gore':'dole')+'">'+n[1]+'</button>'; }).join('')+'</div>'; }).join('')+
+      '<div class="btn-row" style="margin-top:8px"><button class="btn blue gr-l">Proveri pravu</button></div><div class="gr-msg"></div>'+
+      '<p class="note gr-r2"></p>'+
+      '<div class="gr-tri">'+
+        '<div class="banner"><span class="ic">?</span><span><b>Zašto crtamo trougao:</b> nagib kaže za koliko se y promeni kada se x poveća za jedan. '+
+        'Vodoravna kateta trougla je Δx, uspravna Δy, pa je nagib = Δy : Δx. Na pravoj je nagib <b>svuda isti</b>, pa veliki i mali trougao daju isti broj. Temena su <b>na pravoj</b>, a ne na izmerenim tačkama, '+
+        'jer prava usrednjava sva merenja, a svaka tačka nosi svoju grešku. Trougao crtamo <b>što veći</b>: greška očitavanja ostaje ista, '+
+        'a stranice su duže, pa je relativna greška manja. '+G.why+'</span></div>'+
+        [['a','A'],['b','B']].map(function(q){ return '<label class="f"><span>Pomeri teme '+q[1]+'</span><input type="range" class="slider" data-grs="'+q[0]+'" step="'+G.xres+'"></label>'; }).join('')+
+        '<div class="grid2"><div class="gr-a"></div><div class="gr-b"></div></div>'+
+        '<div class="grid2" style="margin-top:10px">'+G.fields.map(function(f){ return '<label class="f"><span>'+f[1]+'</span><input type="text" inputmode="decimal" data-gri="'+f[0]+'" placeholder="—"></label>'; }).join('')+'</div>'+
+        '<div class="btn-row"><button class="btn blue gr-t">Proveri očitavanje</button></div><div class="gr-msg2"></div><div class="gr-log" style="margin-top:8px"></div></div>';
+    host.appendChild(d);
+    var cv=d.querySelector('canvas'), drag=null;
+    function posY(e){ return e.clientY-cv.getBoundingClientRect().top; }
+    cv.addEventListener('pointerdown',function(e){
+      if(!G.map) return;
+      var r=cv.getBoundingClientRect(), g=grState(G), best=null, bd=30;
+      G.map.hs.forEach(function(q){ var dd=Math.sqrt(Math.pow(G.map.px(q[1])-(e.clientX-r.left),2)+Math.pow(G.map.py(g[q[0]])-posY(e),2)); if(dd<bd){ bd=dd; best=q[0]; } });
+      if(best){ drag=best; cv.setPointerCapture(e.pointerId); e.preventDefault(); }
+    });
+    cv.addEventListener('pointermove',function(e){ if(!drag) return; grState(G)[drag]=G.map.iy(posY(e)); d.querySelector('.gr-msg').innerHTML=''; grChanged(G); });
+    ['pointerup','pointercancel'].forEach(function(n){ cv.addEventListener(n,function(){ drag=null; }); });
+    $$('[data-grn]',d).forEach(function(b){ b.addEventListener('click',function(){
+      grState(G)[b.getAttribute('data-grn')]+=Number(b.getAttribute('data-k'))*G.step; d.querySelector('.gr-msg').innerHTML=''; grChanged(G); }); });
+    d.querySelector('.gr-l').addEventListener('click',function(){ grCheckLine(G); });
+    d.querySelector('.gr-t').addEventListener('click',function(){ grCheckTri(G); });
+    $$('[data-grs]',d).forEach(function(sl){ sl.addEventListener('input',function(){
+      var g=grState(G), k=sl.getAttribute('data-grs'), v=grSnap(Number(sl.value),G.xres);
+      g[k]=k==='a'?Math.min(v,g.b-G.xres):Math.max(v,g.a+G.xres);
+      g.ok=false; d.querySelector('.gr-msg2').innerHTML=''; grSync(); save(); grPaint(G); }); });
+    $$('[data-gri]',d).forEach(function(inp){ inp.addEventListener('input',function(){
+      var g=grState(G); g.inp[inp.getAttribute('data-gri')]=inp.value; if(g.ok){ g.ok=false; grSync(); } inp.classList.remove('ok','bad'); save(); }); });
+  });
+  window.addEventListener('resize',function(){ GR.forEach(grPlot); });
+}
+function renderGraphs(view){
+  if(view!=='obrada2') return;
+  GR.forEach(function(G){
+    var I=grInfo(G), w=I.x2-I.x1;
+    $$('[data-grs]',el(G)).forEach(function(sl){ sl.min=G.origin?0:grSnap(I.x1,G.xres); sl.max=grSnap(I.x2+w*0.02,G.xres); });
+    grPaint(G);
+  });
+}
+
+function waveVals(col,o){ var out=[],i; for(i=0;i<4;i++){ var m=CFG.lines[i].m, x=pf(S.o1.xA[i]); if(!isFinite(x)) x=0.25-1/(m*m);
+  var y=pf(col[i]); if(!isFinite(y)) y=1000/CFG.lines[i].lam; out.push({x:x,y:y}); } return out; }
+var F3=[['dx','Δx = x<sub>B</sub> − x<sub>A</sub>'],['dy','Δy = y<sub>B</sub> − y<sub>A</sub> (10⁶ m⁻¹)'],['k','nagib R = Δy : Δx (10⁶ m⁻¹), 2 decimale']];
+var BOX3=function(a,b,c,d){ return [0.13,0.23,Math.floor((c-0.1)*5)/5,Math.ceil((d+0.1)*5)/5]; };
+var WHY3='Ovde je nagib sama Ridbergova konstanta R. Pazi: sve četiri tačke leže u uskom opsegu x (od 0,14 do 0,22), pa je Δx mali i nagib je osetljiv. Zato ti je konačni rezultat srednja vrednost R̄, a grafik je provera.';
+var GR=[
+  {id:'g1', title:'Grafik 1 · prvi red', xl:'x = 1/4 − 1/m²', yl:'1/λ (10⁶ m⁻¹)', data:function(){ return waveVals(S.o1.wA,1); }, box:BOX3, origin:false,
+   xres:0.001, yres:0.001, tol:0.0015, step:0.001, kdec:2, btol:0.006, why:WHY3,
+   fields:F3.concat([['b0','odsečak b = y<sub>A</sub> − R · x<sub>A</sub> (3 decimale, sa znakom)']]), out:{k:'r1',b0:'b'}, r2key:'rsq'},
+  {id:'g2', title:'Grafik 2 · drugi red', xl:'x = 1/4 − 1/m²', yl:'1/λ (10⁶ m⁻¹)', data:function(){ return waveVals(S.o1.wB,2); }, box:BOX3, origin:false,
+   xres:0.001, yres:0.001, tol:0.0015, step:0.001, kdec:2, why:WHY3, fields:F3, out:{k:'r2'}}
+];
+installGraphs();
+init();
+})();
+</script>
+</body>
+</html>
+
