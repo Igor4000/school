@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="sr-Latn" data-lab="C">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virtuelna laboratorija — Kapacitivnost kondenzatora</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#f4f1ea; --surf:#fffdf8; --surf2:#f8f4ec; --ink:#2a2622; --muted:#6c655c; --line:#e1d9cc; --line2:#cfc5b4;
+  --acc:#b8582a; --acc2:#f3dfd0; --accInk:#7a3512;
+  --blue:#2f6aae; --blue2:#e2ecf7; --ok:#2e7d4f; --ok2:#e3f2e8; --bad:#b3362f; --bad2:#f8e2df; --warn:#9a6a10; --warn2:#fbf0d6;
+  --stage1:#1d2530; --stage2:#2b3644; --r:14px; --sh:0 1px 2px rgba(60,40,20,.06),0 6px 18px rgba(60,40,20,.06);
+  --font: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif: "Times New Roman",Georgia,serif;
+  --tab:64px;
+}
+html[data-lab="C"]{ --acc:#a8405c; --acc2:#f4dde3; --accInk:#6e2236; }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+body{padding-bottom:calc(var(--tab) + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+h1,h2,h3{line-height:1.25;margin:.2em 0 .5em}
+h1{font-size:1.6rem} h2{font-size:1.25rem} h3{font-size:1.05rem}
+p{margin:.45em 0}
+i.q,.q{font-family:var(--serif);font-style:italic;font-size:1.06em}
+.num{font-variant-numeric:tabular-nums}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.25;margin:0 .22em}
+.frac>span{padding:0 .3em}
+.frac>span:first-child{border-bottom:1.5px solid currentColor;padding-bottom:.08em}
+.frac>span:last-child{padding-top:.08em}
+.sqrt{white-space:nowrap}.sqrt>span{border-top:1.5px solid currentColor;padding:0 .15em}
+/* layout */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,253,248,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left))}
+.lesson{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lesson .lbl{font-weight:700}
+.lesson .sub{color:var(--muted);font-size:.9rem}
+.lesson .grow{flex:1}
+.segbar{display:flex;gap:4px;margin-top:6px}
+.segbar span{flex:1;height:6px;border-radius:4px;background:var(--line)}
+.segbar span.on{background:var(--acc)} .segbar span.done{background:var(--ok)}
+.side{display:none}
+main{max-width:1180px;margin:0 auto;padding:14px calc(12px + env(safe-area-inset-right)) 30px calc(12px + env(safe-area-inset-left))}
+.view{display:none}.view.active{display:block}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surf);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{flex:1;min-height:var(--tab);border:0;background:none;font-size:.72rem;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;cursor:pointer}
+.tabbar button b{font-size:.68rem;color:var(--muted);font-weight:600;letter-spacing:.04em}
+.tabbar button.active{color:var(--acc);font-weight:700}.tabbar button.active b{color:var(--acc)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 14px;box-shadow:var(--sh)}
+.card.tight{padding:12px}
+.hero{display:grid;gap:16px}
+.law{background:var(--acc2);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:12px;padding:12px 14px;margin:10px 0}
+.law .f{font-size:1.22rem;font-family:var(--serif);text-align:center;margin:4px 0 8px}
+.goal{border-left:5px solid var(--acc)}
+.goal .time{color:var(--muted);font-size:.9rem}
+.check{list-style:none;padding:0;margin:8px 0 0}
+.check li{display:flex;gap:8px;align-items:flex-start;padding:3px 0}
+.check li::before{content:"";flex:0 0 18px;height:18px;border-radius:5px;border:2px solid var(--line2);margin-top:3px}
+.check li.ok{color:var(--ok)}.check li.ok::before{background:var(--ok);border-color:var(--ok);box-shadow:inset 0 0 0 3px var(--surf)}
+details.why{background:var(--surf2);border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 14px}
+details.why summary{cursor:pointer;font-weight:650;padding:11px 0;list-style:none;display:flex;gap:8px;align-items:flex-start;min-height:44px}
+details.why summary::-webkit-details-marker{display:none}
+details.why summary::before{content:"?";flex:0 0 24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:.85rem;margin-top:1px}
+details.why[open]{padding-bottom:8px}
+.rule{background:var(--blue2);border-radius:8px;padding:6px 10px;margin:8px 0;font-weight:600;color:#1f4c80}
+.note{background:var(--warn2);border-radius:10px;padding:8px 12px;color:#5d4209;font-size:.94rem;margin:8px 0}
+.keyline{font-weight:650}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:11px;border:1.5px solid var(--line2);background:var(--surf);cursor:pointer;font-weight:600;text-decoration:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.btn.xl{font-size:1.08rem;min-height:52px;padding:10px 22px}
+.btn.wide{width:100%}
+.btn.sm{min-height:44px;padding:6px 12px;font-size:.92rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--surf2);border:1px solid var(--line);font-size:.86rem}
+.pill.ok{background:var(--ok2);border-color:#b8dcc5;color:var(--ok)}
+.pill.acc{background:var(--acc2);color:var(--accInk);border-color:transparent}
+.pill.blue{background:var(--blue2);color:var(--blue);border-color:transparent}
+.segs{display:inline-flex;border:1.5px solid var(--line2);border-radius:11px;overflow:hidden}
+.segs button{border:0;background:var(--surf);min-height:44px;padding:6px 14px;cursor:pointer;font-weight:600}
+.segs button.on{background:var(--blue);color:#fff}
+.vgrid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.vcard{border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--surf);cursor:pointer;text-align:left;min-height:44px}
+.vcard.sel{border-color:var(--acc);background:var(--acc2)}
+.vcard svg{display:block;margin:0 auto 6px}
+label.f{display:block;font-size:.88rem;color:var(--muted);margin-bottom:3px}
+input.in,textarea.in,select.in{width:100%;min-height:44px;padding:8px 10px;border:1.5px dashed var(--line2);border-radius:10px;background:#fff;font-variant-numeric:tabular-nums}
+input.in.ok{border:1.5px solid var(--ok);background:var(--ok2)} input.in.bad{border:1.5px solid var(--bad);background:var(--bad2)}
+textarea.in{min-height:140px;border-style:solid;line-height:1.5}
+.fgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.msg{min-height:1.4em;font-size:.94rem;margin-top:6px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.warn{color:var(--warn)}
+.banner{background:var(--blue2);color:#1f4c80;border-radius:12px;padding:10px 14px;font-weight:600;margin:0 0 12px;display:flex;gap:8px;align-items:center}
+.banner::before{content:"→";font-weight:800}
+.stage{background:radial-gradient(120% 90% at 50% 0%,var(--stage2),var(--stage1));border-radius:16px;padding:8px;position:relative;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.badges{display:flex;gap:6px;flex-wrap:wrap;padding:4px 4px 8px}
+.badge{font-size:.82rem;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:#e9edf2;border:1px solid rgba(255,255,255,.18)}
+.badge.go{background:rgba(70,170,110,.25);border-color:rgba(110,210,150,.5);color:#d7f5e2}
+.badge.wait{background:rgba(220,170,60,.22);border-color:rgba(240,200,110,.5);color:#fbeccb}
+.lupas{display:grid;gap:10px;margin-top:10px}
+.lupa{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:8px 10px;max-width:560px;width:100%}
+.lupa .lh{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-bottom:2px}
+.lupa .lh b{color:var(--ink)}
+.lupa svg{display:block;width:100%;height:auto}
+.sticky-ctl{position:sticky;bottom:calc(var(--tab) + env(safe-area-inset-bottom));z-index:20;background:var(--surf);border:1px solid var(--line2);border-radius:14px;padding:10px;margin:12px 0;box-shadow:0 -4px 18px rgba(60,40,20,.10)}
+.ctlrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ctlrow{flex-wrap:nowrap}.ctlrow .btn{padding:6px 10px;min-width:44px}.ctlrow .gen{flex:1}
+.readrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:6px;margin-top:8px;align-items:end}
+.readrow label.f{margin:0;font-size:.78rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 10px;border-radius:10px;background:var(--blue2);color:#1f4c80;font-size:.86rem}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table.dt{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+table.dt th,table.dt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;font-size:.92rem}
+table.dt th{background:var(--surf2);font-weight:650}
+table.dt td.raw{background:var(--blue2);color:#1f4c80}
+table.dt th.rawh{background:#d6e3f2;color:#1f4c80}
+table.dt td input{width:100%;min-width:76px;min-height:40px;padding:4px 6px;border:1.5px dashed var(--line2);border-radius:8px;text-align:center;background:#fff}
+table.dt td input.ok{border:1.5px solid var(--ok);background:var(--ok2)}table.dt td input.bad{border:1.5px solid var(--bad);background:var(--bad2)}
+.gwrap{position:relative;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px}
+.gwrap canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.g2{display:grid;gap:12px}
+.qual{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.92rem}
+.qual .bar{flex:1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.qual .bar span{display:block;height:100%;border-radius:6px;transition:width .3s}
+.tabs3{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs3 button{min-height:44px;border-radius:11px;border:1.5px solid var(--line2);background:var(--surf);padding:6px 12px;font-weight:600;cursor:pointer}
+.tabs3 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs3 button.done::after{content:" ✓"}
+.step{border-top:1px dashed var(--line2);padding-top:12px;margin-top:14px}
+.step h3 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font-size:.9rem;margin-right:6px}
+.readout{font-variant-numeric:tabular-nums;background:var(--surf2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:inline-block}
+.sumgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.sumgrid div{background:var(--surf2);border-radius:10px;padding:8px 12px}
+.sumgrid div small{display:block;color:var(--muted)}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+figure{margin:0}figcaption{font-size:.88rem;color:var(--muted);margin-top:6px}
+.hero svg{width:100%;height:auto;background:#fffefa;border:1px solid var(--line);border-radius:12px}
+#toast{position:fixed;left:50%;bottom:calc(var(--tab) + 20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#2a2622;color:#fff;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:rgba(30,25,20,.45);z-index:90;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.modal .box{background:var(--surf);border-radius:18px 18px 0 0;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.modal .box h2{margin-top:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.range{width:100%;accent-color:var(--blue);min-height:44px}
+.hl{color:var(--accInk);font-weight:700}
+.extask h2{margin-top:0}
+.banner.exwhy{align-items:flex-start;font-weight:500}
+.banner.exwhy::before{content:"?";flex:0 0 24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:.85rem;font-weight:700}
+.exg{margin-top:12px}.exg .gl{margin-bottom:6px;gap:8px}
+table.why-tbl{min-width:0;table-layout:auto}table.why-tbl th,table.why-tbl td{text-align:left;vertical-align:top;font-size:.84rem;padding:6px}
+@media (max-width:600px){ .lesson .sub{display:none} .hide-s{display:none} .lesson{gap:6px} .topbar{padding-top:calc(6px + env(safe-area-inset-top))} .sticky-ctl{padding:8px} .readrow{gap:4px} .readrow .btn{padding:6px 10px} h1{font-size:1.4rem} }
+@media (min-width:760px){
+  .hero{grid-template-columns:1.1fr 1fr;align-items:center}
+  .g2{grid-template-columns:1fr 1fr}
+  .lupas{grid-template-columns:1fr 1fr}
+  .modal{align-items:center}.modal .box{border-radius:18px}
+}
+@media (min-width:1000px){
+  body{padding-bottom:0}
+  .tabbar{display:none}
+  .layout{display:grid;grid-template-columns:230px 1fr}
+  .side{display:block;position:sticky;top:76px;align-self:start;padding:16px 10px 16px 16px;height:calc(100vh - 80px);overflow:auto}
+  .side h4{font-size:.74rem;letter-spacing:.09em;color:var(--muted);margin:14px 6px 6px}
+  .side button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;min-height:44px;cursor:pointer;font-weight:600;color:var(--ink)}
+  .side button.active{background:var(--acc2);color:var(--accInk)}
+  .side button .d{float:right;color:var(--ok)}
+  main{padding-top:18px}
+  .sticky-ctl{position:static;box-shadow:var(--sh)}
+  #toast{bottom:24px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important}
+  .flow,.deco{display:none}
+}
+</style>
+</head>
+<body>
+<header class="topbar" role="banner">
+  <div class="lesson" id="lessonBar" aria-live="polite"></div>
+  <div class="segbar" id="segbar" aria-hidden="true"><span></span><span></span><span></span></div>
+</header>
+<div class="layout">
+  <nav class="side" id="side" aria-label="Koraci vežbe"></nav>
+  <main id="main">
+    <section class="view" id="v-prep" aria-labelledby="h-prep"></section>
+    <section class="view" id="v-meas" aria-labelledby="h-meas"></section>
+    <section class="view" id="v-proc1" aria-labelledby="h-proc1"></section>
+    <section class="view" id="v-proc2" aria-labelledby="h-proc2"></section>
+    <section class="view" id="v-concl" aria-labelledby="h-concl"></section>
+  </main>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Koraci vežbe"></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="box" id="modalBox"></div></div>
+<script>
+(function(){
+'use strict';
+const LAB='C';
+/* ================= pomoćne ================= */
+const $=(s,r)=> (r||document).querySelector(s);
+const $$=(s,r)=> Array.from((r||document).querySelectorAll(s));
+const FR=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const SQ=(x)=>`<span class="sqrt">√<span>${x}</span></span>`;
+const Q=(s)=>`<i class="q">${s}</i>`;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function fmt(x,d){ if(!isFinite(x)) return '—'; return x.toFixed(d).replace('.',',').replace('-','−'); }
+function fmtS(x,sig){ if(!isFinite(x)||x===0) return fmt(x||0,0); const d=Math.max(0,sig-1-Math.floor(Math.log10(Math.abs(x)))); return fmt(x,Math.min(d,6)); }
+function parseNum(s){ if(s==null) return NaN; s=String(s).trim().replace(/\s/g,'').replace(/−/g,'-').replace(',','.'); if(!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return NaN; return parseFloat(s); }
+const near=(a,t,rel,abs)=> isFinite(a)&&isFinite(t)&&Math.abs(a-t)<=(abs||0)+Math.abs(t)*rel;
+function hash(n){ const s=Math.sin(n*12.9898+78.233)*43758.5453; return (s-Math.floor(s))*2-1; }
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cx=(a,b)=>({re:a,im:b});
+const cadd=(a,b)=>cx(a.re+b.re,a.im+b.im), cmul=(a,b)=>cx(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re);
+const cdiv=(a,b)=>{const d=b.re*b.re+b.im*b.im;return cx((a.re*b.re+a.im*b.im)/d,(a.im*b.re-a.re*b.im)/d)};
+const cab=a=>Math.hypot(a.re,a.im);
+const RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= konfiguracija vežbe ================= */
+const CFGS={
+ L:{slug:'zavojnica-L', E:6.0, Rg:50, RA:1.5, RV:2000, nuMin:50, nuMax:1000, nu0:120,
+    apps:[{name:'Zavojnica A',sub:'600 navojaka',L:0.0150,R:12.3},{name:'Zavojnica B',sub:'1200 navojaka',L:0.0600,R:24.6}], defApp:1},
+ C:{slug:'kondenzator-C', E:5.0, Rg:50, RA:1.5, RV:1200, nuMin:100, nuMax:1000, nu0:150,
+    apps:[{name:'Kondenzator A',sub:'plavi, folijski',C:4.70e-6},{name:'Kondenzator B',sub:'narandžasti, folijski',C:10.0e-6}], defApp:0}
+};
+const CFG=CFGS[LAB];
+const MV={max:6, div:0.05, unit:'V', name:'voltmetar', major:1, minor:0.2, lab:1, dec:2};
+const MA={max:100, div:0.5, unit:'mA', name:'ampermetar', major:10, minor:2, lab:20, dec:1};
+
+function phys(nu,ai){
+  const a=CFG.apps[ai], w=2*Math.PI*nu;
+  const Zd= LAB==='L'? cx(a.R,w*a.L) : cx(0.4,-1/(w*a.C));
+  const RV=cx(CFG.RV,0), Zp=cdiv(cmul(Zd,RV),cadd(Zd,RV));
+  const I=CFG.E/cab(cadd(Zp,cx(CFG.Rg+CFG.RA,0))), U=I*cab(Zp);
+  const k=Math.round(nu)+ai*7919;
+  return {U:clamp(U*(1+0.003*hash(k)),0,MV.max*1.02), I:clamp(I*1000*(1+0.003*hash(k+1234)),0,MA.max*1.02)};
+}
+/* jednosmerno merenje u pripremi */
+function physDC(ai,t){
+  if(LAB==='L'){ const R=CFG.apps[ai].R, Rp=R*CFG.RV/(R+CFG.RV), E=1.0, r=2.0; const I=E/(r+CFG.RA+Rp); return {U:I*Rp, I:I*1000}; }
+  const E=5.0, Rs=CFG.Rg+CFG.RA, Iss=E/(Rs+CFG.RV), I0=E/Rs, tau=0.35, e=Math.exp(-t/tau);
+  const I=Iss+(I0-Iss)*e; const U=E*CFG.RV/(Rs+CFG.RV)*(1-e); return {U, I:I*1000};
+}
+
+/* ================= tekstovi i formule po vežbi ================= */
+const TXL={
+ title:'Induktivnost zavojnice',
+ goal:'Iz napona i struje izmerenih na različitim frekvencijama odredi koeficijent samoindukcije '+Q('L')+' jedne zavojnice.',
+ law:`${Q('Z')} = ${SQ(Q('R')+'² + ('+Q('ω')+'·'+Q('L')+')²')}, &nbsp; ${Q('ω')} = 2π·${Q('ν')}, &nbsp; ${Q('Z')} = ${FR(Q('U'),Q('I'))}`,
+ lawText:'Stvarna zavojnica pruža dva otpora odjednom: termogeni otpor žice '+Q('R')+', koji ne zavisi od frekvencije, i induktivni otpor '+Q('X')+'<sub>L</sub> = '+Q('ω')+'·'+Q('L')+', koji raste sa frekvencijom. Njihovi naponi nisu u fazi, pa se ne sabiraju kao brojevi, nego kao katete pravouglog trougla — a impedansa '+Q('Z')+' je hipotenuza.',
+ figcap:'Levo: zavojnica (L, R) je redno vezana sa ampermetrom na tonski generator, a voltmetar meri napon na njenim krajevima. Desno: trougao otpora — R ne zavisi od frekvencije, a ω·L raste sa njom, pa se Z menja.',
+ dut:'zavojnica', dutGen:'zavojnice', K:'L', unitK:'mH', decK:1, unitSlope:'H²', slopeName:'nagib k',
+ cols:[{key:'z',head:Q('Z')+' (Ω)',dec:1},{key:'z2',head:Q('Z')+'² (10³ Ω²)',dec:2},{key:'x2',head:Q('ν')+'² (10³ Hz²)',dec:1}],
+ xl:'ν² (10³ Hz²)', yl:'Z² (10³ Ω²)', xlH:Q('ν')+'²', ylH:Q('Z')+'²',
+ pinned:false
+};
+const TXC={
+ title:'Kapacitivnost kondenzatora',
+ goal:'Iz napona i struje izmerenih na različitim frekvencijama odredi kapacitivnost '+Q('C')+' jednog kondenzatora.',
+ law:`${Q('X')}<sub>C</sub> = ${FR('1',Q('ω')+'·'+Q('C'))} = ${FR('1','2π·'+Q('ν')+'·'+Q('C'))}, &nbsp; ${Q('X')}<sub>C</sub> = ${FR(Q('U'),Q('I'))}`,
+ lawText:'Kondenzator se opire struji zato što naelektrisanje na pločama odbija novo naelektrisanje iste vrste. Što se struja brže menja (veća frekvencija) i što je kapacitivnost veća, ploče se manje „napune" pre nego što se smer obrne — pa je kapacitivni otpor manji.',
+ figcap:'Levo: kondenzator je redno vezan sa ampermetrom na tonski generator, a voltmetar meri napon na njemu. Desno: fazorski prikaz — napon na kondenzatoru zaostaje za strujom za četvrtinu perioda (90°).',
+ dut:'kondenzator', dutGen:'kondenzatora', K:'C', unitK:'μF', decK:2, unitSlope:'Ω/ms', slopeName:'nagib k',
+ cols:[{key:'z',head:Q('X')+'<sub>C</sub> (Ω)',dec:1},{key:'x1',head:'1/'+Q('ν')+' (ms)',dec:3}],
+ xl:'1/ν (ms)', yl:'Xc (Ω)', xlH:'1/'+Q('ν'), ylH:Q('X')+'<sub>C</sub>',
+ pinned:true
+};
+const T= LAB==='L'?TXL:TXC;
+
+/* ================= stanje ================= */
+const KEY=CFG.slug+'-lab-v1';
+const DEF=()=>({v:1, view:'prep', done:[false,false,false], st:{name:'',group:'',date:''}, app:CFG.defApp,
+  pre:{U:'',I:'',R:'',okU:false,okI:false,okR:false,fU:0,fI:0, dc:false, pr:{n:1,val:'',ok:0,f:0}},
+  nu:CFG.nu0, gen:false, speed:1, rec:[], fails:{U:0,I:0}, inp:{nu:'',U:'',I:''},
+  tab:{}, tabOk:{}, tabAll:false, ex:{},
+  ws:{t:0, ruler:false, curveDone:false, line:null, tri:{a:.2,b:.75,k:0}, triIn:{dx:'',dy:'',k:''}, triOk:[], sel:[], one:{}, oneOk:{}},
+  p2:{line:null, inp:{dx:'',dy:'',k:'',b:''}, okK:false, okB:false, k:null, kIn:'', cIn:'', okC:false, c:null,
+      bmax:null,bmin:null, maxIn:'',minIn:'',okMax:false,okMin:false, dkIn:'',okDk:false,dk:null, dcIn:'',okDc:false,dc:null,
+      fv:'',fd:'',fr:'',okFin:false},
+  concl:'', conclOk:false });
+let S=load();
+function load(){ try{ const raw=localStorage.getItem(KEY); if(!raw) return DEF(); const o=JSON.parse(raw); return sanitize(merge(DEF(),o)); }catch(e){ return DEF(); } }
+function merge(d,o){ if(!o||typeof o!=='object') return d; for(const k of Object.keys(d)){ if(!(k in o)) continue; const dv=d[k], ov=o[k];
+  if(dv&&typeof dv==='object'&&!Array.isArray(dv)&&ov&&typeof ov==='object'&&!Array.isArray(ov)){ if(Object.keys(dv).length===0) d[k]=ov; else d[k]=merge(dv,ov); }
+  else if(Array.isArray(dv)) d[k]=Array.isArray(ov)?ov:dv; else if(dv===null||typeof dv===typeof ov) d[k]=ov; } return d; }
+function sanitize(s){ s.app=(s.app===0||s.app===1)?s.app:CFG.defApp; s.nu=clamp(Math.round(+s.nu||CFG.nu0),CFG.nuMin,CFG.nuMax); if(![1,2].includes(s.speed)) s.speed=1;
+  s.rec=(s.rec||[]).filter(r=>r&&isFinite(r.nu)&&isFinite(r.U)&&isFinite(r.I)&&r.I>0).slice(0,12);
+  if(!['prep','meas','proc1','proc2','concl'].includes(s.view)) s.view='prep'; s.gen=false;
+  s.done=[0,1,2].map(i=>!!(s.done&&s.done[i]));
+  const okLine=l=>l&&typeof l==='object'&&Object.values(l).every(v=>typeof v==='number'&&isFinite(v));
+  if(s.ws.line&&!okLine(s.ws.line)) s.ws.line=null; ['line','bmax','bmin'].forEach(k=>{ if(s.p2[k]&&!okLine(s.p2[k])) s.p2[k]=null; });
+  if(!s.ex||typeof s.ex!=='object'||Array.isArray(s.ex)) s.ex={};
+  Object.keys(s.ex).forEach(k=>{ const x=s.ex[k]; if(!/^x[1-6]$/.test(k)||!x||typeof x!=='object'){ delete s.ex[k]; return; }
+    ['in','ok','f'].forEach(p=>{ if(!x[p]||typeof x[p]!=='object'||Array.isArray(x[p])) x[p]={}; }); x.done=!!x.done; x.msg=typeof x.msg==='string'?x.msg:''; x.cls=typeof x.cls==='string'?x.cls:''; });
+  return s; }
+let saveT=0; function save(){ clearTimeout(saveT); saveT=setTimeout(saveNow,300); }
+function saveNow(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+window.addEventListener('beforeunload',saveNow);
+function invalidateProc(){ const d=DEF(); S.tab={}; S.tabOk={}; S.tabAll=false; S.ws=d.ws; S.p2=d.p2; S.conclOk=false; if(S.ex) ['x2','x3','x4','x5','x6'].forEach(k=>{ delete S.ex[k]; }); }
+
+/* ================= izvedene veličine ================= */
+const studR=()=>{ const r=parseNum(S.pre.R); return S.pre.okR&&isFinite(r)?r:NaN; };
+function zOf(r){ return r.U/(r.I/1000); }
+function lin(r){ return LAB==='L'? {x:r.nu*r.nu/1000, y:Math.pow(zOf(r),2)/1000} : {x:1000/r.nu, y:zOf(r)}; }
+function pts(){ return S.rec.map((r,i)=>Object.assign({i},lin(r))); }
+function bestFit(p,pinned){ const n=p.length; if(n<2) return {k:0,b:0};
+  if(pinned){ let sxy=0,sxx=0; p.forEach(q=>{sxy+=q.x*q.y;sxx+=q.x*q.x}); return {k:sxx?sxy/sxx:0,b:0}; }
+  const mx=p.reduce((a,q)=>a+q.x,0)/n, my=p.reduce((a,q)=>a+q.y,0)/n; let sxy=0,sxx=0; p.forEach(q=>{sxy+=(q.x-mx)*(q.y-my);sxx+=(q.x-mx)**2});
+  const k=sxx?sxy/sxx:0; return {k,b:my-k*mx}; }
+function centroid(p){ const n=p.length||1; return {x:p.reduce((a,q)=>a+q.x,0)/n, y:p.reduce((a,q)=>a+q.y,0)/n}; }
+function niceStep(range,n){ const raw=range/n; const p=Math.pow(10,Math.floor(Math.log10(raw))); const m=raw/p; return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p; }
+function niceMax(v){ if(!(v>0)) return 1; const st=niceStep(v,5); return Math.ceil(v*1.0001/st)*st; }
+function linRange(){ const p=pts(); const xm=Math.max(...p.map(q=>q.x),0), ym=Math.max(...p.map(q=>q.y),0); return {xr:[0,niceMax(xm*1.08)], yr:[0,niceMax(ym*1.1)]}; }
+function expCol(key,r,row){ // row = učenikov unos (za ulančavanje)
+  const z=zOf(r);
+  if(key==='z') return z;
+  if(key==='z2'){ const zs=parseNum(row&&row.z); const base=(isFinite(zs)&&near(zs,z,0.06))?zs:z; return base*base/1000; }
+  if(key==='x2') return r.nu*r.nu/1000;
+  if(key==='x1') return 1000/r.nu;
+  return NaN; }
+function colHint(key,v,r){
+  const z=zOf(r);
+  if(key==='z'){ if(near(v,r.U/r.I,0.06)) return 'Struja je u mA. Pre deljenja je pretvori u ampere (podeli sa 1000).'; if(near(v,r.I/r.U,0.06)||near(v,r.I/1000/r.U,0.06)) return 'Obrnut je razlomak: deli se napon strujom, a ne struja naponom.'; return (LAB==='L'?'Z':'X')+' je napon podeljen strujom, a struja mora biti u amperima.'; }
+  if(key==='z2'){ if(near(v,z*z,0.06)) return 'Kolona je u hiljadama Ω²: Z² još podeli sa 1000.'; if(near(v,2*z/1000,0.06)||near(v,2*z,0.06)) return 'Z² je Z puta Z, a ne 2 · Z.'; return 'Pomnoži Z samim sobom, pa rezultat podeli sa 1000.'; }
+  if(key==='x2'){ if(near(v,r.nu*r.nu,0.06)) return 'Kolona je u hiljadama Hz²: ν² još podeli sa 1000.'; if(near(v,2*r.nu/1000,0.06)||near(v,2*r.nu,0.06)) return 'ν² je ν puta ν, a ne 2 · ν.'; return 'Pomnoži frekvenciju samu sobom, pa podeli sa 1000.'; }
+  if(key==='x1'){ if(near(v,1/r.nu,0.06)) return 'To je u sekundama. Kolona traži milisekunde — pomnoži sa 1000.'; if(near(v,r.nu/1000,0.06)) return 'Obrnuto: 1/ν je jedan podeljeno frekvencijom.'; return 'Podeli 1 sa frekvencijom, pa pomnoži sa 1000 da dobiješ ms.'; }
+  return 'Proveri račun.'; }
+/* konstanta iz nagiba (u jedinicama za prikaz) */
+function kToC(k){ return LAB==='L'? 1000*Math.sqrt(Math.max(k,0))/(2*Math.PI) : 1000/(2*Math.PI*k); }
+function cTrap(v,k){
+  if(LAB==='L'){ const L=kToC(k);
+    if(near(v,k*1000,0.06)||near(v,k,0.06)) return 'Upisao si nagib, a ne L. Nagib je 4π² · L², pa iz njega tek treba izvući L.';
+    if(near(v,1000*Math.sqrt(k),0.06)) return 'Zaboravio si da podeliš sa 2π.';
+    if(near(v,1000*k/(2*Math.PI),0.06)) return 'Zaboravio si koren: nagib sadrži L², a ne L.';
+    if(near(v,L/1000,0.06)) return 'To je u henrijima. Polje traži mH — pomnoži sa 1000.';
+    if(near(v,1000*Math.sqrt(k)/(4*Math.PI*Math.PI),0.08)||near(v,1000*Math.sqrt(k/(2*Math.PI)),0.08)) return 'Koren se vadi samo iz nagiba; 4π² iz formule daje 2π u imeniocu.';
+    return 'L je koren iz nagiba podeljen sa 2π; za mH pomnoži sa 1000.'; }
+  const C=kToC(k);
+  if(near(v,C*1000,0.06)) return 'Nagib je u Ω/ms. Pre računanja ga pretvori u Ω/s (puta 1000).';
+  if(near(v,C/1e6,0.06)||near(v,C/1e3,0.06)) return 'Proveri jedinicu: polje traži mikrofarade (μF), a 1 F = 10⁶ μF.';
+  if(near(v,1000/k,0.06)||near(v,1/k,0.06)) return 'Zaboravio si 2π u imeniocu.';
+  if(near(v,k,0.06)) return 'Upisao si nagib, a ne C. Nagib je 1/(2π · C).';
+  if(near(v,2*Math.PI*k,0.08)||near(v,2*Math.PI*k/1000,0.08)) return 'C je u imeniocu formule za nagib — zato se deli, a ne množi.';
+  return 'C = 1/(2π · k), gde je k u Ω/s; rezultat u faradima pretvori u μF.'; }
+function dC(c,k,dk){ return LAB==='L'? c*dk/(2*k) : c*dk/k; }
+function single(r){ if(LAB==='L'){ const R=studR(); const z=zOf(r); if(!isFinite(R)) return NaN; return 1000*Math.sqrt(Math.max(z*z-R*R,0))/(2*Math.PI*r.nu); } return 1e6/(2*Math.PI*r.nu*zOf(r)); }
+function refK(){ const a=CFG.apps[S.app]; return LAB==='L'? a.L*1000 : a.C*1e6; }
+
+/* ================= toast / modal ================= */
+let toastT=0; function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2300); }
+function modal(html){ $('#modalBox').innerHTML=html; $('#modal').classList.add('open'); const b=$('#modalBox button'); if(b) b.focus(); }
+function closeModal(){ $('#modal').classList.remove('open'); }
+$('#modal').addEventListener('click',e=>{ if(e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ================= navigacija i časovi ================= */
+const VIEWS=[['prep','Priprema',1],['meas','Merenje',1],['proc1','Obrada I',2],['proc2','Obrada II',3],['concl','Zaključak',3]];
+const LNAMES=['Merenje','Tabela i grafik','Rezultat i zaključak'];
+const lessonOf=v=>VIEWS.find(x=>x[0]===v)[2];
+function renderNav(){
+  const L=lessonOf(S.view);
+  $('#lessonBar').innerHTML=`<span class="lbl">Čas ${L} / 3</span><span>${LNAMES[L-1]}</span><span class="pill">u školi</span><span class="grow"></span><span class="sub">${T.title}</span><button class="btn sm ghost" data-act="model">O modelu</button>`;
+  $$('#segbar span').forEach((s,i)=>{ s.className=S.done[i]?'done':(i===L-1?'on':''); });
+  let h=''; [1,2,3].forEach(l=>{ h+=`<h4>ČAS ${l}${S.done[l-1]?' ✓':''}</h4>`; VIEWS.filter(v=>v[2]===l).forEach(v=>{ h+=`<button data-go="${v[0]}" class="${S.view===v[0]?'active':''}" aria-current="${S.view===v[0]?'page':'false'}">${v[1]}</button>`; }); });
+  $('#side').innerHTML=`<div style="font-weight:700;padding:4px 6px">${T.title}</div>`+h;
+  $('#tabbar').innerHTML=VIEWS.map(v=>`<button data-go="${v[0]}" class="${S.view===v[0]?'active':''}" aria-current="${S.view===v[0]?'page':'false'}"><b>ČAS ${v[2]}</b>${v[1]}</button>`).join('');
+}
+function go(v){ S.view=v; save(); renderAll(); window.scrollTo({top:0,behavior:RM?'auto':'smooth'}); }
+function renderAll(){ renderNav(); $$('.view').forEach(s=>s.classList.toggle('active',s.id==='v-'+S.view)); const f=R[S.view]; if(f) f(); }
+
+function goalCard(n,goal,items,time){
+  return `<div class="card goal"><h2>Cilj ${n}. časa</h2><p>${goal}</p><ul class="check" id="chk${n}">${items.map(it=>`<li class="${it[1]?'ok':''}">${it[0]}</li>`).join('')}</ul><p class="time">Okvirno vreme: ${time}</p></div>`; }
+function checks1(){ return [['Upisano ime i grupa',!!S.st.name.trim()], [LAB==='L'?'Izmeren otpor žice R jednosmernom strujom':'Izveden ogled sa jednosmernom strujom i izmeren otpor voltmetra',S.pre.okR], ['Probno očitavanje ampermetra — 2 tačna',S.pre.pr.ok>=2], ['Zabeleženo bar 8 merenja ('+S.rec.length+' / 8)',S.rec.length>=8], ['Frekvencije pokrivaju ceo opseg',spreadOk()], ['Zadatak 1 · dvostruka frekvencija',exDone('x1')], ['Zadatak 2 · ponovljeno čitanje',exDone('x2')]]; }
+function checks2(){ return [['Tabela izvedenih veličina je tačna',S.tabAll], ['Kriva ili prava — lenjir postavljen',S.ws.curveDone], ['Nagib pročitan na dva različita trougla',S.ws.triOk.length>=2], ['Konstanta izračunata iz bar 3 pojedinačne tačke',Object.keys(S.ws.oneOk).length>=3], ['Zadatak 3 · provera pretpostavke modela',exDone('x3')], ['Zadatak 4 · nagib iz dve tačke',exDone('x4')]]; }
+function checks3(){ return [['Prava postavljena i nagib upisan',S.p2.okK&&(T.pinned||S.p2.okB)], [T.K+' izračunato iz nagiba',S.p2.okC], ['Granične prave i nesigurnost',S.p2.okDc], ['Konačan rezultat prihvaćen',S.p2.okFin], ['Zaključak napisan',S.conclOk], ['Zadatak 5 · struja kroz voltmetar',exDone('x5')], ['Zadatak 6 · poređenje sa očekivanom vrednošću',exDone('x6')]]; }
+function refreshChecks(){ [[1,checks1],[2,checks2],[3,checks3]].forEach(([n,f])=>{ const ul=$('#chk'+n); if(!ul) return; const it=f(); $$('li',ul).forEach((li,i)=>li.classList.toggle('ok',!!(it[i]&&it[i][1]))); }); }
+function spreadOk(){ if(S.rec.length<2) return false; const ns=S.rec.map(r=>r.nu); const lo=Math.min(...ns), hi=Math.max(...ns);
+  return LAB==='L'? (hi>=0.8*CFG.nuMax && lo<=0.35*CFG.nuMax) : (lo<=1.3*CFG.nuMin && hi>=0.6*CFG.nuMax); }
+
+function finishLesson(n){
+  let warn='';
+  if(n===1&&S.rec.length<4){ toast('Za kraj 1. časa potrebna su bar 4 merenja.'); return; }
+  if(n===1&&S.rec.length<8) warn='Imaš '+S.rec.length+' merenja; preporuka je 8. Možeš ih dopuniti na početku sledećeg časa.';
+  if(n===2&&!S.tabAll) warn='Tabela još nije cela tačna — na 3. času prava i nagib zavise od nje.';
+  if(n===3&&!S.conclOk) warn='Zaključak još nije sačuvan.';
+  { const ck=[checks1,checks2,checks3][n-1](); const dn=ck.filter(c=>c[1]).length; if(dn<ck.length) warn=(warn?warn+' ':'')+'Čas još traje: urađeno '+dn+' od '+ck.length+' stavki sa liste cilja.'; }
+  S.done[n-1]=true; saveNow(); renderNav();
+  const next=n===1?'Sledeći čas: <b>Tabela i grafik</b> — računaš izvedene veličine i u radionici učiš šta je nagib.':n===2?'Sledeći čas: <b>Rezultat i zaključak</b> — postavljaš svoju pravu, računaš '+T.K+' i nesigurnost.':'Vežba je završena. Bravo.';
+  const sum=n===1?`<p>Zabeleženo merenja: <b>${S.rec.length}</b>.</p>`:n===2?`<p>Tabela: <b>${S.tabAll?'tačna':'nije završena'}</b>; radionica: ${checks2().filter(c=>c[1]).length} / ${checks2().length} stavki.</p>`:`<p>Rezultat: ${S.p2.okFin?'<b>'+esc(S.p2.fv)+' ± '+esc(S.p2.fd)+' '+T.unitK+'</b>':'nije prihvaćen'}.</p>`;
+  modal(`<h2 id="modalTitle">${n}. čas je završen</h2>${sum}${warn?`<p class="note">${warn}</p>`:''}<p>Podaci su sačuvani samo na ovom uređaju. Za svaki slučaj prepiši izmerene vrednosti u svesku.</p><p>${next}</p><div class="row"><button class="btn primary" data-act="closeGo" data-to="${n===1?'proc1':n===2?'proc2':'concl'}">${n<3?'Dalje':'U redu'}</button><button class="btn ghost" data-act="close">Ostani ovde</button></div>`);
+}
+
+/* ================= SVG: ilustracija u heroju ================= */
+function heroSVG(){
+  const defs=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+  const st=`font-family:${'Times New Roman'},serif;font-style:italic`;
+  // šema kola
+  let c=`<g fill="none" stroke="#3a332c" stroke-width="2.2">
+   <path d="M60 84 V40 H152"/><path d="M188 40 H250 V82"/><path d="M250 178 V220 H60 V136"/>
+   <circle cx="60" cy="110" r="26" fill="#fffefa"/><path d="M44 110 q8 -14 16 0 t16 0"/>
+   <circle cx="170" cy="40" r="18" fill="#fffefa"/>
+   <path d="M250 100 H300 V113"/><path d="M250 162 H300 V149"/>
+   <circle cx="300" cy="131" r="18" fill="#fffefa"/></g>
+   <text x="170" y="46" text-anchor="middle" font-size="17" font-weight="700" fill="#3a332c">A</text>
+   <text x="300" y="137" text-anchor="middle" font-size="17" font-weight="700" fill="#3a332c">V</text>
+   <text x="18" y="160" font-size="13" fill="#6c655c">generator</text>`;
+  if(LAB==='L'){
+    c+=`<g fill="none" stroke="#b8582a" stroke-width="2.6"><path d="M250 82 q16 0 16 9 t-16 9 q16 0 16 9 t-16 9 q16 0 16 9 t-16 9 q16 0 16 9 t-16 9 q16 0 16 9 t-16 9 v6"/></g>
+    <text x="212" y="124" font-size="18" style="${st}" fill="#7a3512">L</text><text x="214" y="146" font-size="18" style="${st}" fill="#7a3512">R</text>`;
+  } else {
+    c+=`<path d="M250 82 V122 M250 138 V178" stroke="#3a332c" stroke-width="2.2"/><path d="M228 122 H272 M228 138 H272" stroke="#a8405c" stroke-width="4"/>
+    <text x="214" y="136" font-size="18" style="${st}" fill="#6e2236">C</text>`;
+  }
+  // umetak
+  let ins='';
+  if(LAB==='L'){
+    ins=`<g transform="translate(360,40)"><rect x="-10" y="-14" width="210" height="196" rx="10" fill="#f8f4ec" stroke="#e1d9cc"/>
+    <text x="0" y="4" font-size="12" fill="#6c655c">trougao otpora</text>
+    <g color="#2f6aae" stroke="#2f6aae" stroke-width="3"><line x1="20" y1="160" x2="78" y2="160" marker-end="url(#ar)"/></g>
+    <g color="#b8582a" stroke="#b8582a" stroke-width="3"><line x1="80" y1="160" x2="80" y2="34" marker-end="url(#ar)"/></g>
+    <g color="#2a2622" stroke="#2a2622" stroke-width="3"><line x1="20" y1="160" x2="78" y2="36" marker-end="url(#ar)"/></g>
+    <rect x="70" y="150" width="10" height="10" fill="none" stroke="#6c655c" stroke-width="1.2"/>
+    <path d="M44 160 A24 24 0 0 0 30 139" fill="none" stroke="#6c655c" stroke-width="1.5"/>
+    <text x="44" y="150" font-size="15" style="${st}" fill="#6c655c">φ</text>
+    <text x="42" y="178" font-size="17" style="${st}" fill="#2f6aae">R</text>
+    <text x="88" y="100" font-size="17" style="${st}" fill="#7a3512">X</text><text x="100" y="105" font-size="12" style="${st}" fill="#7a3512">L</text><text x="110" y="100" font-size="15" fill="#7a3512" font-family="serif"> = ω·L</text>
+    <text x="14" y="94" font-size="17" style="${st}" fill="#2a2622">Z</text>
+    <g class="deco"><circle r="3" fill="#b8582a" opacity=".55"><animateMotion dur="5s" repeatCount="indefinite" path="M80 160 L80 40 L80 160"/></circle></g>
+    </g>`;
+  } else {
+    ins=`<g transform="translate(360,40)"><rect x="-10" y="-14" width="210" height="196" rx="10" fill="#f8f4ec" stroke="#e1d9cc"/>
+    <text x="0" y="4" font-size="12" fill="#6c655c">fazorski prikaz</text>
+    <circle cx="70" cy="80" r="62" fill="none" stroke="#e1d9cc" stroke-dasharray="4 4"/>
+    <g color="#2f6aae" stroke="#2f6aae" stroke-width="3"><line x1="70" y1="80" x2="130" y2="80" marker-end="url(#ar)"/></g>
+    <g color="#a8405c" stroke="#a8405c" stroke-width="3"><line x1="70" y1="80" x2="70" y2="140" marker-end="url(#ar)"/></g>
+    <path d="M96 80 A26 26 0 0 1 70 106" fill="none" stroke="#6c655c" stroke-width="1.5"/>
+    <text x="90" y="104" font-size="13" fill="#6c655c">90°</text>
+    <text x="134" y="76" font-size="17" style="${st}" fill="#2f6aae">I</text><text x="140" y="80" font-size="11" style="${st}" fill="#2f6aae">0</text>
+    <text x="78" y="158" font-size="17" style="${st}" fill="#6e2236">U</text><text x="90" y="162" font-size="11" style="${st}" fill="#6e2236">0C</text>
+    <g class="deco"><circle r="3.5" fill="#2f6aae" opacity=".5"><animateMotion dur="6s" repeatCount="indefinite" path="M132 80 A62 62 0 1 1 132 79.9"/></circle></g>
+    </g>`;
+  }
+  return `<svg viewBox="0 0 580 250" role="img" aria-label="Šema kola sa ${T.dut}om i ${LAB==='L'?'trougao otpora':'fazorski prikaz'}">${defs}${c}${ins}</svg>`;
+}
+
+/* ================= SVG: pozornica ================= */
+function meterSVG(x,y,M,id,title){
+  const cxp=x+70, cyp=y+112, r=78; const ang=v=>(-50+100*v/M.max)*Math.PI/180;
+  let t=''; const nMin=Math.round(M.max/M.minor);
+  for(let i=0;i<=nMin;i++){ const v=i*M.minor; const a=ang(v); const maj=Math.abs(v/M.major-Math.round(v/M.major))<1e-6; const r2=maj?r-12:r-6;
+    t+=`<line x1="${(cxp+r*Math.sin(a)).toFixed(1)}" y1="${(cyp-r*Math.cos(a)).toFixed(1)}" x2="${(cxp+r2*Math.sin(a)).toFixed(1)}" y2="${(cyp-r2*Math.cos(a)).toFixed(1)}" stroke="#3a332c" stroke-width="${maj?1.6:.8}"/>`;
+    if(Math.abs(v/M.lab-Math.round(v/M.lab))<1e-6) t+=`<text x="${(cxp+(r-22)*Math.sin(a)).toFixed(1)}" y="${(cyp-(r-22)*Math.cos(a)+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#3a332c">${v}</text>`; }
+  return `<g><rect x="${x+4}" y="${y+8}" width="140" height="160" rx="12" fill="#000" opacity=".25"/>
+   <rect x="${x}" y="${y}" width="140" height="160" rx="12" fill="url(#gBox)" stroke="#59616b"/>
+   <rect x="${x+10}" y="${y+10}" width="120" height="92" rx="6" fill="url(#gFace)" stroke="#8a8275"/>
+   <path d="M${(cxp+r*Math.sin(ang(0))).toFixed(1)} ${(cyp-r*Math.cos(ang(0))).toFixed(1)} A${r} ${r} 0 0 1 ${(cxp+r*Math.sin(ang(M.max))).toFixed(1)} ${(cyp-r*Math.cos(ang(M.max))).toFixed(1)}" fill="none" stroke="#3a332c" stroke-width="1"/>
+   ${t}<text x="${cxp}" y="${y+80}" text-anchor="middle" font-size="12" font-weight="700" fill="#3a332c">${M.unit} ~</text>
+   <g id="${id}" transform="rotate(-50 ${cxp} ${cyp})"><line x1="${cxp}" y1="${cyp}" x2="${cxp}" y2="${cyp-r+4}" stroke="#b3362f" stroke-width="1.8"/></g>
+   <rect x="${x+10}" y="${y+102}" width="120" height="12" fill="url(#gBox)"/><circle cx="${cxp}" cy="${cyp}" r="5" fill="#2a2622"/>
+   <circle cx="${x+40}" cy="${y+148}" r="7" fill="#c23b32" stroke="#6b1d18"/><circle cx="${x+100}" cy="${y+148}" r="7" fill="#25282c" stroke="#000"/></g>`;
+}
+function sceneSVG(){
+  const a=CFG.apps[S.app];
+  let dut='';
+  if(LAB==='L'){
+    const big=S.app===1;
+    dut=`<g><ellipse cx="415" cy="352" rx="70" ry="12" fill="#000" opacity=".28"/>
+     <rect x="355" y="252" width="120" height="96" fill="url(#gCopper)"/>
+     ${Array.from({length:big?22:13},(_,i)=>`<line x1="355" y1="${(256+i*(88/(big?22:13))).toFixed(1)}" x2="475" y2="${(258+i*(88/(big?22:13))).toFixed(1)}" stroke="#7a3a12" stroke-width="${big?1:1.6}" opacity=".55"/>`).join('')}
+     <ellipse cx="415" cy="348" rx="68" ry="12" fill="#3b3f46"/><rect x="347" y="246" width="136" height="12" fill="#4a4f57"/><ellipse cx="415" cy="246" rx="68" ry="12" fill="#5b616a" stroke="#2b2f35"/>
+     <rect x="380" y="226" width="8" height="20" fill="#c9ccd1"/><rect x="442" y="226" width="8" height="20" fill="#c9ccd1"/>
+     <circle cx="384" cy="226" r="7" fill="#c23b32"/><circle cx="446" cy="226" r="7" fill="#25282c"/>
+     <text x="415" y="306" text-anchor="middle" font-size="12" font-weight="700" fill="#fff3e6">${a.sub}</text>
+     <g class="deco" id="field" opacity="0"><ellipse cx="415" cy="300" rx="100" ry="70" fill="none" stroke="#9fd1ff" stroke-width="1.4" stroke-dasharray="5 6"/><ellipse cx="415" cy="300" rx="130" ry="92" fill="none" stroke="#9fd1ff" stroke-width="1" stroke-dasharray="4 8"/></g></g>`;
+  } else {
+    const col=S.app===0?['#3c6fb0','#244d82']:['#d97a2b','#a6551a'];
+    dut=`<g><ellipse cx="415" cy="350" rx="80" ry="12" fill="#000" opacity=".28"/>
+     <path d="M335 330 L495 330 L505 348 L325 348 Z" fill="#6b5236"/><rect x="325" y="348" width="180" height="6" fill="#4d3a26"/>
+     <rect x="365" y="262" width="100" height="70" rx="8" fill="${col[0]}" stroke="${col[1]}"/>
+     <rect x="365" y="262" width="100" height="14" rx="6" fill="#fff" opacity=".18"/>
+     <text x="415" y="300" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">MKT · 250 V~</text>
+     <text x="415" y="318" text-anchor="middle" font-size="12" fill="#fff">${a.name.split(' ')[1]}</text>
+     <path d="M392 262 V236 M438 262 V236" stroke="#c9ccd1" stroke-width="3"/>
+     <circle cx="384" cy="232" r="7" fill="#c23b32"/><circle cx="446" cy="232" r="7" fill="#25282c"/>
+     <line x1="384" y1="232" x2="392" y2="236" stroke="#c9ccd1" stroke-width="3"/><line x1="446" y1="232" x2="438" y2="236" stroke="#c9ccd1" stroke-width="3"/>
+     <g class="deco" id="field" opacity="0"><path d="M372 270 L372 326 M458 270 L458 326" stroke="#ffe08a" stroke-width="2" stroke-dasharray="3 5"/></g></g>`;
+  }
+  const yT=LAB==='L'?226:232;
+  return `<svg viewBox="0 62 800 332" role="img" aria-label="Aparatura: tonski generator, ampermetar, voltmetar i ${T.dut}">
+  <defs>
+   <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a77b4f"/><stop offset="1" stop-color="#7c5634"/></linearGradient>
+   <linearGradient id="gBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a525c"/><stop offset="1" stop-color="#2f353d"/></linearGradient>
+   <linearGradient id="gGen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde2"/><stop offset="1" stop-color="#a9b0b8"/></linearGradient>
+   <linearGradient id="gFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6e8"/><stop offset="1" stop-color="#ece3cc"/></linearGradient>
+   <linearGradient id="gCopper" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a4518"/><stop offset=".35" stop-color="#e09a5c"/><stop offset=".6" stop-color="#c06a2e"/><stop offset="1" stop-color="#6e3410"/></linearGradient>
+   <radialGradient id="gKnob" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6d747d"/><stop offset="1" stop-color="#22262b"/></radialGradient>
+  </defs>
+  <path d="M40 250 L760 250 L800 372 L0 372 Z" fill="url(#gWood)"/><rect x="0" y="372" width="800" height="18" fill="#5a3d24"/>
+  <path d="M40 250 L760 250" stroke="#c49a6c" stroke-width="2" opacity=".6"/>
+  <!-- žice -->
+  <g fill="none" stroke-width="4" stroke-linecap="round">
+   <path d="M196 330 C 220 392, 430 340, 520 262" stroke="#c23b32"/>
+   <path d="M580 262 C 572 196, 420 176, 384 ${yT}" stroke="#c23b32"/>
+   <path d="M446 ${yT} C 486 168, 262 150, 232 330" stroke="#2a2a2e"/>
+   <path d="M680 262 C 664 168, 430 150, 384 ${yT}" stroke="#d9534f" opacity=".9"/>
+   <path d="M740 262 C 768 340, 520 196, 446 ${yT}" stroke="#3a3a40"/>
+  </g>
+  <g class="flow" id="flow" opacity="0" fill="none" stroke-width="2" stroke="#ffd48a" stroke-dasharray="4 12"><path d="M196 330 C 220 392, 430 340, 520 262"/><path d="M580 262 C 572 196, 420 176, 384 ${yT}"/><path d="M446 ${yT} C 486 168, 262 150, 232 330"/>
+   <animate attributeName="stroke-dashoffset" from="32" to="0" dur=".7s" repeatCount="indefinite"/></g>
+  <!-- generator -->
+  <g><rect x="34" y="208" width="240" height="132" rx="10" fill="#000" opacity=".28"/>
+   <rect x="28" y="198" width="240" height="134" rx="10" fill="url(#gGen)" stroke="#7d848c"/>
+   <rect x="44" y="212" width="128" height="46" rx="5" fill="#1d2a1f" stroke="#0e140f"/>
+   <text id="lcd" x="164" y="244" text-anchor="end" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="22" fill="#7dff9b">----</text>
+   <text x="168" y="254" text-anchor="end" font-size="9" fill="#7dff9b" opacity=".8">Hz</text>
+   <circle id="knobG" cx="222" cy="236" r="24" fill="url(#gKnob)" stroke="#111"/><line id="knob" x1="222" y1="236" x2="222" y2="216" stroke="#f2f2f2" stroke-width="3" stroke-linecap="round"/>
+   <text x="222" y="274" text-anchor="middle" font-size="9" fill="#3a332c">FREKVENCIJA</text>
+   <circle id="led" cx="58" cy="300" r="6" fill="#4a2020" stroke="#2a1010"/><text x="70" y="304" font-size="9" fill="#3a332c">MREŽA</text>
+   <text x="110" y="290" font-size="9" fill="#3a332c">IZLAZ ~</text>
+   <circle cx="196" cy="306" r="9" fill="#c23b32" stroke="#6b1d18"/><circle cx="232" cy="306" r="9" fill="#25282c" stroke="#000"/>
+   <path d="M196 306 V330 M232 306 V330" stroke="#888" stroke-width="3"/></g>
+  ${meterSVG(480,112,MA,'ndA','ampermetar')}
+  ${meterSVG(640,112,MV,'ndV','voltmetar')}
+  ${dut}
+  <!-- oznake -->
+  <g font-size="13" fill="#e9edf2"><line x1="90" y1="196" x2="90" y2="168" stroke="#aab4c0"/><text x="40" y="162">tonski generator</text>
+   <line x1="550" y1="110" x2="550" y2="86" stroke="#aab4c0"/><text x="510" y="80">ampermetar</text>
+   <line x1="710" y1="110" x2="710" y2="86" stroke="#aab4c0"/><text x="676" y="80">voltmetar</text>
+   <line x1="350" y1="${LAB==='L'?270:290}" x2="306" y2="200" stroke="#aab4c0"/><text x="262" y="192">${T.dut}</text></g>
+  </svg>`;
+}
+function lupaSVG(M,v){
+  const div=M.div, n=v/div; let s0=Math.floor((n-25)/10)*10; s0=clamp(s0,0,Math.round(M.max/div)-50);
+  let t=''; for(let i=0;i<=50;i++){ const k=s0+i; const x=20+i*10; const L=k%10===0?30:k%5===0?21:13;
+    t+=`<line x1="${x}" y1="14" x2="${x}" y2="${14+L}" stroke="#2a2622" stroke-width="${k%10===0?1.8:k%5===0?1.3:.9}"/>`;
+    if(k%10===0) t+=`<text x="${x}" y="66" text-anchor="middle" font-size="13" fill="#2a2622">${fmt(k*div,div<0.1?1:0)}</text>`; }
+  const xn=20+(n-s0)*10; const vis=xn>=12&&xn<=528;
+  return `<svg viewBox="0 0 570 80" aria-hidden="true"><rect x="2" y="2" width="566" height="76" rx="8" fill="#fbf6e8" stroke="#cfc5b4"/>
+   <line x1="20" y1="14" x2="520" y2="14" stroke="#2a2622" stroke-width="1.2"/>${t}
+   ${vis?`<path d="M${xn.toFixed(2)} 6 L${xn.toFixed(2)} 50" stroke="#b3362f" stroke-width="2"/><path d="M${(xn-5).toFixed(2)} 2 L${(xn+5).toFixed(2)} 2 L${xn.toFixed(2)} 9 Z" fill="#b3362f"/>`:''}
+   <text x="562" y="66" text-anchor="end" font-size="12" font-weight="700" fill="#6c655c">${M.unit}</text></svg>`;
+}
+function lupaBox(M,id){ return `<div class="lupa"><div class="lh"><span><b>Lupa — ${M.name}</b></span><span>podela ${fmt(M.div,M.div<0.1?2:1)} ${M.unit}</span></div><div id="${id}"></div></div>`; }
+
+/* ================= kazaljke (dinamika) ================= */
+const ND={A:{v:0,w:0,last:-1},V:{v:0,w:0,last:-1}, PA:{v:0,w:0,last:-1},PV:{v:0,w:0,last:-1}, PR:{v:0,w:0,last:-1}};
+let dcT=0;
+function stepN(n,target,dt,M){ const w0=7, z=0.8; const a=w0*w0*(target-n.v)-2*z*w0*n.w; n.w+=a*dt; n.v+=n.w*dt; n.v=clamp(n.v,-0.02*M.max,M.max*1.03); }
+const settled=(n,t,M)=>Math.abs(n.v-t)<M.div*0.1&&Math.abs(n.w)<M.div*0.5;
+function targets(){ return S.gen? phys(S.nu,S.app) : {U:0,I:0}; }
+let lastTs=0;
+function tick(ts){
+  const dt=Math.min(0.05,(ts-(lastTs||ts))/1000)*S.speed; lastTs=ts;
+  if(S.view==='meas'){ const tg=targets(); const sub=4; for(let i=0;i<sub;i++){ stepN(ND.A,tg.I,dt/sub,MA); stepN(ND.V,tg.U,dt/sub,MV); } drawMeas(tg); }
+  else if(S.view==='prep'){ let tg={U:0,I:0}; if(S.pre.dc){ dcT+=dt; tg=physDC(S.app,dcT); } const sub=4; for(let i=0;i<sub;i++){ stepN(ND.PA,tg.I,dt/sub,MA); stepN(ND.PV,tg.U,dt/sub,MV); stepN(ND.PR,prVal(),dt/sub,MA); } drawPrep(tg); }
+  requestAnimationFrame(tick);
+}
+function setNeedle(id,M,v){ const el=document.getElementById(id); if(!el) return; const a=-50+100*clamp(v,0,M.max*1.02)/M.max; const p=el.getAttribute('transform').match(/rotate\(([-\d.]+) ([\d.]+) ([\d.]+)\)/); if(p) el.setAttribute('transform',`rotate(${a.toFixed(2)} ${p[2]} ${p[3]})`); }
+function setLupa(id,M,n){ const el=document.getElementById(id); if(!el) return; if(Math.abs(n.v-n.last)<M.div*0.004&&el.firstChild) return; n.last=n.v; el.innerHTML=lupaSVG(M,Math.max(0,n.v)); }
+let lastBadge='';
+function drawMeas(tg){
+  setNeedle('ndA',MA,ND.A.v); setNeedle('ndV',MV,ND.V.v); setLupa('lupaA',MA,ND.A); setLupa('lupaV',MV,ND.V); $$('[data-tk]').forEach(el=>{ const v=el.dataset.tk==='V'; setLupa2(el,v?MV:MA,v?ND.V:ND.A); });
+  const lcd=$('#lcd'); if(lcd){ lcd.textContent=S.gen?String(S.nu):''; }
+  const led=$('#led'); if(led) led.setAttribute('fill',S.gen?'#5dff7a':'#4a2020');
+  const kn=$('#knob'); if(kn){ const a=-135+270*(S.nu-CFG.nuMin)/(CFG.nuMax-CFG.nuMin); kn.setAttribute('transform',`rotate(${a.toFixed(1)} 222 236)`); }
+  const fl=$('#flow'); if(fl) fl.setAttribute('opacity',S.gen?'.85':'0'); const fd=$('#field'); if(fd) fd.setAttribute('opacity',S.gen?'.7':'0');
+  const st=S.gen&&settled(ND.A,tg.I,MA)&&settled(ND.V,tg.U,MV);
+  const key=(S.gen?'1':'0')+(st?'1':'0')+S.rec.length+'|'+S.nu;
+  if(key!==lastBadge){ lastBadge=key; const b=$('#badges'); if(b) b.innerHTML=`<span class="badge ${S.gen?'go':''}">${S.gen?'Generator uključen':'Generator isključen'}</span>${S.gen?`<span class="badge ${st?'go':'wait'}">${st?'Kazaljke miruju — čitaj':'Kazaljke se smiruju'}</span>`:''}<span class="badge">merenja: ${S.rec.length} / 8</span>`;
+    const bn=$('#nextBanner'); if(bn) bn.textContent=nextText(st); }
+}
+function nextText(st){
+  if(S.rec.length>=8&&!S.gen) return 'Imaš 8 merenja. Pogledaj sirovi grafik, pa završi 1. čas.';
+  if(!S.gen) return 'Uključi generator.';
+  if(!st) return 'Sačekaj da se kazaljke smire.';
+  if(tooClose(S.nu)) return 'Ova frekvencija je preblizu nekoj koju već imaš. Promeni je bar za 5 %.';
+  if(S.rec.length>=8) return 'Imaš 8 merenja. Možeš dodati još koje (do 12) ili završiti 1. čas.';
+  return 'Pročitaj frekvenciju sa ekrana generatora, U i I na lupama — upiši i zabeleži.';
+}
+
+/* ================= POGLED: Priprema ================= */
+const R={};
+function why(q,html,open){ return `<details class="why"${open?' open':''}><summary>${q}</summary>${html}</details>`; }
+function prVal(){ const n=S.pre.pr.n; return 8+84*(hash(n*31+5)*0.5+0.5); }
+R.prep=function(){
+  const a=CFG.apps;
+  const appCard=(i)=>{ const o=a[i]; const ic=LAB==='L'?`<svg width="70" height="46" viewBox="0 0 70 46" aria-hidden="true"><rect x="12" y="8" width="46" height="30" fill="url(#hc${i})"/><defs><linearGradient id="hc${i}"><stop offset="0" stop-color="#8a4518"/><stop offset=".4" stop-color="#e09a5c"/><stop offset="1" stop-color="#6e3410"/></linearGradient></defs><rect x="8" y="4" width="54" height="6" fill="#4a4f57"/><rect x="8" y="36" width="54" height="6" fill="#4a4f57"/>${Array.from({length:i?9:5},(_,k)=>`<line x1="12" y1="${11+k*(26/(i?9:5))}" x2="58" y2="${12+k*(26/(i?9:5))}" stroke="#7a3a12" opacity=".6"/>`).join('')}</svg>`:`<svg width="70" height="46" viewBox="0 0 70 46" aria-hidden="true"><rect x="14" y="10" width="42" height="28" rx="5" fill="${i?'#d97a2b':'#3c6fb0'}"/><path d="M26 10V2M44 10V2" stroke="#999" stroke-width="2"/></svg>`;
+    return `<button class="vcard ${S.app===i?'sel':''}" data-act="app" data-i="${i}" aria-pressed="${S.app===i}">${ic}<b>${o.name}</b><br><small>${o.sub}</small></button>`; };
+  const L=LAB==='L';
+  const dcBlock= L? `
+   <p>Pre merenja naizmeničnom strujom priključi ${T.dut} na <b>jednosmerni izvor od 1 V</b>. Tada je ${Q('ν')} = 0, pa zavojnica nema induktivni otpor i ostaje samo otpor žice ${Q('R')}. Pročitaj napon i struju na lupama.</p>
+   <div class="row"><button class="btn blue" data-act="dc">${S.pre.dc?'Isključi jednosmerni izvor':'Priključi jednosmerni izvor 1 V'}</button><span class="pill" id="dcState">${S.pre.dc?'izvor priključen':'izvor isključen'}</span></div>`
+   : `
+   <p>Pre merenja naizmeničnom strujom priključi kondenzator na <b>jednosmerni izvor od 5 V</b> i posmatraj ampermetar. Kretanje kazaljke je prikazano usporeno, da bi se videlo.</p>
+   <div class="row"><button class="btn blue" data-act="dc">${S.pre.dc?'Isključi jednosmerni izvor':'Priključi jednosmerni izvor 5 V'}</button><span class="pill" id="dcState">${S.pre.dc?'izvor priključen':'izvor isključen'}</span></div>`;
+  const dcIn=`<div class="lupas">${lupaBox(MV,'plV')}${lupaBox(MA,'plA')}</div>
+   <div class="fgrid" style="margin-top:10px">
+    <div><label class="f" for="pU">${L?'Napon na zavojnici':'Napon (kad se kazaljke smire)'} ${Q('U')} (V)</label><input class="in ${S.pre.okU?'ok':''}" id="pU" inputmode="decimal" placeholder="npr. 1,23" value="${esc(S.pre.U)}"></div>
+    <div><label class="f" for="pI">Struja ${Q('I')} (mA)</label><input class="in ${S.pre.okI?'ok':''}" id="pI" inputmode="decimal" placeholder="npr. 12,3" value="${esc(S.pre.I)}"></div>
+    <div><label class="f" for="pR">${L?'Otpor žice':'Otpor'} ${Q('R')} = ${FR(Q('U'),Q('I'))} (Ω)</label><input class="in ${S.pre.okR?'ok':''}" id="pR" inputmode="decimal" placeholder="npr. 12,3" value="${esc(S.pre.R)}"></div>
+   </div><div class="row" style="margin-top:8px"><button class="btn primary" data-act="checkPre">Proveri</button></div><div class="msg" id="preMsg" aria-live="polite"></div>`;
+  const whyDC= L? why('Zašto prvo merimo jednosmernom strujom?',`<p>Pri jednosmernoj struji ${Q('ω')} = 0, pa je ${Q('X')}<sub>L</sub> = ${Q('ω')}·${Q('L')} = 0. Zavojnica je tada samo dugačka namotana žica, a ampermetar i voltmetar daju njen čist termogeni otpor ${Q('R')} = ${FR(Q('U'),Q('I'))}.</p><p>Taj ${Q('R')} ne nestaje kada pređeš na naizmeničnu struju — on je prisutan na svakoj frekvenciji. Na 3. času prepoznaćeš ga na grafiku: prava neće proći kroz nulu, nego će seći osu otprilike u ${Q('R')}².</p><p class="rule">Pravilo: struja u formuli se uvek uvrštava u amperima — 1 mA = 0,001 A.</p>`,true)
+   : why('Zašto kazaljka skoči pa padne — i čija je struja koja ostaje?',`<p>U trenutku priključenja kondenzator se puni: naelektrisanje naglo poteče ka pločama, pa ampermetar kratko pokaže veliku struju. Kada se ploče napune, napon kondenzatora izjednači se sa naponom izvora i naelektrisanje prestaje da se kreće. Kroz kondenzator jednosmerna struja više ne teče.</p><p>Ampermetar ipak ne pada sasvim na nulu. Ta mala struja teče <b>kroz voltmetar</b>, koji je vezan paralelno kondenzatoru. Zato je ${FR(Q('U'),Q('I'))} ovde zapravo <b>unutrašnji otpor voltmetra</b> ${Q('R')}<sub>V</sub>.</p><p>Zapamti ovaj broj. Na naizmeničnoj struji voltmetar i dalje „krade" deo struje, i to je glavni razlog zašto će tvoj rezultat biti malo veći od prave vrednosti.</p>`,true);
+  $('#v-prep').innerHTML=`
+  <div class="card hero"><div><h1 id="h-prep">${T.title}</h1><p>${T.goal}</p>
+    <div class="law"><div class="f">${T.law}</div><p style="margin:0">${T.lawText}</p></div></div>
+    <figure>${heroSVG()}<figcaption>${T.figcap}</figcaption></figure></div>
+  ${goalCard(1,'Upoznaješ aparaturu i instrumente, meriš ulaznu veličinu, a zatim snimaš napon i struju na bar 8 različitih frekvencija.',checks1(),'oko 45 minuta · 35–45 min samostalnog rada (priprema ~13, merenje ~17, zadaci 1 i 2 ~15)')}
+  ${whyCard()}
+  <div class="card">${LAB==='L'?why('Kako se iz merenja dolazi do L?',`<p>Voltmetar pokazuje efektivni napon na zavojnici, a ampermetar efektivnu struju kroz nju. Njihov količnik ${Q('Z')} = ${FR(Q('U'),Q('I'))} je impedansa — ukupni „otpor" zavojnice na toj frekvenciji. U njemu su pomešani ${Q('R')} i ${Q('ω')}·${Q('L')}.</p><p>Kada menjaš frekvenciju, ${Q('R')} ostaje isti, a menja se samo induktivni deo. Iz toga <b>kako</b> ${Q('Z')} raste sa frekvencijom izdvaja se ${Q('L')}. Zato meriš na mnogo frekvencija, a ne na jednoj — jedno merenje ne bi moglo da razdvoji ${Q('R')} od ${Q('L')}.</p>`,true):why('Kako se iz merenja dolazi do C?',`<p>Voltmetar pokazuje efektivni napon na kondenzatoru, a ampermetar efektivnu struju. Njihov količnik ${Q('X')}<sub>C</sub> = ${FR(Q('U'),Q('I'))} je kapacitivni otpor na toj frekvenciji.</p><p>Formula kaže da je ${Q('X')}<sub>C</sub> obrnuto srazmeran frekvenciji: dvostruko veća frekvencija — dvostruko manji otpor. Kada izmeriš ${Q('X')}<sub>C</sub> na mnogo frekvencija, iz te zavisnosti izvlačiš ${Q('C')} — jednim brojem za sve tačke odjednom.</p>`,true)}</div>
+  <div class="card"><h2>Podaci o učeniku</h2><div class="fgrid">
+   <div><label class="f" for="stN">Ime i prezime</label><input class="in" id="stN" value="${esc(S.st.name)}" autocomplete="name"></div>
+   <div><label class="f" for="stG">Odeljenje / grupa</label><input class="in" id="stG" value="${esc(S.st.group)}"></div>
+   <div><label class="f" for="stD">Datum</label><input class="in" id="stD" type="date" value="${esc(S.st.date)}"></div></div></div>
+  ${fileCard()}
+  <div class="card"><h2>Izbor aparature</h2><p>Izaberi ${T.dut} sa kojim radiš. Vrednost ${Q(T.K)} na njemu nije napisana — nju treba da izmeriš.</p>
+   <div class="vgrid">${appCard(0)}${appCard(1)}</div>
+   ${LAB==='L'?why('Da li broj navojaka menja rezultat?',`<p>Menja, i to jako. Dvostruko više navojaka znači dvostruko jači magnetni fluks po amperu, a taj fluks prolazi kroz dvostruko više navojaka — pa je ${Q('L')} otprilike četiri puta veće (${Q('L')} ~ ${Q('N')}²). Duža žica ima i veći ${Q('R')}. Sama metoda je ista za obe zavojnice.</p>`):why('Da li izbor kondenzatora menja metodu?',`<p>Ne menja. Kondenzator veće kapacitivnosti ima manji ${Q('X')}<sub>C</sub> na istoj frekvenciji, pa kroz njega teče veća struja, ali prava ${Q('X')}<sub>C</sub>(1/${Q('ν')}) i dalje prolazi kroz nulu i nagib daje ${Q('C')} na isti način.</p>`)}</div>
+  <div class="card"><h2>${L?'Ulazno merenje: otpor žice R':'Ogled: kondenzator na jednosmernoj struji'}</h2>${dcBlock}${dcIn}${whyDC}</div>
+  <div class="card"><h2>Probno očitavanje: ampermetar sa lupom</h2><p>Analogni instrument se čita na najbližu podelu. Kazaljka retko stoji tačno na crtici — tada izabereš onu crticu kojoj je najbliža. Na lupi je najmanja podela 0,5 mA, a broj stoji na svakih 5 mA.</p>
+   ${lupaBox(MA,'prL')}
+   <div class="row" style="margin-top:8px"><div style="flex:1;min-width:150px"><label class="f" for="prIn">Koliko pokazuje kazaljka? (mA)</label><input class="in" id="prIn" inputmode="decimal" placeholder="npr. 12,5" value="${esc(S.pre.pr.val)}"></div>
+   <button class="btn primary" data-act="prCheck">Proveri</button><button class="btn ghost" data-act="prNew">Nova vežba</button></div>
+   <div class="msg" id="prMsg" aria-live="polite"></div><p><span class="pill ok" id="prCnt">tačnih: ${S.pre.pr.ok}</span></p>
+   ${why('Zašto se čita na najbližu podelu, a ne „od oka" između crtica?',`<p>Najmanja podela određuje koliko je instrument fin. Kada čitaš na najbližu crticu, tvoja greška nije veća od pola podele, i to je poznato — može se uračunati. Procena „između crtica" daje lažan utisak tačnosti, jer kazaljka ima debljinu, a skala ima sopstvenu grešku.</p><p class="rule">Pravilo: rezultat čitanja zapisuj sa onoliko decimala koliko ima najmanja podela.</p>`)}</div>
+  <div class="row"><button class="btn primary xl" data-go="meas">Pokreni aparaturu →</button></div>`;
+  ND.PA.last=ND.PV.last=ND.PR.last=-1;
+};
+function drawPrep(tg){ setLupa('plA',MA,ND.PA); setLupa('plV',MV,ND.PV); setLupa('prL',MA,ND.PR); }
+function checkPre(){
+  const m=$('#preMsg'); const say=(t,c)=>{m.textContent=t;m.className='msg '+c;};
+  if(!S.pre.dc&&!S.pre.okR){ say('Prvo priključi jednosmerni izvor.','bad'); return; }
+  const tg=physDC(S.app,99); const U=parseNum(S.pre.U), I=parseNum(S.pre.I), Rr=parseNum(S.pre.R);
+  if(S.pre.dc&&!(settled(ND.PA,tg.I,MA)&&settled(ND.PV,tg.U,MV))&&!S.pre.okU){ say('Sačekaj da se kazaljke smire.','warn'); return; }
+  if(!isFinite(U)||!isFinite(I)){ say('Upiši napon i struju (decimalni zarez).','bad'); return; }
+  const tU=MV.div*1.2, tI=MA.div*1.2;
+  if(Math.abs(U-tg.U)>tU){ S.pre.fU++; S.pre.okU=false; $('#pU').className='in bad'; say(U>50&&Math.abs(U/1000-tg.U)<=tU?'Napon se upisuje u voltima, ne u mV.':S.pre.fU>=3?('Kazaljka voltmetra pokazuje '+(tg.U>U?'više':'manje')+' od tvoje vrednosti.'):'Očitavanje voltmetra nije tačno. Na lupi nađi kazaljku i pročitaj najbližu podelu od 0,05 V.','bad'); save(); return; }
+  S.pre.okU=true; $('#pU').className='in ok';
+  if(I<1.5&&Math.abs(I*1000-tg.I)<=tI){ $('#pI').className='in bad'; say('Polje traži miliampere (mA), a ti si upisao u amperima.','bad'); return; }
+  if(Math.abs(I-tg.I)>tI){ S.pre.fI++; S.pre.okI=false; $('#pI').className='in bad'; say(S.pre.fI>=3?('Kazaljka ampermetra pokazuje '+(tg.I>I?'više':'manje')+' od tvoje vrednosti.'):'Očitavanje ampermetra nije tačno. Pročitaj najbližu podelu od 0,5 mA.','bad'); save(); return; }
+  S.pre.okI=true; $('#pI').className='in ok';
+  if(!isFinite(Rr)){ say('Očitavanja su tačna. Sada izračunaj R = U / I (struju pretvori u ampere).','warn'); save(); return; }
+  const ex=U/(I/1000);
+  if(near(Rr,U/I,0.06)){ S.pre.okR=false; $('#pR').className='in bad'; say('Struja je u mA — pre deljenja je pretvori u ampere.','bad'); return; }
+  if(!near(Rr,ex,0.06)){ S.pre.okR=false; $('#pR').className='in bad'; say('Proveri deljenje: R je napon podeljen strujom u amperima.','bad'); return; }
+  S.pre.okR=true; $('#pR').className='in ok'; say(LAB==='L'?'Tačno. Ovo je otpor žice zavojnice.':'Tačno. Ovo je unutrašnji otpor voltmetra — zapamti ga.','ok'); save(); refreshChecks();
+}
+
+/* ================= POGLED: Merenje ================= */
+R.meas=function(){
+  const steps= LAB==='L'? ['Uključi generator.','Klizačem ili dugmadima izaberi frekvenciju između 50 Hz i 1000 Hz.','Sačekaj da se kazaljke smire (značka „Kazaljke miruju").','Sa ekrana generatora prepiši frekvenciju, a na lupama pročitaj napon i struju.','Pritisni „Zabeleži". Ponovi za bar 8 različitih frekvencija, gušće pri vrhu opsega.']
+   : ['Uključi generator.','Klizačem ili dugmadima izaberi frekvenciju između 100 Hz i 1000 Hz.','Sačekaj da se kazaljke smire (značka „Kazaljke miruju").','Sa ekrana generatora prepiši frekvenciju, a na lupama pročitaj napon i struju.','Pritisni „Zabeleži". Ponovi za bar 8 frekvencija, gušće pri dnu opsega.'];
+  $('#v-meas').innerHTML=`
+  <div class="card goal"><h2 id="h-meas">Merenje: napon i struja na različitim frekvencijama</h2><ol style="margin:4px 0 0;padding-left:20px">${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+  <div class="banner" id="nextBanner" aria-live="polite">${nextText(false)}</div>
+  <div class="stage"><div class="badges" id="badges"></div>${sceneSVG()}</div>
+  <div class="lupas">${lupaBox(MV,'lupaV')}${lupaBox(MA,'lupaA')}</div>
+  <div class="sticky-ctl" role="group" aria-label="Upravljanje i upis">
+   <div class="ctlrow"><button class="btn ${S.gen?'':'primary'} sm gen" data-act="gen" aria-pressed="${S.gen}" aria-label="${S.gen?'Isključi generator':'Uključi generator'}">${S.gen?'Isključi':'Uključi'} <span class="hide-s">generator</span></button>
+    <span class="sr" id="frqLbl">Frekvencija generatora</span>
+    <button class="btn sm" data-act="df" data-d="-10" aria-label="Smanji frekvenciju za 10 Hz">−10</button><button class="btn sm" data-act="df" data-d="-1" aria-label="Smanji frekvenciju za 1 Hz">−1</button>
+    <button class="btn sm" data-act="df" data-d="1" aria-label="Povećaj frekvenciju za 1 Hz">+1</button><button class="btn sm" data-act="df" data-d="10" aria-label="Povećaj frekvenciju za 10 Hz">+10</button></div>
+   <div class="readrow">
+    <div><label class="f" for="iNu">${Q('ν')} (Hz)</label><input class="in" id="iNu" inputmode="decimal" placeholder="npr. 12" value="${esc(S.inp.nu)}"></div>
+    <div><label class="f" for="iU">${Q('U')} (V)</label><input class="in" id="iU" inputmode="decimal" placeholder="npr. 1,2" value="${esc(S.inp.U)}"></div>
+    <div><label class="f" for="iI">${Q('I')} (mA)</label><input class="in" id="iI" inputmode="decimal" placeholder="npr. 12" value="${esc(S.inp.I)}"></div>
+    <button class="btn primary" data-act="rec">Zabeleži</button></div>
+   <div class="msg" id="recMsg" aria-live="polite"></div></div>
+  <div class="card"><h2>Frekvencija i podešavanja</h2>
+   <label class="f" for="frq">Grubo podešavanje frekvencije (vrednost čitaš na ekranu generatora)</label>
+   <input class="range" type="range" id="frq" min="${CFG.nuMin}" max="${CFG.nuMax}" step="1" value="${S.nu}" aria-describedby="frqLbl">
+   <div class="row" style="margin-top:8px"><span>Smirivanje kazaljki:</span><div class="segs" role="group" aria-label="Brzina simulacije"><button class="${S.speed===1?'on':''}" data-act="spd" data-s="1">normalno ×1</button><button class="${S.speed===2?'on':''}" data-act="spd" data-s="2">brže ×2</button></div>
+   <button class="btn ghost sm" data-act="model">O modelu</button><button class="btn ghost sm" data-act="raw">Prikaži sirovi grafik</button></div>
+   <p style="margin-top:10px">Urađene frekvencije: ${S.rec.length?S.rec.map((r,i)=>`<span class="pill ok">${i+1}. ✓</span>`).join(' '):'<span class="pill">još nijedna</span>'}</p></div>
+  <div class="card"><h2>Zabeležena merenja</h2>${S.rec.length?`<div class="chips">${S.rec.map((r,i)=>`<span class="chip num">${i+1}. ${r.nu} Hz · ${fmt(r.U,2)} V · ${fmt(r.I,1)} mA</span>`).join('')}</div>`:'<p class="empty">Još nema zabeleženih merenja.</p>'}
+   <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-act="delLast" ${S.rec.length?'':'disabled'}>Obriši poslednje</button><button class="btn danger sm" data-act="delAll" ${S.rec.length?'':'disabled'}>Obriši sve</button></div>
+   <div id="rawBox"></div></div>
+  ${exSection('meas')}
+  <div class="card">${LAB==='L'
+   ? why('Zašto frekvencije biraš gušće pri vrhu opsega?',`<p>Na 2. času na x-osu ide ${Q('ν')}², a ne ${Q('ν')}. Kvadrat „razvuče" velike frekvencije: 200 Hz daje 40, 500 Hz daje 250, a 1000 Hz čak 1000 (u hiljadama Hz²). Ako bi frekvencije birao ravnomerno, tačke bi se na grafiku nagomilale levo, a desni deo prave ostao bi prazan.</p><p>Zato uzmi jednu-dve niske frekvencije (one dobro pokazuju ${Q('R')}), a ostale rasporedi tako da im kvadrati budu približno ravnomerni — na primer gušće između 500 Hz i 1000 Hz.</p><p class="rule">Pravilo: tačke treba da budu ravnomerno raspoređene po veličini koja ide na x-osu.</p>`,true)
+   : why('Zašto frekvencije biraš gušće pri dnu opsega?',`<p>Na 2. času na x-osu ide 1/${Q('ν')}. Recipročna vrednost „razvuče" male frekvencije: 100 Hz daje 10 ms, 200 Hz daje 5 ms, a sve od 500 Hz do 1000 Hz staje između 2 ms i 1 ms. Ako bi frekvencije birao ravnomerno, tačke bi se nagomilale uz koordinatni početak.</p><p>Zato biraj više frekvencija između 100 Hz i 300 Hz, a samo nekoliko iznad toga.</p><p class="rule">Pravilo: tačke treba da budu ravnomerno raspoređene po veličini koja ide na x-osu.</p>`,true)}
+   ${why('Zašto je ampermetar vezan redno, a voltmetar paralelno?',`<p>Ampermetar mora da meri struju koja prolazi kroz ${T.dut}, pa kroz njega mora proći ista ta struja — zato je u istoj grani, redno. Voltmetar meri razliku potencijala između krajeva ${T.dutGen}, pa se priključuje na te dve tačke — paralelno.</p><p>Nijedan instrument nije savršen. Voltmetar uzima malu struju, a ampermetar je meri zajedno sa strujom ${T.dutGen}. Ta mala greška je ugrađena u model i objasnićeš je u zaključku.</p>`)}
+   ${why('Zašto pokazuju efektivne vrednosti i zašto se kazaljka ne trese?',`<p>Napon i struja se menjaju stotinama puta u sekundi. Kazaljka ima masu i prigušenje, pa ne može da prati brze promene — ona pokazuje usrednjeno dejstvo, a skala je baždarena u <b>efektivnim vrednostima</b>. Zato je ${FR(Q('U'),Q('I'))} isto što i ${FR(Q('U')+'<sub>0</sub>',Q('I')+'<sub>0</sub>')} — oba količnika daju isti otpor.</p>`)}</div>
+  <div class="row"><button class="btn primary xl" data-act="fin" data-n="1">Završi 1. čas</button></div>`;
+  ND.A.last=ND.V.last=-1; lastBadge='';
+  const tg=targets(); drawMeas(tg);
+};
+function tooClose(nu){ return S.rec.some(r=>Math.abs(r.nu-nu)<0.05*Math.max(r.nu,nu)); }
+function record(){
+  const m=$('#recMsg'); const say=(t,c)=>{m.textContent=t;m.className='msg '+c;};
+  const tg=targets();
+  if(!S.gen){ say('Prvo uključi generator.','bad'); return; }
+  if(!(settled(ND.A,tg.I,MA)&&settled(ND.V,tg.U,MV))){ say('Sačekaj da se kazaljke smire.','warn'); return; }
+  if(S.rec.length>=12){ say('Dovoljno je 12 merenja. Završi 1. čas.','warn'); return; }
+  if(tooClose(S.nu)){ say('Ova frekvencija je preblizu nekoj koju već imaš (razlika manja od 5 %). Izaberi drugu.','warn'); return; }
+  const nu=parseNum(S.inp.nu), U=parseNum(S.inp.U), I=parseNum(S.inp.I);
+  const fld=(id,c)=>{ const e=$('#'+id); if(e) e.className='in '+c; };
+  if(!isFinite(nu)||!isFinite(U)||!isFinite(I)){ say('Popuni sva tri polja (decimalni zarez je u redu).','bad'); return; }
+  if(nu<5&&Math.abs(nu*1000-S.nu)<=0.6){ fld('iNu','bad'); say('Frekvencija se upisuje u hercima (Hz), ne u kHz.','bad'); return; }
+  if(Math.abs(nu-S.nu)>0.5){ fld('iNu','bad'); say('Upisana frekvencija ne odgovara ekranu generatora.','bad'); return; }
+  fld('iNu','ok');
+  const tU=MV.div*1.2, tI=MA.div*1.2;
+  if(U>50&&Math.abs(U/1000-tg.U)<=tU){ fld('iU','bad'); say('Napon se upisuje u voltima, ne u milivoltima.','bad'); return; }
+  if(Math.abs(U-tg.I)<=tI&&Math.abs(I-tg.U)<=tU){ fld('iU','bad'); fld('iI','bad'); say('Zamenio si mesta: napon čitaš na voltmetru, struju na ampermetru.','bad'); return; }
+  if(Math.abs(U-tg.U)>tU){ S.fails.U++; fld('iU','bad'); say(S.fails.U>=3?('Kazaljka voltmetra pokazuje '+(tg.U>U?'više':'manje')+' od tvoje vrednosti.'):'Očitavanje voltmetra nije tačno. Na lupi nađi kazaljku i pročitaj najbližu podelu od 0,05 V.','bad'); save(); return; }
+  fld('iU','ok');
+  if(I<1.5&&Math.abs(I*1000-tg.I)<=tI){ fld('iI','bad'); say('Polje traži miliampere (mA), a ti si upisao u amperima.','bad'); return; }
+  if(Math.abs(I-tg.I)>tI){ S.fails.I++; fld('iI','bad'); say(S.fails.I>=3?('Kazaljka ampermetra pokazuje '+(tg.I>I?'više':'manje')+' od tvoje vrednosti.'):'Očitavanje ampermetra nije tačno. Na lupi pročitaj najbližu podelu od 0,5 mA.','bad'); save(); return; }
+  S.rec.push({nu:Math.round(nu),U,I}); S.fails={U:0,I:0}; S.inp={nu:'',U:'',I:''}; invalidateProc(); saveNow();
+  toast('Zabeleženo: '+S.rec.length+' / 8.'); R.meas(); refreshChecks();
+  const m2=$('#recMsg'); if(m2){ m2.textContent='Prihvaćeno. Promeni frekvenciju i ponovi.'; m2.className='msg ok'; }
+}
+function showRaw(){
+  const box=$('#rawBox'); if(!box) return;
+  if(S.rec.length<2){ box.innerHTML='<p class="note">Za grafik su potrebna bar dva merenja.</p>'; return; }
+  box.innerHTML=`<h3 style="margin-top:14px">Sirovi grafik: struja u zavisnosti od frekvencije</h3><div class="gwrap"><canvas id="cvRaw" aria-label="Sirovi grafik struje u zavisnosti od frekvencije"></canvas></div><p class="note">Ovo je samo provera: tačke treba da leže na glatkoj krivoj. Ako neka „iskače", proveri je ili je obriši i izmeri ponovo.</p>`;
+  drawRaw('cvRaw');
+}
+function drawRaw(id){ const cv=document.getElementById(id); if(!cv) return; const p=S.rec.map(r=>({x:r.nu,y:r.I}));
+  plot(cv,{pts:p,xr:[0,niceMax(CFG.nuMax)],yr:[0,niceMax(Math.max(...p.map(q=>q.y))*1.1)],xl:'ν (Hz)',yl:'I (mA)'}); }
+
+/* ================= grafici (canvas) ================= */
+function setupCanvas(cv){ const par=cv.parentElement; const w=Math.max(260,par.clientWidth-12); const h=Math.round(clamp(w*0.66,240,430)); const d=window.devicePixelRatio||1;
+  cv.width=Math.round(w*d); cv.height=Math.round(h*d); cv.style.height=h+'px'; const g=cv.getContext('2d'); g.setTransform(d,0,0,d,0,0); return {g,w,h}; }
+function decFor(step){ return Math.max(0,-Math.floor(Math.log10(step)+1e-9)); }
+function plot(cv,o){
+  const {g,w,h}=setupCanvas(cv); const m={l:56,r:14,t:12,b:42};
+  const [X0,X1]=o.xr,[Y0,Y1]=o.yr; const W=w-m.l-m.r, H=h-m.t-m.b;
+  const px=x=>m.l+(x-X0)/(X1-X0)*W, py=y=>m.t+H-(y-Y0)/(Y1-Y0)*H;
+  cv._tf={px,py,ix:p=>X0+(p-m.l)/W*(X1-X0), iy:p=>Y0+(m.t+H-p)/H*(Y1-Y0), X0,X1,Y0,Y1};
+  g.fillStyle='#fff'; g.fillRect(0,0,w,h);
+  const sx=niceStep(X1-X0,6), sy=niceStep(Y1-Y0,6); const mant=s=>Math.round(s/Math.pow(10,Math.floor(Math.log10(s)+1e-9)));
+  const subx=mant(sx)===2?4:5, suby=mant(sy)===2?4:5;
+  g.lineWidth=1;
+  g.strokeStyle='#f0ebe2'; for(let x=X0;x<=X1+1e-9;x+=sx/subx){ g.beginPath(); g.moveTo(px(x)+.5,m.t); g.lineTo(px(x)+.5,m.t+H); g.stroke(); }
+  for(let y=Y0;y<=Y1+1e-9;y+=sy/suby){ g.beginPath(); g.moveTo(m.l,py(y)+.5); g.lineTo(m.l+W,py(y)+.5); g.stroke(); }
+  g.strokeStyle='#d8cfc0'; g.fillStyle='#4a443c'; g.font='12px system-ui,sans-serif'; g.textAlign='center'; g.textBaseline='top';
+  const dx=decFor(sx), dy=decFor(sy);
+  for(let x=X0;x<=X1+1e-9;x+=sx){ g.beginPath(); g.moveTo(px(x)+.5,m.t); g.lineTo(px(x)+.5,m.t+H); g.stroke(); g.fillText(fmt(x,dx),px(x),m.t+H+4); }
+  g.textAlign='right'; g.textBaseline='middle';
+  for(let y=Y0;y<=Y1+1e-9;y+=sy){ g.beginPath(); g.moveTo(m.l,py(y)+.5); g.lineTo(m.l+W,py(y)+.5); g.stroke(); g.fillText(fmt(y,dy),m.l-5,py(y)); }
+  g.strokeStyle='#2a2622'; g.lineWidth=1.4; g.beginPath(); g.moveTo(m.l,m.t); g.lineTo(m.l,m.t+H); g.lineTo(m.l+W,m.t+H); g.stroke();
+  g.fillStyle='#2a2622'; g.font='italic 13px "Times New Roman",serif'; g.textAlign='right'; g.textBaseline='bottom'; g.fillText(o.xl,m.l+W,h-2);
+  g.save(); g.translate(13,m.t); g.rotate(-Math.PI/2); g.textAlign='right'; g.textBaseline='top'; g.fillText(o.yl,0,0); g.restore();
+  g.save(); g.beginPath(); g.rect(m.l,m.t,W,H); g.clip();
+  const line=(k,b,col,dash,lw)=>{ g.strokeStyle=col; g.lineWidth=lw||2; g.setLineDash(dash||[]); g.beginPath(); g.moveTo(px(X0),py(k*X0+b)); g.lineTo(px(X1),py(k*X1+b)); g.stroke(); g.setLineDash([]); };
+  (o.lines||[]).forEach(L=>line(L.k,L.b,L.c,L.d,L.w));
+  if(o.ruler){ const r=o.ruler; g.strokeStyle='#7d6b55'; g.lineWidth=5; g.globalAlpha=.35; g.beginPath(); g.moveTo(px(r.x1),py(r.y1)); g.lineTo(px(r.x2),py(r.y2)); g.stroke(); g.globalAlpha=1; g.lineWidth=1.5; g.strokeStyle='#5a4a38'; g.beginPath(); g.moveTo(px(r.x1),py(r.y1)); g.lineTo(px(r.x2),py(r.y2)); g.stroke();
+    const kk=(r.y2-r.y1)/(r.x2-r.x1); (o.pts||[]).forEach(q=>{ const yl=r.y1+kk*(q.x-r.x1); g.strokeStyle='#b3362f'; g.lineWidth=2; g.beginPath(); g.moveTo(px(q.x),py(q.y)); g.lineTo(px(q.x),py(yl)); g.stroke(); }); }
+  if(o.tri){ const t=o.tri; g.fillStyle='rgba(240,190,40,.25)'; g.strokeStyle='#c28a00'; g.lineWidth=2; g.beginPath(); g.moveTo(px(t.x1),py(t.y1)); g.lineTo(px(t.x2),py(t.y1)); g.lineTo(px(t.x2),py(t.y2)); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle='#8a6200'; g.font='bold 13px system-ui'; g.textAlign='center'; g.textBaseline='top'; g.fillText('Δx',(px(t.x1)+px(t.x2))/2,py(t.y1)+3); g.textAlign='left'; g.textBaseline='middle'; g.fillText('Δy',px(t.x2)+5,(py(t.y1)+py(t.y2))/2); }
+  g.restore();
+  (o.proj||[]).forEach(p=>{ g.strokeStyle=p.c||'#8a8275'; g.lineWidth=1.2; g.setLineDash([4,4]); g.beginPath(); g.moveTo(px(p.x),py(p.y)); g.lineTo(px(p.x),py(Y0)); g.moveTo(px(p.x),py(p.y)); g.lineTo(px(X0),py(p.y)); g.stroke(); g.setLineDash([]); });
+  (o.pts||[]).forEach(q=>{ g.beginPath(); g.arc(px(q.x),py(q.y),q.sel?6:5,0,7); if(q.sel){ g.fillStyle='#2f6aae'; g.fill(); } else { g.fillStyle='#fff'; g.fill(); g.strokeStyle='#2f6aae'; g.lineWidth=2; g.stroke(); } });
+  if(o.tri){ const t=o.tri; [[t.x1,t.y1],[t.x2,t.y2]].forEach(([x,y])=>{ g.beginPath(); g.arc(px(x),py(y),4,0,7); g.fillStyle='#8a6200'; g.fill(); }); }
+  if(o.pin){ g.beginPath(); g.arc(px(0),py(0),5,0,7); g.fillStyle='#2a2622'; g.fill(); g.font='12px system-ui'; g.textAlign='left'; g.textBaseline='bottom'; g.fillText('prava zakačena u (0, 0)',px(0)+8,py(0)-6); }
+  if(o.cent){ g.beginPath(); g.arc(px(o.cent.x),py(o.cent.y),6,0,7); g.fillStyle='#2a2622'; g.fill(); g.font='12px system-ui'; g.textAlign='left'; g.textBaseline='bottom'; g.fillText('težište tačaka',px(o.cent.x)+8,py(o.cent.y)-6); }
+  (o.handles||[]).forEach(hh=>{ g.beginPath(); g.arc(px(hh.x),py(hh.y),10,0,7); g.fillStyle='rgba(255,255,255,.95)'; g.fill(); g.strokeStyle=hh.c||'#b8582a'; g.lineWidth=3.5; g.stroke(); });
+}
+const GR={};
+function bindGraph(id,spec){ const cv=document.getElementById(id); if(!cv) return; GR[id]=spec; spec.draw=()=>plot(cv,spec.opts()); spec.draw();
+  if(cv._bound) return; cv._bound=true; let drag=null;
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top}; };
+  cv.addEventListener('pointerdown',e=>{ const sp=GR[id]; if(!sp||!cv._tf) return; const p=pos(e), tf=cv._tf, o=sp.opts();
+    if(sp.onClick&&!(o.handles||[]).length){ sp.onClick(tf.ix(p.x),tf.iy(p.y),p,tf); return; }
+    let best=-1,bd=26; (o.handles||[]).forEach((hh,i)=>{ const d=Math.hypot(tf.px(hh.x)-p.x,tf.py(hh.y)-p.y); if(d<bd){bd=d;best=i;} });
+    if(best>=0){ drag={i:best}; } else if(sp.onLine&&o.lines&&o.lines[0]){ const L=o.lines[0]; const yl=tf.py(L.k*tf.ix(p.x)+L.b); if(Math.abs(yl-p.y)<14) drag={line:true,x:tf.ix(p.x),y:tf.iy(p.y)}; }
+    if(drag){ cv.setPointerCapture(e.pointerId); e.preventDefault(); } });
+  cv.addEventListener('pointermove',e=>{ if(!drag) return; const sp=GR[id], tf=cv._tf, p=pos(e); let x=clamp(tf.ix(p.x),tf.X0,tf.X1), y=clamp(tf.iy(p.y),tf.Y0,tf.Y1);
+    if(drag.line){ sp.onLine(x-drag.x,y-drag.y); drag.x=x; drag.y=y; } else sp.onDrag(drag.i,x,y); sp.draw(); e.preventDefault(); });
+  const end=()=>{ if(drag){ drag=null; const sp=GR[id]; if(sp.onEnd) sp.onEnd(); save(); } };
+  cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+}
+window.addEventListener('resize',()=>{ clearTimeout(window._rz); window._rz=setTimeout(()=>{ Object.keys(GR).forEach(k=>{ if(document.getElementById(k)) GR[k].draw(); }); if(document.getElementById('cvRaw')) drawRaw('cvRaw'); },150); });
+
+/* linija: L -> slobodna {x1,y1,x2,y2}; C -> zakačena {x,y} */
+function lineKB(l){ if(!l) return {k:0,b:0}; if(T.pinned) return {k:l.y/l.x,b:0}; const k=(l.y2-l.y1)/(l.x2-l.x1||1e-9); return {k,b:l.y1-k*l.x1}; }
+function initLine(f){ const rg=linRange(), p=pts(), bf=bestFit(p,T.pinned); const X1=rg.xr[1];
+  if(T.pinned){ const x=0.85*X1, k=bf.k*f; return {x, y:clamp(k*x,0,rg.yr[1])}; }
+  const x1=0.15*X1, x2=0.85*X1, k=bf.k*f, b=bf.b+0.08*rg.yr[1]; return {x1,y1:clamp(k*x1+b,0,rg.yr[1]),x2,y2:clamp(k*x2+b,0,rg.yr[1])}; }
+function lineHandles(l,c){ return T.pinned?[{x:l.x,y:l.y,c}]:[{x:l.x1,y:l.y1,c},{x:l.x2,y:l.y2,c}]; }
+function dragLine(l,i,x,y){ if(T.pinned){ if(x>0.05*linRange().xr[1]){ l.x=x; l.y=y; } return; } if(i===0){ if(x<l.x2-0.05*linRange().xr[1]){l.x1=x;l.y1=y;} } else { if(x>l.x1+0.05*linRange().xr[1]){l.x2=x;l.y2=y;} } }
+function quality(l){ const p=pts(); if(p.length<2) return 0; const kb=lineKB(l), bf=bestFit(p,T.pinned); const rm=f=>Math.sqrt(p.reduce((a,q)=>a+Math.pow(q.y-(f.k*q.x+f.b),2),0)/p.length);
+  const r1=rm(kb), r0=Math.max(rm(bf),1e-9*linRange().yr[1]+1e-12); const span=linRange().yr[1]; const ratio=(r1-r0)/(span*0.01)+1; return ratio; }
+function qualHTML(l,id){ const q=quality(l); const lvl=q<=1.6?2:q<=3.5?1:0; const txt=['prava još ne leži kroz tačke','dobro','odlično'][lvl]; const col=['#b3362f','#9a6a10','#2e7d4f'][lvl]; const w=[30,65,100][lvl];
+  return `<div class="qual" id="${id}"><span>Kako prava leži:</span><div class="bar"><span style="width:${w}%;background:${col}"></span></div><b style="color:${col}">${txt}</b></div>`; }
+
+/* ================= POGLED: Obrada I ================= */
+function needData(n){ return `<div class="card empty"><p>Za ovaj korak potrebno je bar ${n} zabeleženih merenja (sada ih ima ${S.rec.length}).</p><button class="btn primary" data-go="meas">Idi na merenje</button></div>`; }
+R.proc1=function(){
+  if(S.rec.length<4){ $('#v-proc1').innerHTML=`<h1 id="h-proc1" class="sr">Obrada I</h1>`+goalCard(2,'Računaš izvedene veličine i u radionici grafika učiš zašto se crta prava i šta je nagib.',checks2(),'oko 45 minuta')+needData(4); return; }
+  const L=LAB==='L';
+  const formulas= L? `${Q('Z')} = ${FR(Q('U'),Q('I'))} &nbsp;&nbsp; ${Q('Z')}² / 10³ = ${FR(Q('Z')+' · '+Q('Z'),'1000')} &nbsp;&nbsp; ${Q('ν')}² / 10³ = ${FR(Q('ν')+' · '+Q('ν'),'1000')}`
+     : `${Q('X')}<sub>C</sub> = ${FR(Q('U'),Q('I'))} &nbsp;&nbsp; ${FR('1',Q('ν'))} (u ms) = ${FR('1000',Q('ν'))}`;
+  const head=`<tr><th>#</th><th class="rawh">${Q('ν')} (Hz)</th><th class="rawh">${Q('U')} (V)</th><th class="rawh">${Q('I')} (mA)</th>${T.cols.map(c=>`<th>${c.head}</th>`).join('')}</tr>`;
+  const rows=S.rec.map((r,i)=>{ const row=S.tab[i]||{}; const ok=S.tabOk[i]||{}; return `<tr><td>${i+1}</td><td class="raw">${r.nu}</td><td class="raw">${fmt(r.U,2)}</td><td class="raw">${fmt(r.I,1)}</td>${T.cols.map(c=>`<td><input inputmode="decimal" data-tab="${i}" data-k="${c.key}" value="${esc(row[c.key]||'')}" class="${ok[c.key]===true?'ok':ok[c.key]===false?'bad':''}" aria-label="Red ${i+1}, ${c.key}"></td>`).join('')}</tr>`; }).join('');
+  const nOk=countTab();
+  const tot=S.rec.length*T.cols.length;
+  $('#v-proc1').innerHTML=`
+  <h1 id="h-proc1" class="sr">Obrada I</h1>
+  ${goalCard(2,'Iz svojih merenja računaš izvedene veličine, a u radionici grafika vidiš zašto se crta baš ova prava, šta je nagib i zašto je nagib bolji od jedne tačke.',checks2(),'oko 45 minuta · 35–45 min samostalnog rada (tabela ~15–20, radionica ~12, zadaci 3 i 4 ~12)')}
+  <div class="card"><h2>Korak 1 — Izvedene veličine</h2>
+   <div class="law"><div class="f">${formulas}</div></div>
+   ${L?why('Zašto baš '+Q('Z')+'² i '+Q('ν')+'² na osama?',`<p>Iz trougla otpora: ${Q('Z')}² = ${Q('R')}² + (2π·${Q('ν')}·${Q('L')})² = ${Q('R')}² + 4π²·${Q('L')}² · ${Q('ν')}². Ako na y-osu staviš ${Q('Z')}², a na x-osu ${Q('ν')}², ovo je jednačina prave ${Q('y')} = ${Q('k')}·${Q('x')} + ${Q('b')}: nagib je ${Q('k')} = 4π²·${Q('L')}², a odsečak ${Q('b')} = ${Q('R')}².</p><p>Da si crtao samo ${Q('Z')} u zavisnosti od ${Q('ν')}, dobio bi krivu (koren iz zbira), iz koje se ${Q('L')} ne čita jednim brojem.</p><p class="rule">Pravilo: na x-osu ide ono što stoji uz traženu konstantu — ovde ${Q('ν')}² stoji uz 4π²·${Q('L')}².</p>`,true)
+     :why('Zašto baš '+Q('X')+'<sub>C</sub> i 1/'+Q('ν')+' na osama?',`<p>${Q('X')}<sub>C</sub> = ${FR('1','2π·'+Q('C'))} · ${FR('1',Q('ν'))}. Ako na y-osu staviš ${Q('X')}<sub>C</sub>, a na x-osu 1/${Q('ν')}, ovo je prava kroz koordinatni početak, ${Q('y')} = ${Q('k')}·${Q('x')}, sa nagibom ${Q('k')} = ${FR('1','2π·'+Q('C'))}.</p><p>Da si crtao ${Q('X')}<sub>C</sub> u zavisnosti od ${Q('ν')}, dobio bi hiperbolu, koja se lenjirom ne može proveriti.</p><p class="rule">Pravilo: na x-osu ide ono što stoji uz traženu konstantu — ovde 1/${Q('ν')} stoji uz ${FR('1','2π·'+Q('C'))}.</p>`,true)}
+   <div class="row" style="margin:6px 0 8px"><span class="pill blue">plavo: tvoja merenja</span><span class="pill">tolerancija ±6 %</span><span class="pill ok" id="tabCnt">tačno ${nOk} od ${tot}</span></div>
+   <div class="tablewrap"><table class="dt">${head}${rows}</table></div>
+   <div class="row" style="margin-top:10px"><button class="btn primary" data-act="tabCheck">Proveri tabelu</button><button class="btn ghost" data-act="tabShow">Pokaži postupak za prvi red</button></div>
+   <div class="msg" id="tabMsg" aria-live="polite"></div><div id="tabShowBox"></div>
+   ${why(L?'Zašto se struja deli sa 1000, a kolone su u hiljadama?':'Zašto je 1/ν u milisekundama?',L?`<p>Ampermetar pokazuje miliampere, a ${Q('Z')} = ${FR(Q('U'),Q('I'))} daje ome samo kada je struja u amperima. Kvadrati frekvencije i impedanse su veliki brojevi (stotine hiljada), pa ih pišemo u hiljadama — tako je lakše crtati i čitati grafik. Lepa posledica: pošto su obe ose u hiljadama, hiljade se u nagibu skrate.</p>`:`<p>1/${Q('ν')} je trajanje jednog perioda. Za 100 Hz to je 0,01 s — mali broj sa mnogo nula. U milisekundama isti period je 10 ms, što je zgodnije za grafik. Moraš samo zapamtiti da je nagib tada u Ω/ms.</p>`)}</div>
+  <div class="card"><h2>Korak 2 — Radionica grafika</h2>
+   <div class="tabs3" role="tablist">${['Kriva ili prava','Šta je nagib','Jedna ili sve'].map((t,i)=>`<button role="tab" aria-selected="${S.ws.t===i}" class="${S.ws.t===i?'on':''} ${[S.ws.curveDone,S.ws.triOk.length>=2,Object.keys(S.ws.oneOk).length>=3][i]?'done':''}" data-act="wsTab" data-i="${i}">${i+1}. ${t}</button>`).join('')}</div>
+   <div id="wsBody"></div></div>
+  ${exSection('proc1')}
+  <div class="row"><button class="btn primary xl" data-act="fin" data-n="2">Završi 2. čas</button></div>`;
+  renderWS();
+};
+function countTab(){ let n=0; S.rec.forEach((r,i)=>T.cols.forEach(c=>{ if((S.tabOk[i]||{})[c.key]===true) n++; })); return n; }
+function checkTab(){
+  let first=null; S.rec.forEach((r,i)=>{ const row=S.tab[i]||{}; S.tabOk[i]=S.tabOk[i]||{};
+    T.cols.forEach(c=>{ const v=parseNum(row[c.key]); if(!isFinite(v)){ S.tabOk[i][c.key]=null; if(!first) first={i,c,v:NaN}; return; } const ok=near(v,expCol(c.key,r,row),0.06,0.0005); S.tabOk[i][c.key]=ok; if(!ok&&!first) first={i,c,v}; }); });
+  const n=countTab(), tot=S.rec.length*T.cols.length; S.tabAll=(n===tot);
+  $$('input[data-tab]').forEach(inp=>{ const st=(S.tabOk[+inp.dataset.tab]||{})[inp.dataset.k]; inp.className=st===true?'ok':st===false?'bad':''; });
+  $('#tabCnt').textContent=`tačno ${n} od ${tot}`; const m=$('#tabMsg');
+  if(S.tabAll){ m.textContent='Cela tabela je tačna.'; m.className='msg ok'; }
+  else if(first){ m.textContent=isFinite(first.v)?`Red ${first.i+1}: ${colHint(first.c.key,first.v,S.rec[first.i])}`:`Red ${first.i+1}: polje još nije popunjeno.`; m.className='msg bad'; }
+  save(); refreshChecks();
+}
+function showFirst(){ const r=S.rec[0]; if(!r) return; const L=LAB==='L';
+  const s= L? `<p>${Q('Z')} = ${FR(Q('U'),Q('I'))} = ${FR(fmt(r.U,2)+' V',fmt(r.I/1000,4)+' A')} = ?</p><p>${Q('Z')}² / 10³ = ${FR(Q('Z')+' · '+Q('Z'),'1000')} — uvrsti svoj ${Q('Z')} iz prve kolone, = ?</p><p>${Q('ν')}² / 10³ = ${FR(r.nu+' · '+r.nu,'1000')} = ?</p>`
+   : `<p>${Q('X')}<sub>C</sub> = ${FR(Q('U'),Q('I'))} = ${FR(fmt(r.U,2)+' V',fmt(r.I/1000,4)+' A')} = ?</p><p>1/${Q('ν')} (ms) = ${FR('1000',String(r.nu))} = ?</p>`;
+  $('#tabShowBox').innerHTML=`<div class="note"><b>Prvi red:</b>${s}<p>Struja se prvo pretvara u ampere (${fmt(r.I,1)} mA = ${fmt(r.I/1000,4)} A), jer je om = volt podeljen amperom.</p></div>`; }
+
+/* radionica */
+function renderWS(){
+  const b=$('#wsBody'); if(!b) return; const t=S.ws.t; const L=LAB==='L';
+  if(t===0){
+    b.innerHTML=`<p>Isti podaci, dva načina crtanja. Levo je ono što si direktno merio (struja u zavisnosti od frekvencije), desno je ${T.ylH} u zavisnosti od ${T.xlH}.</p>
+    <div class="g2"><div><h3>Sirovo: ${Q('I')} od ${Q('ν')}</h3><div class="gwrap"><canvas id="cvW0a" aria-label="Struja u zavisnosti od frekvencije"></canvas></div></div>
+    <div><h3>Linearizovano: ${T.ylH} od ${T.xlH}</h3><div class="gwrap"><canvas id="cvW0b" aria-label="Linearizovan grafik"></canvas></div></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn primary" data-act="ruler">${S.ws.ruler?'Skloni lenjir':'Postavi lenjir kroz prvu i poslednju tačku'}</button></div>
+    ${S.ws.ruler?`<p class="note">Crvene crtice pokazuju koliko je svaka tačka daleko od lenjira. Levo su tačke u sredini daleko od prave linije; desno leže uz lenjir.</p>`:''}
+    ${why('Zašto nam treba baš prava?',`<p>Prava je jedini oblik koji se proverava lenjirom: odmah se vidi da li tačke leže na njoj i koja tačka „beži". Kriva se lenjirom ne može proveriti, a iz nje se konstanta ne čita jednim brojem.</p><p>Kod prave je sve što tražimo sakupljeno u jedan broj — nagib. ${L?'Ovde nagib nosi '+Q('L')+'², a odsečak nosi '+Q('R')+'².':'Ovde nagib nosi 1/(2π·'+Q('C')+').'}</p>`,true)}`;
+    const p=S.rec.map(r=>({x:r.nu,y:r.I})); const pl=pts(); const rg=linRange();
+    const srt=a=>a.slice().sort((u,v)=>u.x-v.x);
+    const ru=a=>{ const s=srt(a); return S.ws.ruler?{x1:s[0].x,y1:s[0].y,x2:s[s.length-1].x,y2:s[s.length-1].y}:null; };
+    bindGraph('cvW0a',{opts:()=>({pts:p,xr:[0,niceMax(CFG.nuMax)],yr:[0,niceMax(Math.max(...p.map(q=>q.y))*1.1)],xl:'ν (Hz)',yl:'I (mA)',ruler:ru(p)})});
+    bindGraph('cvW0b',{opts:()=>({pts:pl,xr:rg.xr,yr:rg.yr,xl:T.xl,yl:T.yl,ruler:ru(pl)})});
+  }
+  if(t===1){
+    if(!S.ws.line) S.ws.line=initLine(0.7);
+    { const sp0=dataSpanX()/linRange().xr[1]; if((S.ws.tri.b-S.ws.tri.a)<0.6*sp0){ const g=triGen(); S.ws.tri.a=g.a; S.ws.tri.b=g.b; S.ws.tri.used=false; } }
+    b.innerHTML=`<p>Prevuci ${T.pinned?'ručku':'ručke'} da prava prođe što bolje kroz tačke${T.pinned?'':' (možeš povući i celu pravu)'}. Žuti trougao leži na tvojoj pravoj: sa mreže pročitaj njegove stranice Δx i Δy, pa izračunaj nagib.</p>
+     <div class="gwrap"><canvas id="cvW1" aria-label="Grafik sa pravom i trouglom"></canvas></div>${qualHTML(S.ws.line,'qW1')}
+     <div class="fgrid" style="margin-top:10px"><div><label class="f" for="wdx">Δx (${T.xl.replace(/^[^(]*/,'').replace(/[()]/g,'')})</label><input class="in" id="wdx" inputmode="decimal" placeholder="npr. 12,3" value="${esc(S.ws.triIn.dx)}"></div>
+     <div><label class="f" for="wdy">Δy (${T.yl.replace(/^[^(]*/,'').replace(/[()]/g,'')})</label><input class="in" id="wdy" inputmode="decimal" placeholder="npr. 4,56" value="${esc(S.ws.triIn.dy)}"></div>
+     <div><label class="f" for="wk">nagib = ${FR('Δy','Δx')} (${T.unitSlope})</label><input class="in" id="wk" inputmode="decimal" placeholder="npr. 0,123" value="${esc(S.ws.triIn.k)}"></div></div>
+     <div class="row" style="margin-top:8px"><button class="btn primary" data-act="triCheck">Proveri</button><button class="btn ghost" data-act="triNew">Promeni trougao</button></div>
+     <div class="msg" id="triMsg" aria-live="polite"></div>
+     <p>Tvoja uspešna čitanja: ${S.ws.triOk.length?S.ws.triOk.map((k,i)=>`<span class="pill ok">trougao ${i+1}: ${esc(k)}</span>`).join(' '):'<span class="pill">još nijedno</span>'}</p>
+     ${triWhy()}`;
+    const rg=linRange();
+    const tri=()=>{ const kb=lineKB(S.ws.line); const x1=S.ws.tri.a*rg.xr[1], x2=S.ws.tri.b*rg.xr[1]; return {x1,y1:kb.k*x1+kb.b,x2,y2:kb.k*x2+kb.b}; };
+    bindGraph('cvW1',{opts:()=>{ const kb=lineKB(S.ws.line); const tr=tri(); return {pts:pts(),xr:rg.xr,yr:rg.yr,xl:T.xl,yl:T.yl,lines:[{k:kb.k,b:kb.b,c:'#b8582a',w:2.4}],handles:lineHandles(S.ws.line,getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()),tri:tr,proj:[{x:tr.x1,y:tr.y1,c:'#c28a00'},{x:tr.x2,y:tr.y2,c:'#c28a00'}],pin:T.pinned}; },
+      onDrag:(i,x,y)=>dragLine(S.ws.line,i,x,y), onLine:T.pinned?null:(dx,dy)=>{ const l=S.ws.line; l.x1+=dx;l.x2+=dx;l.y1+=dy;l.y2+=dy; }, onEnd:()=>{ const q=$('#qW1'); if(q) q.outerHTML=qualHTML(S.ws.line,'qW1'); }});
+  }
+  if(t===2){
+    const p=pts();
+    b.innerHTML=`<p>Klikni na bar tri tačke (izabrane postaju pune). Za svaku izabranu tačku sam izračunaj ${Q(T.K)} <b>samo iz te jedne tačke</b>, formulom ispod.</p>
+     <div class="law"><div class="f">${L?`${Q('L')} = ${FR(SQ(Q('Z')+'² − '+Q('R')+'²'),'2π · '+Q('ν'))} &nbsp; (${Q('Z')} iz tabele u Ω, ${Q('R')} = ${S.pre.okR?'tvoj '+esc(S.pre.R)+' Ω':'otpor iz Pripreme'}; rezultat · 1000 = mH)`:`${Q('C')} = ${FR('1','2π · '+Q('ν')+' · '+Q('X')+'<sub>C</sub>')} &nbsp; (rezultat u F · 10⁶ = μF)`}</div></div>
+     ${L&&!S.pre.okR?'<p class="note">Za ovu formulu treba ti otpor žice R iz Pripreme. Vrati se tamo i izmeri ga.</p>':''}
+     <div class="gwrap"><canvas id="cvW2" aria-label="Izbor tačaka na grafiku"></canvas></div>
+     <div id="oneRows" style="margin-top:10px"></div>
+     <div id="oneSum"></div>
+     ${why('Zašto nagib kroz sve tačke, a ne jedna tačka?',`<p>Svako merenje ima svoju grešku čitanja. Ako ${Q(T.K)} računaš iz jedne tačke, cela greška te tačke ulazi u rezultat. Prava kroz sve tačke ide „između" njih: jedna tačka je malo iznad, druga malo ispod, i greške se delom poništavaju.</p><p>${L?`Ovde se vidi i nešto više: niske frekvencije daju najlošiji ${Q('L')}, jer je tamo ${Q('Z')} skoro jednako ${Q('R')}, pa se oduzimaju dva bliska broja — mala greška čitanja postaje velika greška razlike.`:`Ovde najviše greše tačke sa visokim frekvencijama: tamo je napon mali, pa je relativna greška čitanja voltmetra najveća. Tačke na niskim frekvencijama osetljivije su na struju koju uzima voltmetar.`}</p><p class="rule">Pravilo: konstantu uzmi iz nagiba, a pojedinačne tačke koristi samo za proveru.</p>`,true)}`;
+    const rg=linRange();
+    bindGraph('cvW2',{opts:()=>({pts:pts().map(q=>Object.assign(q,{sel:S.ws.sel.includes(q.i)})),xr:rg.xr,yr:rg.yr,xl:T.xl,yl:T.yl}),
+      onClick:(x,y,pp,tf)=>{ let best=-1,bd=24; pts().forEach(q=>{ const d=Math.hypot(tf.px(q.x)-pp.x,tf.py(q.y)-pp.y); if(d<bd){bd=d;best=q.i;} }); if(best<0) return;
+        const k=S.ws.sel.indexOf(best); if(k>=0) S.ws.sel.splice(k,1); else S.ws.sel.push(best); save(); GR.cvW2.draw(); renderOne(); }});
+    renderOne();
+  }
+}
+function renderOne(){ const box=$('#oneRows'); if(!box) return;
+  if(!S.ws.sel.length){ box.innerHTML='<p class="empty">Klikni na tačke na grafiku.</p>'; $('#oneSum').innerHTML=''; return; }
+  box.innerHTML=S.ws.sel.slice().sort((a,b)=>a-b).map(i=>{ const r=S.rec[i]; if(!r) return ''; const ok=S.ws.oneOk[i]; return `<div class="row" style="margin-bottom:6px"><span class="pill blue">tačka ${i+1}: ${r.nu} Hz</span><input class="in ${ok?'ok':''}" style="max-width:150px" inputmode="decimal" data-one="${i}" placeholder="${T.K} (${T.unitK})" value="${esc(S.ws.one[i]||'')}" aria-label="${T.K} iz tačke ${i+1}"><button class="btn sm" data-act="oneCheck" data-i="${i}">Proveri</button><span class="msg" id="oneMsg${i}"></span></div>`; }).join('');
+  renderOneSum(); }
+function renderOneSum(){ const box=$('#oneSum'); if(!box) return; const v=Object.keys(S.ws.oneOk).filter(k=>S.ws.oneOk[k]).map(k=>parseNum(S.ws.one[k])).filter(isFinite);
+  if(v.length<2){ box.innerHTML=''; return; } const mn=Math.min(...v), mx=Math.max(...v), sr=v.reduce((a,b)=>a+b,0)/v.length;
+  box.innerHTML=`<div class="readout">Tvoje vrednosti iz pojedinačnih tačaka: najmanja ${fmtS(mn,3)} ${T.unitK}, najveća ${fmtS(mx,3)} ${T.unitK} — razlika ${fmt(100*(mx-mn)/sr,1)} % od srednje vrednosti.</div>`; }
+function checkOne(i){ const r=S.rec[i]; const m=$('#oneMsg'+i); const v=parseNum(S.ws.one[i]); const ex=single(r);
+  if(!isFinite(ex)){ m.textContent='Prvo izmeri R u Pripremi.'; m.className='msg bad'; return; }
+  if(!isFinite(v)){ m.textContent='Upiši broj.'; m.className='msg bad'; return; }
+  if(near(v,ex,0.06)){ S.ws.oneOk[i]=true; m.textContent='Tačno.'; m.className='msg ok'; $(`input[data-one="${i}"]`).className='in ok'; }
+  else { S.ws.oneOk[i]=false; let h; if(LAB==='L'){ h= near(v,ex/1000,0.06)?'To je u henrijima — za mH pomnoži sa 1000.': near(v,1000*zOf(r)/(2*Math.PI*r.nu),0.06)?'Zaboravio si da oduzmeš R² pod korenom.':'Proveri: prvo Z² − R², pa koren, pa podeli sa 2π · ν.'; }
+    else { h= near(v,ex*1e-6,0.06)?'To je u faradima — za μF pomnoži sa 10⁶.': near(v,ex*2*Math.PI,0.06)?'Zaboravio si 2π u imeniocu.':'Proveri: pomnoži 2π · ν · X_C, pa podeli 1 tim brojem.'; }
+    m.textContent=h; m.className='msg bad'; $(`input[data-one="${i}"]`).className='in bad'; }
+  save(); renderOneSum(); refreshChecks(); const tb=$$('.tabs3 button')[2]; if(tb) tb.classList.toggle('done',Object.keys(S.ws.oneOk).filter(k=>S.ws.oneOk[k]).length>=3); }
+function triCheck(){ const m=$('#triMsg'); const say=(t,c)=>{m.textContent=t;m.className='msg '+c;}; const rg=linRange(); const kb=lineKB(S.ws.line);
+  const x1=S.ws.tri.a*rg.xr[1], x2=S.ws.tri.b*rg.xr[1]; const DX=x2-x1, DY=kb.k*DX;
+  const dx=parseNum(S.ws.triIn.dx), dy=parseNum(S.ws.triIn.dy), k=parseNum(S.ws.triIn.k);
+  if(quality(S.ws.line)>3.5){ say('Prvo namesti pravu da leži kroz tačke.','warn'); return; }
+  if(Math.abs(DX)<0.6*dataSpanX()){ say('Trougao je premali za pouzdano čitanje. Pritisni „Promeni trougao".','warn'); return; }
+  if(!isFinite(dx)||!isFinite(dy)||!isFinite(k)){ say('Upiši Δx, Δy i nagib.','bad'); return; }
+  const tx=Math.max(0.06*Math.abs(DX),0.025*rg.xr[1]), ty=Math.max(0.06*Math.abs(DY),0.025*rg.yr[1]);
+  if(Math.abs(dx-DX)>tx){ say('Δx nije dobro pročitan. Prati isprekidane linije od temena do x-ose i oduzmi.','bad'); return; }
+  if(Math.abs(dy-DY)>ty){ say('Δy nije dobro pročitan. Prati isprekidane linije od temena do y-ose i oduzmi.','bad'); return; }
+  if(near(k,dx/dy,0.06)){ say('Obrnuto si podelio: nagib je Δy podeljeno sa Δx.','bad'); return; }
+  if(!near(k,dy/dx,0.06)){ say('Nagib je Δy podeljeno sa Δx — proveri deljenje.','bad'); return; }
+  const prev=S.ws.triOk.length? S.ws.tri.k : null;
+  if(S.ws.triOk.length&&S.ws.tri.used){ say('Ovaj trougao si već uradio. Pritisni „Promeni trougao".','warn'); return; }
+  S.ws.triOk.push(fmtS(k,3)+' '+T.unitSlope); S.ws.tri.used=true; S.ws.tri.k=k; save();
+  const txt=S.ws.triOk.length>=2?'Tačno. Dva različita trougla — isti nagib.':'Tačno. Sada promeni trougao i ponovi.'; renderWS(); refreshChecks(); void prev;
+  const m2=$('#triMsg'); if(m2){ m2.textContent=txt; m2.className='msg ok'; } const tb=$$('.tabs3 button')[1]; if(tb) tb.classList.toggle('done',S.ws.triOk.length>=2); }
+function triNew(){ const g=triGen(); S.ws.tri={a:g.a,b:g.b,k:S.ws.tri.k,used:false}; S.ws.triIn={dx:'',dy:'',k:''}; save(); renderWS(); }
+
+/* ================= POGLED: Obrada II ================= */
+R.proc2=function(){
+  if(S.rec.length<4){ $('#v-proc2').innerHTML=`<h1 id="h-proc2" class="sr">Obrada II</h1>`+goalCard(3,'Postavljaš pravu, čitaš nagib i računaš konstantu sa nesigurnošću.',checks3(),'oko 45 minuta')+needData(4); return; }
+  const L=LAB==='L'; const P=S.p2; if(!P.line) P.line=initLine(0.72);
+  const rg=linRange(); const cen=centroid(pts());
+  if(!P.bmax){ const kb=lineKB(P.line); const X=0.92*rg.xr[1]; const kk=bestFit(pts(),T.pinned).k; const piv=T.pinned?{x:0,y:0}:cen; P.bmax={x:X,y:clamp(piv.y+kk*1.35*(X-piv.x),0,rg.yr[1])}; P.bmin={x:X,y:clamp(piv.y+kk*0.7*(X-piv.x),0,rg.yr[1])}; void kb; }
+  const slopeLbl=`(${T.unitSlope})`;
+  $('#v-proc2').innerHTML=`
+  <h1 id="h-proc2" class="sr">Obrada II</h1>
+  ${goalCard(3,'Postavljaš svoju pravu kroz tačke, čitaš nagib, računaš '+Q(T.K)+', određuješ nesigurnost graničnim pravama i zapisuješ konačan rezultat.',checks3(),'oko 45 minuta · 35–45 min samostalnog rada (prava i nagib ~10, granične prave ~8, zadaci 5 i 6 ~10, rezultat i zaključak ~12)')}
+  <div class="card"><h2>Korak 1 — Moja prava i nagib</h2>
+   <p>${L?'Prava ima dve ručke; povuci ih (ili celu pravu) dok ne prođe što bolje kroz tačke. Trougao ima temena u ručkama.':'Prava je zakačena u (0, 0) i ima jednu ručku. Povuci je dok ne prođe što bolje kroz tačke.'} Sa mreže pročitaj Δx i Δy trougla i izračunaj nagib.</p>
+   <div class="gwrap"><canvas id="cvP1" aria-label="Moja prava kroz tačke"></canvas></div>${qualHTML(P.line,'qP1')}
+   <div class="fgrid" style="margin-top:10px">
+    <div><label class="f" for="p2dx">Δx</label><input class="in" id="p2dx" inputmode="decimal" placeholder="npr. 12,3" value="${esc(P.inp.dx)}"></div>
+    <div><label class="f" for="p2dy">Δy</label><input class="in" id="p2dy" inputmode="decimal" placeholder="npr. 4,56" value="${esc(P.inp.dy)}"></div>
+    <div><label class="f" for="p2k">nagib ${Q('k')} ${slopeLbl}</label><input class="in ${P.okK?'ok':''}" id="p2k" inputmode="decimal" placeholder="npr. 0,123" value="${esc(P.inp.k)}"></div>
+    ${L?`<div><label class="f" for="p2b">odsečak ${Q('b')} na y-osi (10³ Ω²)</label><input class="in ${P.okB?'ok':''}" id="p2b" inputmode="decimal" placeholder="npr. 1,2" value="${esc(P.inp.b)}"></div>`:''}</div>
+   <div class="row" style="margin-top:8px"><button class="btn primary" data-act="p2k">Proveri</button></div><div class="msg" id="p2kMsg" aria-live="polite"></div>
+   ${triWhy()}
+   ${L?why('Zašto prava ne mora da prođe kroz nulu?',`<p>Kada ${Q('ν')} → 0, induktivni otpor nestaje i zavojnica je samo žica: ${Q('Z')} → ${Q('R')}, pa ${Q('Z')}² → ${Q('R')}². Zato prava seče y-osu iznad nule, otprilike u ${Q('R')}². ${S.pre.okR?`Tvoj ${Q('R')} iz Pripreme daje ${Q('R')}² ≈ ${fmtS(Math.pow(studR(),2)/1000,2)} (u 10³ Ω²) — uporedi sa svojim odsečkom.`:''}</p><p>Odsečak je mali u odnosu na opseg ose, pa ga je teško tačno pročitati, a voltmetar koji uzima malo struje pomera ga naviše. Zato ${Q('R')} ne računamo iz odsečka, nego samo proveravamo da je pozitivan i razumne veličine.</p><p class="rule">Pravilo: da li prava mora kroz nulu odlučuje fizika vežbe, a ne navika. Ovde ne mora — kod kondenzatora mora.</p>`,true)
+    :why('Zašto prava mora da prođe kroz nulu?',`<p>Kada frekvencija raste bez granice, 1/${Q('ν')} → 0, a ploče kondenzatora ne stignu ni malo da se napune pre nego što se smer struje obrne. Kondenzator tada ne pruža nikakav otpor: ${Q('X')}<sub>C</sub> → 0. Tačka (0, 0) zato pripada pravoj — ona je fizički sigurna, sigurnija od bilo kog merenja.</p><p>U ${Q('X')}<sub>C</sub> = ${FR(Q('U'),Q('I'))} nema drugih otpora: voltmetar meri napon samo na kondenzatoru, pa ni otpor žica ni generatora ne ulazi u količnik.</p><p class="rule">Pravilo: da li prava mora kroz nulu odlučuje fizika vežbe. Ovde mora — kod zavojnice ne mora, jer tamo postoji otpor žice.</p>`,true)}</div>
+  <div class="card"><h2>Korak 2 — ${T.K} iz nagiba</h2>
+   <div class="law"><div class="f">${L?`${Q('k')} = 4π² · ${Q('L')}² &nbsp; ⟹ &nbsp; ${Q('L')} = ${FR(SQ(Q('k')),'2π')}`:`${Q('k')} = ${FR('1','2π · '+Q('C'))} &nbsp; ⟹ &nbsp; ${Q('C')} = ${FR('1','2π · '+Q('k'))}, &nbsp; ${Q('k')} u Ω/s`}</div></div>
+   <div class="row"><div style="flex:1;min-width:160px"><label class="f" for="p2c">${Q(T.K)} (${T.unitK})</label><input class="in ${P.okC?'ok':''}" id="p2c" inputmode="decimal" placeholder="npr. 12,3" value="${esc(P.cIn)}"></div><button class="btn primary" data-act="p2c">Proveri</button></div>
+   <div class="msg" id="p2cMsg" aria-live="polite"></div>
+   ${L?why('Odakle koren i 2π?',`<p>${Q('X')}<sub>L</sub> = ${Q('ω')}·${Q('L')} = 2π·${Q('ν')}·${Q('L')}. Kad se kvadrira, i 2π i ${Q('L')} se kvadriraju: (2π·${Q('L')})² = 4π²·${Q('L')}². Nagib zato nosi kvadrat — iz njega se vadi koren, a koren iz 4π² je 2π.</p><p>Jedinica to potvrđuje: nagib je u H², koren daje H, a za mH se množi sa 1000.</p>`,true)
+    :why('Zašto nagib ima jedinicu Ω/ms i kako iz nje dobijaš farade?',`<p>Na y-osi su omi, na x-osi milisekunde, pa je nagib u Ω/ms. Formula ${Q('C')} = 1/(2π·${Q('k')}) daje farade samo ako je ${Q('k')} u Ω/s — zato nagib najpre pomnožiš sa 1000.</p><p>Provera jedinice: 1/(Ω/s) = s/Ω, a sekunda podeljena omom je farad (jer je ${Q('R')}·${Q('C')} vreme). Na kraju farade pretvoriš u mikrofarade: 1 F = 10⁶ μF.</p>`,true)}</div>
+  <div class="card"><h2>Korak 3 — Granične prave i nesigurnost</h2>
+   <p>Crvena prava treba da bude <b>najstrmija</b>, a plava <b>najblaža</b> koja još prolazi kroz oblast tačaka. Obe prolaze kroz ${T.pinned?'koordinatni početak':'težište tačaka'}. Svaka ima jednu ručku. Pročitaj koordinate i izračunaj nagib svake.</p>
+   <div class="gwrap"><canvas id="cvP3" aria-label="Granične prave"></canvas></div>
+   <div class="fgrid" style="margin-top:10px">
+    <div><label class="f" for="p2max">nagib crvene ${Q('k')}<sub>max</sub> ${slopeLbl}</label><input class="in ${P.okMax?'ok':''}" id="p2max" inputmode="decimal" placeholder="npr. 0,13" value="${esc(P.maxIn)}"></div>
+    <div><label class="f" for="p2min">nagib plave ${Q('k')}<sub>min</sub> ${slopeLbl}</label><input class="in ${P.okMin?'ok':''}" id="p2min" inputmode="decimal" placeholder="npr. 0,11" value="${esc(P.minIn)}"></div>
+    <div><label class="f" for="p2dk">Δ${Q('k')} = ${FR(Q('k')+'<sub>max</sub> − '+Q('k')+'<sub>min</sub>','2')}</label><input class="in ${P.okDk?'ok':''}" id="p2dk" inputmode="decimal" placeholder="npr. 0,01" value="${esc(P.dkIn)}"></div>
+    <div><label class="f" for="p2dc">Δ${Q(T.K)} (${T.unitK}) = ${L?Q('L')+' · '+FR('Δ'+Q('k'),'2 · '+Q('k')):Q('C')+' · '+FR('Δ'+Q('k'),Q('k'))}</label><input class="in ${P.okDc?'ok':''}" id="p2dc" inputmode="decimal" placeholder="npr. 1,2" value="${esc(P.dcIn)}"></div></div>
+   <div class="row" style="margin-top:8px"><button class="btn primary" data-act="p2b">Proveri</button></div><div class="msg" id="p2bMsg" aria-live="polite"></div>
+   ${why('Zašto nesigurnost i zašto baš granične prave?',`<p>Tačke ne leže savršeno na pravoj, pa kroz njih može da prođe više „poštenih" pravih. Najstrmija i najblaža od njih omeđuju sve što merenje dopušta. Polovina razlike njihovih nagiba je mera koliko je tvoj nagib nesiguran.</p><p>${L?`Pošto je ${Q('L')} koren iz nagiba, relativna nesigurnost od ${Q('L')} je <b>upola manja</b> od relativne nesigurnosti nagiba — zato dvojka u imeniocu.`:`Pošto je ${Q('C')} obrnuto srazmerno nagibu, relativna nesigurnost od ${Q('C')} jednaka je relativnoj nesigurnosti nagiba.`}</p><p class="rule">Pravilo: relativna nesigurnost stepena se množi izložiocem — kod korena sa ½, kod recipročne vrednosti sa 1.</p>`,true)}</div>
+  <div class="card"><h2>Korak 4 — Konačan rezultat</h2>
+   <p>Zapiši rezultat u obliku ${Q(T.K)} = (vrednost ± nesigurnost) ${T.unitK}. Nesigurnost zaokruži na jednu ili dve značajne cifre, a vrednost na isto decimalno mesto.</p>
+   <div class="fgrid"><div><label class="f" for="fv">${Q(T.K)} (${T.unitK})</label><input class="in ${P.okFin?'ok':''}" id="fv" inputmode="decimal" placeholder="npr. 12,3" value="${esc(P.fv)}"></div>
+    <div><label class="f" for="fd">± Δ${Q(T.K)} (${T.unitK})</label><input class="in ${P.okFin?'ok':''}" id="fd" inputmode="decimal" placeholder="npr. 0,4" value="${esc(P.fd)}"></div>
+    <div><label class="f" for="fr">relativna nesigurnost (%)</label><input class="in ${P.okFin?'ok':''}" id="fr" inputmode="decimal" placeholder="npr. 3" value="${esc(P.fr)}"></div></div>
+   <div class="row" style="margin-top:8px"><button class="btn primary" data-act="fin4">Proveri rezultat</button></div><div class="msg" id="finMsg" aria-live="polite"></div><div id="refBox">${P.okFin?refHTML():''}</div></div>
+  ${exSection('proc2')}
+  <div class="row"><button class="btn primary xl" data-go="concl">Dalje: zaključak →</button></div>`;
+  const acc=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
+  bindGraph('cvP1',{opts:()=>{ const kb=lineKB(P.line); const h=lineHandles(P.line,acc); const a=T.pinned?{x:0,y:0}:h[0], b=T.pinned?h[0]:h[1];
+     return {pts:pts(),xr:rg.xr,yr:rg.yr,xl:T.xl,yl:T.yl,lines:[{k:kb.k,b:kb.b,c:acc,w:2.4}],handles:h,tri:{x1:a.x,y1:a.y,x2:b.x,y2:b.y},proj:[{x:a.x,y:a.y,c:'#c28a00'},{x:b.x,y:b.y,c:'#c28a00'}],pin:T.pinned}; },
+    onDrag:(i,x,y)=>dragLine(P.line,i,x,y), onLine:T.pinned?null:(dx,dy)=>{ const l=P.line; l.x1+=dx;l.x2+=dx;l.y1+=dy;l.y2+=dy; }, onEnd:()=>{ const q=$('#qP1'); if(q) q.outerHTML=qualHTML(P.line,'qP1'); }});
+  const piv=T.pinned?{x:0,y:0}:cen;
+  const bk=hh=>(hh.y-piv.y)/(hh.x-piv.x);
+  bindGraph('cvP3',{opts:()=>({pts:pts(),xr:rg.xr,yr:rg.yr,xl:T.xl,yl:T.yl,lines:[{k:bk(P.bmax),b:piv.y-bk(P.bmax)*piv.x,c:'#b3362f',d:[8,6],w:2.2},{k:bk(P.bmin),b:piv.y-bk(P.bmin)*piv.x,c:'#2f6aae',d:[8,6],w:2.2}],
+     handles:[{x:P.bmax.x,y:P.bmax.y,c:'#b3362f'},{x:P.bmin.x,y:P.bmin.y,c:'#2f6aae'}],proj:[{x:P.bmax.x,y:P.bmax.y,c:'#b3362f'},{x:P.bmin.x,y:P.bmin.y,c:'#2f6aae'}].concat(T.pinned?[]:[{x:cen.x,y:cen.y,c:'#2a2622'}]),pin:T.pinned,cent:T.pinned?null:cen}),
+    onDrag:(i,x,y)=>{ if(Math.abs(x-piv.x)<0.12*rg.xr[1]) return; const t=i===0?P.bmax:P.bmin; t.x=x; t.y=y; }});
+};
+function p2kCheck(){ const P=S.p2, m=$('#p2kMsg'); const say=(t,c)=>{m.textContent=t;m.className='msg '+c;}; const rg=linRange(); const kb=lineKB(P.line); const h=lineHandles(P.line);
+  const a=T.pinned?{x:0,y:0}:h[0], b=T.pinned?h[0]:h[1]; const DX=b.x-a.x, DY=b.y-a.y;
+  const dx=parseNum(P.inp.dx), dy=parseNum(P.inp.dy), k=parseNum(P.inp.k);
+  if(quality(P.line)>3.5){ say('Prava još ne leži kroz tačke — prvo je namesti.','warn'); return; }
+  if(Math.abs(DX)<0.6*dataSpanX()){ say('Trougao je premali: razmakni temena (ručke prave) tako da vodoravna stranica obuhvata bar 60 % raspona tvojih tačaka.','warn'); return; }
+  if(!isFinite(dx)||!isFinite(dy)||!isFinite(k)){ say('Upiši Δx, Δy i nagib.','bad'); return; }
+  const tx=Math.max(0.06*Math.abs(DX),0.025*rg.xr[1]), ty=Math.max(0.06*Math.abs(DY),0.025*rg.yr[1]);
+  if(Math.abs(dx-DX)>tx){ say('Δx nije dobro pročitan. Prati isprekidane linije od temena trougla do x-ose.','bad'); return; }
+  if(Math.abs(dy-DY)>ty){ say('Δy nije dobro pročitan. Prati isprekidane linije od temena trougla do y-ose.','bad'); return; }
+  if(near(k,dx/dy,0.06)){ say('Obrnuto si podelio: nagib je Δy podeljeno sa Δx.','bad'); return; }
+  const bf=bestFit(pts(),T.pinned);
+  if(!(near(k,dy/dx,0.06)&&(near(k,kb.k,0.08)||near(k,bf.k,0.06)))){ say('Nagib je Δy podeljeno sa Δx — proveri deljenje.','bad'); P.okK=false; $('#p2k').className='in bad'; save(); return; }
+  P.okK=true; P.k=k; P.kIn=P.inp.k; $('#p2k').className='in ok';
+  if(LAB==='L'){ const bb=parseNum(P.inp.b); if(!isFinite(bb)){ say('Nagib je tačan. Upiši još odsečak — gde prava seče y-osu.','warn'); save(); refreshChecks(); return; }
+    if(Math.abs(bb-kb.b)>Math.max(0.035*rg.yr[1],0.1*Math.abs(kb.b))){ P.okB=false; $('#p2b').className='in bad'; say('Odsečak čitaš tamo gde tvoja prava seče y-osu (pri ν² = 0).','bad'); save(); return; }
+    P.okB=true; $('#p2b').className='in ok'; say(bb>0?'Tačno. Odsečak je pozitivan — to je trag otpora žice R.':'Prihvaćeno, ali odsečak bi fizički trebalo da bude pozitivan (R²). Pogledaj blok „Zašto".','ok'); }
+  else say('Tačno.','ok');
+  save(); refreshChecks(); }
+function p2cCheck(){ const P=S.p2, m=$('#p2cMsg'); const say=(t,c)=>{m.textContent=t;m.className='msg '+c;};
+  if(!P.okK){ say('Prvo prihvati nagib u koraku 1.','warn'); return; }
+  const v=parseNum(P.cIn); if(!isFinite(v)){ say('Upiši broj.','bad'); return; }
+  const ex=kToC(P.k);
+  if(near(v,ex,0.06)){ P.okC=true; P.c=v; $('#p2c').className='in ok'; say('Tačno.','ok'); }
+  else { P.okC=false; $('#p2c').className='in bad'; say(cTrap(v,P.k),'bad'); }
+  save(); refreshChecks(); }
+function p2bCheck(){ const P=S.p2, m=$('#p2bMsg'); const say=(t,c)=>{m.textContent=t;m.className='msg '+c;};
+  const piv=T.pinned?{x:0,y:0}:centroid(pts()); const bk=hh=>(hh.y-piv.y)/(hh.x-piv.x); const KM=bk(P.bmax), Km=bk(P.bmin); const kl=lineKB(P.line).k;
+  if(!(KM>kl&&Km<kl)){ say('Crvena prava mora biti strmija od tvoje prave, a plava blaža.','warn'); return; }
+  const pp=pts(); const outside=pp.filter(q=>{ const y1=KM*(q.x-piv.x)+piv.y, y2=Km*(q.x-piv.x)+piv.y; return q.y>Math.max(y1,y2)*1.02+0.01*linRange().yr[1]||q.y<Math.min(y1,y2)*0.98-0.01*linRange().yr[1]; }).length;
+  if(KM>kl*1.6||Km<kl*0.4){ say('Granične prave su previše razmaknute — treba da budu najstrmija i najblaža koje još prolaze kroz oblast tačaka.','warn'); return; }
+  const a=parseNum(P.maxIn), b=parseNum(P.minIn);
+  if(!isFinite(a)||!isFinite(b)){ say('Upiši nagibe obe prave.','bad'); return; }
+  P.okMax=near(a,KM,0.08); P.okMin=near(b,Km,0.08); $('#p2max').className='in '+(P.okMax?'ok':'bad'); $('#p2min').className='in '+(P.okMin?'ok':'bad');
+  if(!P.okMax){ say('Nagib crvene prave nije dobro pročitan. Δy i Δx čitaj od '+(T.pinned?'koordinatnog početka':'težišta')+' do ručke.','bad'); save(); return; }
+  if(!P.okMin){ say('Nagib plave prave nije dobro pročitan. Δy i Δx čitaj od '+(T.pinned?'koordinatnog početka':'težišta')+' do ručke.','bad'); save(); return; }
+  const dk=parseNum(P.dkIn); if(!isFinite(dk)){ say('Nagibi su tačni. Izračunaj Δk.','warn'); save(); return; }
+  if(near(dk,a-b,0.06)){ P.okDk=false; $('#p2dk').className='in bad'; say('Razliku nagiba još podeli sa 2.','bad'); save(); return; }
+  if(!near(dk,(a-b)/2,0.06)){ P.okDk=false; $('#p2dk').className='in bad'; say('Δk je polovina razlike najvećeg i najmanjeg nagiba.','bad'); save(); return; }
+  P.okDk=true; P.dk=dk; $('#p2dk').className='in ok';
+  if(!P.okC){ say('Δk je tačno. Za ΔK prvo izračunaj '+T.K+' u koraku 2.','warn'); save(); return; }
+  const dc=parseNum(P.dcIn); if(!isFinite(dc)){ say('Δk je tačno. Izračunaj još Δ'+T.K+'.','warn'); save(); return; }
+  const ex=dC(P.c,P.k,dk); const alt=Math.abs(kToC(a)-kToC(b))/2;
+  if(near(dc,ex,0.12)||near(dc,alt,0.12)){ P.okDc=true; P.dc=dc; $('#p2dc').className='in ok'; say(outside>1?'Prihvaćeno. Primeti da neke tačke leže van graničnih pravih — možda je neko merenje grubo pogrešno.':'Tačno.','ok'); }
+  else { P.okDc=false; $('#p2dc').className='in bad'; say(LAB==='L'&&near(dc,P.c*dk/P.k,0.12)?'Kod korena relativna nesigurnost se deli sa 2 — zaboravio si dvojku.':near(dc,dk,0.12)?'Upisao si Δk, a ne Δ'+T.K+'. Pomnoži '+T.K+' relativnom nesigurnošću.':'Proveri formulu: Δ'+T.K+' = '+(LAB==='L'?'L · Δk / (2 · k)':'C · Δk / k')+', sa tvojim brojevima.','bad'); }
+  save(); refreshChecks(); }
+function finCheck(){ const P=S.p2, m=$('#finMsg'); const say=(t,c)=>{m.textContent=t;m.className='msg '+c;};
+  if(!P.okC||!P.okDc){ say('Prvo završi korake 2 i 3.','warn'); return; }
+  const v=parseNum(P.fv), d=parseNum(P.fd), r=parseNum(P.fr);
+  if(!isFinite(v)||!isFinite(d)||!isFinite(r)){ say('Popuni sva tri polja.','bad'); return; }
+  if(!near(v,P.c,0.08)){ say('Vrednost treba da bude tvoje '+T.K+' iz koraka 2, zaokruženo.','bad'); return; }
+  const mag=Math.pow(10,Math.floor(Math.log10(Math.abs(P.dc)||1)));
+  if(!near(d,P.dc,0.12,0.5*mag)){ say('Nesigurnost treba da bude tvoje Δ'+T.K+' iz koraka 3, zaokruženo.','bad'); return; }
+  if(!near(r,100*d/v,0.12,0.3)){ say(near(r,d/v,0.12)?'To je razlomak, a ne procenat — pomnoži sa 100.':'Relativna nesigurnost je Δ podeljeno vrednošću, puta 100 %.','bad'); return; }
+  const dd=decFor(mag*1.0001)+((d/mag)<2.5?1:0); void dd;
+  P.okFin=true; $$('#fv,#fd,#fr').forEach(e=>e.className='in ok'); say('Rezultat je prihvaćen.','ok'); $('#refBox').innerHTML=refHTML(); save(); refreshChecks(); }
+function refHTML(){ const ref=refK(), v=parseNum(S.p2.fv), d=parseNum(S.p2.fd); const dev=100*(v-ref)/ref; const ov=Math.abs(v-ref)<=d+0.005*ref;
+  return `<div class="note" style="margin-top:10px"><b>Očekivana vrednost.</b> ${LAB==='L'?'Zavojnica je izmerena':'Kondenzator je izmeren'} RLC-mostom (preciznim instrumentom): ${Q(T.K)} = ${fmt(ref,LAB==='L'?1:2)} ${T.unitK} (± 0,5 %).<br>Odstupanje i preklapanje intervala izračunaj sam u Zadatku 6 ispod.</div>`; }
+
+/* ================= POGLED: Zaključak ================= */
+R.concl=function(){
+  const P=S.p2; const L=LAB==='L'; const ref=refK();
+  const v=parseNum(P.fv), d=parseNum(P.fd);
+  const sum=`<div class="sumgrid">
+   <div><small>Aparatura</small>${CFG.apps[S.app].name} (${CFG.apps[S.app].sub})</div>
+   <div><small>${L?'Otpor žice R (jednosmerno)':'Otpor voltmetra R<sub>V</sub>'}</small>${S.pre.okR?esc(S.pre.R)+' Ω':'—'}</div>
+   <div><small>Broj merenja</small>${S.rec.length}</div>
+   <div><small>Nagib k</small>${P.okK?esc(P.kIn)+' '+T.unitSlope:'—'}</div>
+   <div><small>${T.K} iz nagiba</small>${P.okC?esc(P.cIn)+' '+T.unitK:'—'}</div>
+   <div><small>Konačan rezultat</small>${P.okFin?`<b>${Q(T.K)} = (${esc(P.fv)} ± ${esc(P.fd)}) ${T.unitK}</b>, ${esc(P.fr)} %`:'—'}</div></div>`;
+  let cmp='';
+  if(P.okFin){ const dev=100*(v-ref)/ref; const ov=Math.abs(v-ref)<=d+0.005*ref;
+    let sys;
+    if(L){ sys=`Tvoj rezultat je ${dev<0?'manji':'veći'} od očekivanog. Glavni sistematski uzrok je voltmetar: on je vezan paralelno zavojnici i uzima malu struju, a ampermetar je meri zajedno sa strujom zavojnice. Izmerena struja je zato malo veća, ${Q('Z')} = ${FR(Q('U'),Q('I'))} malo manje, a nagib i ${Q('L')} malo manji. Efekat raste sa impedansom zavojnice: što je ${Q('Z')} bliže unutrašnjem otporu voltmetra, to je veći. ${dev>0?'Kod tebe je rezultat ipak veći — tu preovlađuju slučajne greške čitanja i položaj prave.':''}`; }
+    else { const Rv=studR(); const lo=S.rec.reduce((a,r)=>r.nu<a.nu?r:a,S.rec[0]); sys=`Tvoj rezultat je ${dev>0?'veći':'manji'} od očekivanog. Glavni sistematski uzrok je voltmetar, čiji si otpor izmerio u Pripremi${isFinite(Rv)?` (oko ${esc(S.pre.R)} Ω)`:''}. Kroz njega teče deo struje, pa ampermetar pokazuje više nego što prolazi kroz kondenzator. Zato je ${Q('X')}<sub>C</sub> izmeren malo manji, najviše na niskim frekvencijama — tvoja najniža frekvencija (${lo.nu} Hz) dala je ${Q('X')}<sub>C</sub> ≈ ${fmt(zOf(lo),0)} Ω, što nije zanemarljivo prema otporu voltmetra. Manji ${Q('X')}<sub>C</sub> znači manji nagib, a manji nagib — veće ${Q('C')}. ${dev<0?'Kod tebe je rezultat ipak manji — tu preovlađuju slučajne greške čitanja i položaj prave.':''}`; }
+    cmp=`<div class="card"><h2>Poređenje sa očekivanom vrednošću</h2>
+     <p>Očekivano (RLC-most): ${Q(T.K)} = ${fmt(ref,L?1:2)} ${T.unitK}. Tvoje: ${Q(T.K)} = (${esc(P.fv)} ± ${esc(P.fd)}) ${T.unitK}.</p>
+     ${exDone('x6')?`<p>Odstupanje: <b>${fmt(dev,1)} %</b>. Tvoj interval ${ov?'<b>obuhvata</b> očekivanu vrednost — rezultati se slažu.':'<b>ne obuhvata</b> očekivanu vrednost — razlika je veća od tvoje procenjene nesigurnosti.'}</p>
+     <p>${sys}</p>`:`<p class="note">Odstupanje i preklapanje intervala izračunaj sam u Obradi II (Zadatak 6), pa se vrati ovamo da ih objasniš.</p>`}
+     ${why('Zašto se rezultat slaže i ako nije isti broj?',`<p>Svako merenje daje interval, a ne tačku: „${Q(T.K)} je negde između ${esc(P.fv)} − ${esc(P.fd)} i ${esc(P.fv)} + ${esc(P.fd)}". Dva rezultata se slažu ako im se intervali preklapaju — tada razlika može biti posledica samo slučajnih grešaka.</p><p>Ako se intervali ne preklapaju, to ne znači da je zakon pogrešan. Najčešće znači da postoji sistematska greška koja sve tačke pomera na istu stranu — a nju granične prave ne vide, jer one mere samo rasipanje tačaka oko prave.</p>`,true)}</div>`; }
+  else cmp=`<div class="card note">Poređenje sa očekivanom vrednošću pojaviće se kada u Obradi II rezultat bude prihvaćen.</div>`;
+  $('#v-concl').innerHTML=`
+  <h1 id="h-concl" class="sr">Zaključak</h1>
+  <div class="card"><h2>Rezime</h2>${sum}</div>
+  ${cmp}
+  <div class="card"><h2>Tvoj zaključak</h2><p>Napiši 3–5 rečenica. Pomeni: koliko si dobio za ${Q(T.K)} i sa kojom nesigurnošću; da li se slaže sa očekivanom vrednošću; da li su tačke ležale na pravoj (da li ${L?'zavisnost Z² od ν² važi':'X<sub>C</sub> zaista opada kao 1/ν'}); i koji je glavni izvor greške i u kom smeru pomera rezultat.</p>
+   <label class="f" for="concl">Zaključak</label><textarea class="in" id="concl" placeholder="Piši svojim rečima…">${esc(S.concl)}</textarea>
+   <div class="row" style="margin-top:8px"><button class="btn primary" data-act="saveConcl">Sačuvaj zaključak</button><button class="btn danger" data-act="wipe">Obriši sve podatke</button></div><div class="msg" id="conclMsg" aria-live="polite">${S.conclOk?'Zaključak je sačuvan.':''}</div>
+   <button class="btn ghost" data-act="fin" data-n="3" style="margin-top:8px">Završi 3. čas</button></div>
+  ${fileCard()}
+  <div class="card"><h2>Gde ovo dalje vodi</h2>${L?`<ul><li><b>Zvučničke skretnice</b>: zavojnica propušta niske tonove ka basovskom zvučniku, a visoke zadržava — upravo zato što ${Q('X')}<sub>L</sub> raste sa frekvencijom.</li><li><b>Prigušnice</b> u fluorescentnim svetiljkama i u napajanjima ograničavaju struju bez grejanja.</li><li><b>Oscilatorna kola</b> (radio, metal-detektor): ${Q('L')} zajedno sa ${Q('C')} određuje rezonantnu frekvenciju, ${Q('ν')}<sub>0</sub> = ${FR('1','2π·'+SQ(Q('L')+'·'+Q('C')))}.</li><li><b>Indukcione ploče</b> i bežični punjači rade sa zavojnicama na visokim frekvencijama.</li></ul>`:`<ul><li><b>Zvučničke skretnice</b>: kondenzator propušta visoke tonove ka visokotoncu, a niske zadržava — jer ${Q('X')}<sub>C</sub> opada sa frekvencijom.</li><li><b>Sprezanje u pojačavačima</b>: kondenzator propušta naizmenični signal, a zaustavlja jednosmernu komponentu.</li><li><b>Kompenzacija reaktivne snage</b>: kondenzatorske baterije u fabrikama poništavaju zaostajanje struje koje unose motori.</li><li><b>Dodirni ekrani</b> i senzori vlage mere promenu kapacitivnosti — istim principom kao ova vežba.</li></ul>`}</div>`;
+};
+
+/* ================= dodatni zadaci (C1), kartica „Zašto radimo", trougao, fajl ================= */
+const EXDEP=['x2','x3','x4','x5','x6'];
+function EXs(id){ if(!S.ex||typeof S.ex!=='object') S.ex={}; return S.ex[id]||(S.ex[id]={in:{},ok:{},f:{},done:false,msg:'',cls:''}); }
+const exDone=id=>!!(S.ex&&S.ex[id]&&S.ex[id].done);
+const exVal=(id,k)=>parseNum(EXs(id).in[k]);
+const byNu=()=>S.rec.map((r,i)=>i).sort((a,b)=>S.rec[a].nu-S.rec[b].nu);
+const byX=()=>S.rec.map((r,i)=>i).sort((a,b)=>lin(S.rec[a]).x-lin(S.rec[b]).x);
+const midIdx=()=>{ const ni=byNu(); return ni[Math.floor((ni.length-1)/2)]; };
+const rows3=()=>{ const ni=byNu(), n=ni.length; return n>=4?[ni[1],ni[Math.max(2,Math.floor((n-1)/2))],ni[n-1]]:[]; };
+const sgn=(d,dec)=>(d>1e-9?'+':d<-1e-9?'−':'')+fmt(Math.abs(d),dec);
+const ZS=()=> LAB==='L'?Q('Z'):Q('X')+'<sub>C</sub>';
+function setLupa2(el,M,n){ if(!el) return; if(el._last!=null&&Math.abs(n.v-el._last)<M.div*0.004&&el.firstChild) return; el._last=n.v; el.innerHTML=lupaSVG(M,Math.max(0,n.v)); }
+function tkLupa(M,id,w){ return lupaBox(M,id).replace('<div id="'+id+'">','<div id="'+id+'" data-tk="'+w+'">'); }
+
+/* očitavanje sa instrumenta: true / false(string poruka) / null (prazno) */
+function readCheck(id,key,val,truth,M){
+  const e=EXs(id); const nm=M===MV?'voltmetra':'ampermetra';
+  if(!isFinite(val)){ e.ok[key]=null; return null; }
+  const tol=M.div*1.2;
+  if(M===MV&&val>50&&Math.abs(val/1000-truth)<=tol){ e.ok[key]=false; return 'Napon se upisuje u voltima, ne u milivoltima.'; }
+  if(M===MA&&val<1.5&&Math.abs(val*1000-truth)<=tol){ e.ok[key]=false; return 'Polje traži miliampere (mA), a ti si upisao u amperima.'; }
+  if(Math.abs(val-truth)>tol){ e.f[key]=(e.f[key]||0)+1; e.ok[key]=false;
+    return e.f[key]>=3? ('Kazaljka '+nm+' pokazuje '+(truth>val?'više':'manje')+' od tvoje vrednosti.') : ('Očitavanje '+nm+' nije tačno. Podesi generator na zadatu frekvenciju, na lupi nađi kazaljku i pročitaj najbližu podelu od '+fmt(M.div,M.div<0.1?2:1)+' '+M.unit+'.'); }
+  e.ok[key]=true; return true; }
+
+function tasks(){
+  const L=LAB==='L', n=S.rec.length; const few=n<4?'Zadatak se otvara kada imaš bar 4 zabeležena merenja.':null;
+  const ph=(s)=>s||'npr. 12,3';
+  const list=[];
+  /* ---- Čas 1 ---- */
+  list.push({id:'x1',n:1,view:'meas',inst:true,
+    title:L?'Dvostruka frekvencija: koliko poraste Z?':'Dvostruka frekvencija: šta se desi sa '+'X<sub>C</sub>?',
+    why:L?`Do sada si frekvencije birao sam. Ovde proveravaš zakon na dve frekvencije koje se razlikuju tačno dvostruko. Da zavojnica nema otpor žice, impedansa bi se udvostručila; odnos koji ti dobiješ pokazuje koliko je ${Q('R')} važan. To je ideja zbog koje kasnije crtaš ${Q('Z')}² u zavisnosti od ${Q('ν')}².`
+      :`Formula kaže da je ${Q('X')}<sub>C</sub> obrnuto srazmeran frekvenciji. Najjednostavnija provera je da frekvenciju udvostručiš i vidiš šta se desi sa otporom — tako formulu ne primaš na reč, nego je proveravaš sopstvenim očitavanjima.`,
+    how:`Za svaku frekvenciju pritisni dugme „Podesi generator", sačekaj da kazaljke miruju i na lupama pročitaj ${Q('U')} i ${Q('I')}. Zatim izračunaj ${ZS()} = ${Q('U')} : ${Q('I')} (struju pretvori u ampere), a na kraju odnos ${ZS()}(400 Hz) : ${ZS()}(200 Hz).`,
+    groups:[
+     {label:'Frekvencija 200 Hz',nu:200,fields:[{k:'Ua',lab:Q('U')+' (V)',ph:'npr. 1,20'},{k:'Ia',lab:Q('I')+' (mA)',ph:'npr. 12,5'},{k:'Za',lab:ZS()+' (Ω)',ph:'npr. 123,4'}]},
+     {label:'Frekvencija 400 Hz',nu:400,fields:[{k:'Ub',lab:Q('U')+' (V)',ph:'npr. 1,20'},{k:'Ib',lab:Q('I')+' (mA)',ph:'npr. 12,5'},{k:'Zb',lab:ZS()+' (Ω)',ph:'npr. 123,4'}]},
+     {label:'Odnos',fields:[{k:'rho',lab:ZS()+'(400 Hz) : '+ZS()+'(200 Hz)',ph:'npr. 1,23'}]}]});
+  const mi=n>=4?midIdx():0, r2=n>=4?S.rec[mi]:null;
+  list.push({id:'x2',n:2,view:'meas',inst:true,avail:()=>few,
+    title:'Ponovljeno čitanje iste tačke',
+    why:`Ponovljeno merenje pokazuje koliko možeš da veruješ sopstvenom čitanju. Ako dva čitanja iste kazaljke ne daju isti broj, razlika je greška čitanja, a ne fizike. Bez toga ne možeš da proceniš nesigurnost veličina ${Q('U')} i ${Q('I')}.`,
+    how:`Aplikacija bira jedno tvoje merenje iz sredine niza. Podesi generator na njegovu frekvenciju, ponovo pročitaj ${Q('U')} i ${Q('I')} i upiši. Zatim ti pokazuje razliku između tvog prvog i ponovljenog čitanja, sa znakom.`,
+    groups:[{label:r2?'Tvoje merenje br. '+(mi+1)+' (ν = '+r2.nu+' Hz)':'Tvoje merenje',nu:r2?r2.nu:0,fields:[{k:'U2',lab:Q('U')+' (V), ponovo',ph:'npr. 1,20'},{k:'I2',lab:Q('I')+' (mA), ponovo',ph:'npr. 12,5'}]}]});
+  /* ---- Čas 2 ---- */
+  const rr=rows3();
+  const g3=rr.map((idx,j)=>({label:['Niska','Srednja','Najviša'][j]+' frekvencija: merenje br. '+(idx+1)+' (ν = '+S.rec[idx].nu+' Hz)',fields:L?[{k:'a'+j,lab:'Z² − R²/1000 (10³ Ω²)',ph:'npr. 12,34'},{k:'q'+j,lab:'q = (Z² − R²) : ν² (Ω²/Hz²)',ph:'npr. 0,123'}]:[{k:'p'+j,lab:'p = X<sub>C</sub> · ν : 1000',ph:'npr. 12,3'}]}));
+  g3.push({label:'Rasipanje',fields:[{k:'sp',lab:'(najveće − najmanje) : srednje · 100 (%)',ph:'npr. 3,5'}]});
+  list.push({id:'x3',n:3,view:'proc1',avail:()=>few||(L&&!S.pre.okR?'Za ovaj račun treba ti R iz Pripreme. Vrati se tamo i izmeri ga.':null),
+    title:L?'Predvidi pa proveri: da li je q stalno?':'Provera pretpostavke: da li je X<sub>C</sub> · ν stalno?',
+    why:L?`Ceo račun na 3. času počiva na dve pretpostavke: ${Q('R')} ne zavisi od frekvencije i ${Q('X')}<sub>L</sub> = 2π·${Q('ν')}·${Q('L')}. Ako su obe tačne, veličina ${Q('q')} = (${Q('Z')}² − ${Q('R')}²) : ${Q('ν')}² mora biti ista na niskoj, srednjoj i visokoj frekvenciji. Proveri to na tri tačke iz svoje tabele, pre nego što na pretpostavku osloniš nagib.`
+      :`Zakon kaže ${Q('X')}<sub>C</sub> = 1/(2π·${Q('ν')}·${Q('C')}), pa proizvod ${Q('X')}<sub>C</sub>·${Q('ν')} mora biti isti na svakoj frekvenciji. Proveri to na tri tačke iz svoje tabele — tako proveravaš da li se kondenzator ponaša po zakonu pre nego što na to osloniš nagib.`,
+    how:L?`Aplikacija bira tri tvoja merenja: nisku (drugu od dna), srednju i najvišu frekvenciju. Za svaku uzmi ${Q('Z')}² iz svoje tabele (10³ Ω²), oduzmi ${Q('R')}²:1000 (${Q('R')} je iz Pripreme), pa razliku podeli sa ${Q('ν')}² iz tabele (10³ Hz²). Na kraju izračunaj rasipanje te tri vrednosti.`
+      :`Aplikacija bira tri tvoja merenja: nisku (drugu od dna), srednju i najvišu frekvenciju. Za svaku uzmi ${Q('X')}<sub>C</sub> iz svoje tabele (Ω) i pomnoži ga frekvencijom ${Q('ν')} (Hz), pa podeli sa 1000. Na kraju izračunaj rasipanje te tri vrednosti.`,
+    groups:g3});
+  const ia=n>=4?byX()[0]:0, ib=n>=4?byX()[n-1]:0;
+  const xl=L?Q('ν')+'² (10³ Hz²)':'1/'+Q('ν')+' (ms)', yl=L?Q('Z')+'² (10³ Ω²)':Q('X')+'<sub>C</sub> (Ω)';
+  list.push({id:'x4',n:4,view:'proc1',avail:()=>few,
+    title:'Nagib iz dve tačke tvoje tabele',
+    why:`Dve tačke određuju pravu, pa nagib možeš da izračuneš samo iz njih: nagib = Δy : Δx. To je isti postupak kao trougao na grafiku, samo sa brojevima iz tabele. Videćeš da takav nagib zavisi od izbora tačaka, a svaka tačka nosi grešku čitanja — zato se u radionici traži prava koja prolazi između svih tačaka.`,
+    how:`Aplikacija bira tvoju prvu i poslednju tačku po x-osi (merenja br. ${n>=4?(ia+1)+' i '+(ib+1):'—'}). Iz tabele prepiši x i y za obe, pa izračunaj Δx = x<sub>2</sub> − x<sub>1</sub>, Δy = y<sub>2</sub> − y<sub>1</sub> i nagib.`,
+    groups:[{label:'Prva tačka',fields:[{k:'x1',lab:'x<sub>1</sub> = '+xl,ph:'npr. 1,23'},{k:'y1',lab:'y<sub>1</sub> = '+yl,ph:'npr. 4,56'}]},
+      {label:'Poslednja tačka',fields:[{k:'x2',lab:'x<sub>2</sub> = '+xl,ph:'npr. 1,23'},{k:'y2',lab:'y<sub>2</sub> = '+yl,ph:'npr. 4,56'}]},
+      {label:'Račun',fields:[{k:'dx',lab:'Δx',ph:'npr. 12,3'},{k:'dy',lab:'Δy',ph:'npr. 4,56'},{k:'k',lab:'nagib = Δy : Δx ('+T.unitSlope+')',ph:'npr. 0,123'}]}]});
+  /* ---- Čas 3 ---- */
+  const lo=n>=4?byNu()[0]:0, hi=n>=4?byNu()[n-1]:0;
+  list.push({id:'x5',n:5,view:'proc2',avail:()=>few||(!L&&!S.pre.okR?'Za ovaj račun treba ti otpor voltmetra iz Pripreme. Vrati se tamo i izmeri ga.':null),
+    title:'Koliko struje uzima voltmetar?',
+    why:`Voltmetar nije savršen: kroz njega teče deo struje koju meri ampermetar. To je sistematska greška — pomera ceo rezultat na istu stranu, a granične prave je ne vide. Ovde je procenjuješ iz svojih podataka, da u zaključku možeš da objasniš smer odstupanja.`,
+    how:`${L?'Na voltmetru piše: unutrašnji otpor '+Q('R')+'<sub>V</sub> = 2,0 kΩ.':'Za '+Q('R')+'<sub>V</sub> uzmi otpor koji si izmerio u Pripremi.'} Za najnižu (merenje br. ${n>=4?lo+1:'—'}) i najvišu frekvenciju (merenje br. ${n>=4?hi+1:'—'}) izračunaj struju kroz voltmetar ${Q('I')}<sub>V</sub> = ${Q('U')} : ${Q('R')}<sub>V</sub> (u mA), pa njen udeo u izmerenoj struji ${Q('I')} (u %).`,
+    groups:[{label:'Najniža frekvencija',fields:[{k:'iv0',lab:Q('I')+'<sub>V</sub> (mA)',ph:'npr. 1,23'},{k:'sh0',lab:'udeo u '+Q('I')+' (%)',ph:'npr. 4,5'}]},
+      {label:'Najviša frekvencija',fields:[{k:'iv1',lab:Q('I')+'<sub>V</sub> (mA)',ph:'npr. 1,23'},{k:'sh1',lab:'udeo u '+Q('I')+' (%)',ph:'npr. 4,5'}]}]});
+  list.push({id:'x6',n:6,view:'proc2',avail:()=>S.p2.okFin?null:'Zadatak se otvara posle prihvaćenog konačnog rezultata (Korak 4).',
+    title:'Poređenje sa očekivanom vrednošću',
+    why:`Rezultat nema smisla bez poređenja sa pouzdanom vrednošću. Odstupanje (sa znakom) i preklapanje intervala govore da li se tvoje merenje slaže sa referentnim, ili ti nešto sistematski pomera rezultat.`,
+    how:`Očekivana vrednost je prikazana u Koraku 4. Izračunaj odstupanje = (tvoje − očekivano) : očekivano · 100 %, sa znakom, i odluči da li se tvoj interval (vrednost ± Δ) i interval referentne vrednosti (± 0,5 %) preklapaju.`,
+    groups:[{label:'Odstupanje',fields:[{k:'dev',lab:'odstupanje (%), sa znakom',ph:'npr. −2,5'},{k:'ov',lab:'intervali se preklapaju? (da / ne)',ph:'da ili ne'}]}]});
+  return list;
+}
+const exKeys=t=>t.groups.flatMap(g=>g.fields.map(f=>f.k));
+function exCard(t){
+  const e=EXs(t.id); const lock=t.avail?t.avail():null; const keys=exKeys(t); const okN=keys.filter(k=>e.ok[k]===true).length;
+  let h=`<div class="card extask" id="ex-${t.id}"><h2>Zadatak ${t.n} · ${t.title}</h2><div class="banner exwhy"><span><b>Zašto ovo radimo:</b> ${t.why}</span></div><p>${t.how}</p>`;
+  if(lock){ return h+`<p class="note">${lock}</p></div>`; }
+  if(t.inst) h+=`<div class="lupas">${tkLupa(MV,'tkV_'+t.id,'V')}${tkLupa(MA,'tkA_'+t.id,'A')}</div>`;
+  t.groups.forEach(g=>{ h+=`<div class="exg"><div class="row gl"><b>${g.label}</b>${g.nu?`<button class="btn blue sm" data-act="exGen" data-nu="${g.nu}">Podesi generator: ${g.nu} Hz</button>${S.gen&&S.nu===g.nu?'<span class="pill ok">generator podešen</span>':''}`:''}</div><div class="fgrid">`+
+    g.fields.map(f=>{ const s=e.ok[f.k]; return `<div><label class="f" for="in-${t.id}-${f.k}">${f.lab}</label><input class="in ${s===true?'ok':s===false?'bad':''}" id="in-${t.id}-${f.k}" inputmode="${f.k==='ov'?'text':'decimal'}" data-ex="${t.id}" data-k="${f.k}" placeholder="${f.ph}" value="${esc(e.in[f.k]||'')}"></div>`; }).join('')+`</div></div>`; });
+  h+=`<div class="row" style="margin-top:10px"><button class="btn primary" data-act="exCheck" data-id="${t.id}">Proveri</button><span class="pill ${e.done?'ok':''}" id="exc-${t.id}">tačno ${okN} od ${keys.length}</span></div><div class="msg ${e.cls||''}" id="exm-${t.id}" aria-live="polite">${esc(e.msg||'')}</div></div>`;
+  return h; }
+const exSection=view=>tasks().filter(t=>t.view===view).map(exCard).join('');
+function exPaint(id){ const t=tasks().find(x=>x.id===id); if(!t) return; const e=EXs(id);
+  $$(`input[data-ex="${id}"]`).forEach(inp=>{ const s=e.ok[inp.dataset.k]; inp.className='in '+(s===true?'ok':s===false?'bad':''); });
+  const keys=exKeys(t), c=$('#exc-'+id); if(c){ c.textContent='tačno '+keys.filter(k=>e.ok[k]===true).length+' od '+keys.length; c.className='pill '+(e.done?'ok':''); }
+  const m=$('#exm-'+id); if(m){ m.textContent=e.msg||''; m.className='msg '+(e.cls||''); } }
+function exFinish(id,first,okMsg){ const e=EXs(id); const t=tasks().find(x=>x.id===id); const all=exKeys(t).every(k=>e.ok[k]===true); e.done=all;
+  if(all){ e.msg=okMsg; e.cls='ok'; } else if(first){ e.msg=first; e.cls='bad'; } else { e.msg='Popuni sva polja.'; e.cls='warn'; } }
+function exRun(id){ const t=tasks().find(x=>x.id===id); if(!t||(t.avail&&t.avail())) return; CH[id](); save(); exPaint(id); refreshChecks(); }
+
+const CH={};
+CH.x1=function(){ const id='x1',e=EXs(id); let first=null; const bad=m=>{ if(!first) first=m; }; const Z={}, ZT={};
+  [['a',200],['b',400]].forEach(([g,nu])=>{ const tg=phys(nu,S.app), pre='ν = '+nu+' Hz: ';
+    const u=exVal(id,'U'+g), i=exVal(id,'I'+g), z=exVal(id,'Z'+g);
+    let r=readCheck(id,'U'+g,u,tg.U,MV); if(typeof r==='string') bad(pre+r);
+    r=readCheck(id,'I'+g,i,tg.I,MA); if(typeof r==='string') bad(pre+r);
+    const zt=tg.U/(tg.I/1000), zc=(isFinite(u)&&isFinite(i)&&i>0)?u/(i/1000):zt; ZT[g]=zt;
+    if(!isFinite(z)) e.ok['Z'+g]=null; else if(near(z,zt,0.06)||near(z,zc,0.06)){ e.ok['Z'+g]=true; Z[g]=z; } else { e.ok['Z'+g]=false; bad(pre+colHint('z',z,{U:tg.U,I:tg.I,nu})); } });
+  const rho=exVal(id,'rho');
+  if(!isFinite(rho)) e.ok.rho=null; else { const za=Z.a||ZT.a, zb=Z.b||ZT.b;
+    if(near(rho,zb/za,0.06)||near(rho,ZT.b/ZT.a,0.06)) e.ok.rho=true; else { e.ok.rho=false; bad(near(rho,za/zb,0.06)?'Obrnuto si podelio: u brojilac ide vrednost na većoj frekvenciji.':'Odnos je vrednost na 400 Hz podeljena vrednošću na 200 Hz.'); } }
+  exFinish(id,first,LAB==='L'?'Tačno. Z je porasla manje nego što se frekvencija povećala, jer se uz induktivni otpor pojavljuje i R, koji ne zavisi od frekvencije. Zato Z nije srazmerno ν, nego je Z² = R² + (ω·L)².':'Tačno. Kad se frekvencija udvostruči, kapacitivni otpor se prepolovi — X_C je obrnuto srazmeran frekvenciji.'); };
+CH.x2=function(){ const id='x2',e=EXs(id); let first=null; const r=S.rec[midIdx()]; const tg=phys(r.nu,S.app); const pre='ν = '+r.nu+' Hz: ';
+  const u=exVal(id,'U2'), i=exVal(id,'I2');
+  let a=readCheck(id,'U2',u,tg.U,MV); if(typeof a==='string') first=first||pre+a;
+  a=readCheck(id,'I2',i,tg.I,MA); if(typeof a==='string') first=first||pre+a;
+  let okMsg='';
+  if(e.ok.U2===true&&e.ok.I2===true){ const dU=r.U-u, dI=r.I-i; const fine=Math.abs(dU)<=MV.div*1.01&&Math.abs(dI)<=MA.div*1.01;
+    okMsg='Prvo čitanje − ponovljeno: ΔU = '+sgn(dU,2)+' V, ΔI = '+sgn(dI,1)+' mA. '+(fine?'Razlika je najviše jedna podela instrumenta — čitaš pouzdano.':'Razlika je veća od jedne podele: jedno od dva čitanja je loše zaokruženo. Pogledaj lupu još jednom.'); }
+  exFinish(id,first,okMsg); };
+CH.x3=function(){ const id='x3',e=EXs(id); let first=null; const bad=m=>{ if(!first) first=m; }; const L=LAB==='L'; const R2=L?Math.pow(studR(),2)/1000:0; const qs=[];
+  rows3().forEach((idx,j)=>{ const r=S.rec[idx], z=zOf(r), nu2=r.nu*r.nu/1000, row=S.tab[idx]||{}; const pre='Red '+(j+1)+': ';
+    if(L){ const aT=z*z/1000-R2, a=exVal(id,'a'+j), q=exVal(id,'q'+j), tz=parseNum(row.z2), aC=isFinite(tz)?tz-R2:aT;
+      if(!isFinite(a)) e.ok['a'+j]=null; else if(near(a,aT,0.06,0.003)||near(a,aC,0.06,0.003)) e.ok['a'+j]=true; else { e.ok['a'+j]=false; bad(pre+(near(a,z*z/1000,0.06,0.003)?'zaboravio si da oduzmeš R²/1000 (R je iz Pripreme).':'uzmi Z² iz svoje tabele (10³ Ω²) i oduzmi R²/1000, gde je R iz Pripreme.')); }
+      const qT=aT/nu2, qC=isFinite(a)?a/nu2:qT;
+      if(!isFinite(q)) e.ok['q'+j]=null; else if(near(q,qT,0.06,0.0005)||near(q,qC,0.06,0.0005)){ e.ok['q'+j]=true; qs.push(q); } else { e.ok['q'+j]=false; bad(pre+(near(q,isFinite(a)?a:aT,0.06,0.0005)?'podeli još sa ν² iz tabele (10³ Hz²).':'q je razlika Z² − R²/1000 podeljena sa ν² iz tabele; obe veličine su u hiljadama.')); }
+    } else { const tz=parseNum(row.z), pT=z*r.nu/1000, pC=isFinite(tz)?tz*r.nu/1000:pT, p=exVal(id,'p'+j);
+      if(!isFinite(p)) e.ok['p'+j]=null; else if(near(p,pT,0.06,0.01)||near(p,pC,0.06,0.01)){ e.ok['p'+j]=true; qs.push(p); } else { e.ok['p'+j]=false; bad(pre+(near(p,z*r.nu,0.06)?'podeli još sa 1000.':near(p,z/r.nu,0.06,0.001)?'X_C se množi frekvencijom, ne deli.':'p = X_C · ν : 1000, sa ν u hercima i X_C iz tabele (Ω).')); } } });
+  const sp=exVal(id,'sp');
+  if(!isFinite(sp)) e.ok.sp=null; else if(qs.length<3){ e.ok.sp=null; bad('Prvo popuni i proveri sva tri reda.'); } else { const mx=Math.max(...qs), mn=Math.min(...qs), sr=qs.reduce((a,b)=>a+b,0)/3, ex=100*(mx-mn)/sr;
+    if(near(sp,ex,0.2,1.0)) e.ok.sp=true; else { e.ok.sp=false; bad(near(sp,ex/100,0.2,0.005)?'To je razlomak; pomnoži sa 100 za procenat.':'Rasipanje = (najveća − najmanja vrednost) : srednja vrednost · 100 %.'); } }
+  { const spv=exVal(id,'sp'); const sps=fmt(isFinite(spv)?spv:0,1);
+    const good=isFinite(spv)&&spv<=10;
+    exFinish(id,first,L?(good?'Tačno. Tri tačke iz različitih delova opsega daju skoro istu vrednost (tvoje rasipanje: '+sps+' %). To je provera modela: ako je R stalan i X_L = ω·L, veličina (Z² − R²) : ν² ne sme da zavisi od frekvencije.':'Tačno je izračunato, ali je rasipanje veliko ('+sps+' %). Na niskim frekvencijama je Z² skoro jednako R², pa se oduzimaju dva bliska broja i mala greška čitanja postaje velika greška razlike. Zato niske frekvencije najviše kvare L, a nagib kroz sve tačke je pouzdaniji.'):(good?'Tačno. Proizvod X_C · ν je skoro isti na svim frekvencijama (tvoje rasipanje: '+sps+' %), baš kako zakon traži.':'Tačno je izračunato, ali je rasipanje veliko ('+sps+' %). Na jednoj od frekvencija čitanje ili sistematska greška voltmetra jače utiče nego na ostalima — razmisli na kojoj i zašto; nagib kroz sve tačke to delom poravnava.')); } };
+CH.x4=function(){ const id='x4',e=EXs(id); let first=null; const bad=m=>{ if(!first) first=m; }; const xs=byX(), ia=xs[0], ib=xs[xs.length-1], A=lin(S.rec[ia]), B=lin(S.rec[ib]); const L=LAB==='L';
+  const hint='prepiši iz svoje tabele: x je '+(L?'ν² (10³ Hz²)':'1/ν (ms)')+', y je '+(L?'Z² (10³ Ω²)':'X_C (Ω)')+'.';
+  [['x1',A.x],['y1',A.y],['x2',B.x],['y2',B.y]].forEach(([k,t])=>{ const v=exVal(id,k); if(!isFinite(v)) e.ok[k]=null; else if(near(v,t,0.06,0.0005)) e.ok[k]=true; else { e.ok[k]=false; bad('Polje '+k.replace(/(\d)/,'$1')+': '+hint); } });
+  const x1=exVal(id,'x1'),x2=exVal(id,'x2'),y1=exVal(id,'y1'),y2=exVal(id,'y2');
+  const dxT=B.x-A.x, dyT=B.y-A.y, dxC=(isFinite(x1)&&isFinite(x2))?x2-x1:dxT, dyC=(isFinite(y1)&&isFinite(y2))?y2-y1:dyT;
+  const dx=exVal(id,'dx'), dy=exVal(id,'dy'), k=exVal(id,'k');
+  if(!isFinite(dx)) e.ok.dx=null; else if(near(dx,dxT,0.06,0.0005)||near(dx,dxC,0.06,0.0005)) e.ok.dx=true; else { e.ok.dx=false; bad(near(dx,-dxC,0.06,0.0005)?'Δx = x₂ − x₁: od veće vrednosti oduzmi manju.':'Δx je razlika x vrednosti dve tačke.'); }
+  if(!isFinite(dy)) e.ok.dy=null; else if(near(dy,dyT,0.06,0.0005)||near(dy,dyC,0.06,0.0005)) e.ok.dy=true; else { e.ok.dy=false; bad(near(dy,-dyC,0.06,0.0005)?'Δy = y₂ − y₁: od veće vrednosti oduzmi manju.':'Δy je razlika y vrednosti dve tačke.'); }
+  const kT=dyT/dxT, kC=(isFinite(dx)&&isFinite(dy)&&dx!==0)?dy/dx:kT;
+  if(!isFinite(k)) e.ok.k=null; else if(near(k,kT,0.06,1e-6)||near(k,kC,0.06,1e-6)) e.ok.k=true; else { e.ok.k=false; bad(near(k,dx/dy,0.06)?'Obrnuto si podelio: nagib je Δy podeljeno sa Δx.':'Nagib je Δy podeljeno sa Δx — proveri deljenje.'); }
+  exFinish(id,first,'Tačno. To je nagib prave kroz tvoje dve krajnje tačke. Pošto svaka tačka nosi grešku čitanja, taj nagib zavisi od izbora tačaka — zato u radionici tražiš pravu koja prolazi između svih tačaka.'); };
+CH.x5=function(){ const id='x5',e=EXs(id); let first=null; const bad=m=>{ if(!first) first=m; }; const L=LAB==='L'; const Rv=L?CFG.RV:studR(); const ni=byNu();
+  [0,1].forEach(j=>{ const r=S.rec[j?ni[ni.length-1]:ni[0]]; const ivT=r.U/Rv*1000, iv=exVal(id,'iv'+j), sh=exVal(id,'sh'+j); const pre=(j?'Najviša':'Najniža')+' frekvencija: ';
+    if(!isFinite(iv)) e.ok['iv'+j]=null; else if(near(iv,ivT,0.06,0.02)) e.ok['iv'+j]=true; else { e.ok['iv'+j]=false; bad(pre+(near(iv,r.U/Rv,0.06,0.0005)?'rezultat je u amperima; pomnoži sa 1000 za mA.':'I_V je napon podeljen otporom voltmetra, sa otporom u omima.')); }
+    const shT=ivT/r.I*100, shC=isFinite(iv)?iv/r.I*100:shT;
+    if(!isFinite(sh)) e.ok['sh'+j]=null; else if(near(sh,shT,0.06,0.15)||near(sh,shC,0.06,0.15)) e.ok['sh'+j]=true; else { e.ok['sh'+j]=false; bad(pre+(near(sh,ivT/r.I,0.06,0.002)?'to je razlomak; pomnoži sa 100 za procenat.':'udeo = I_V : I · 100 %, obe struje u mA.')); } });
+  exFinish(id,first,L?'Tačno. Ampermetar broji i ovu struju kao da prolazi kroz zavojnicu, pa je izmerena Z = U : I malo manja od prave, a time i nagib i L ispadaju malo manji. Udeo je veći tamo gde je impedansa zavojnice veća.':'Tačno. Ampermetar broji i ovu struju kao da prolazi kroz kondenzator, pa je izmereno X_C malo manje od pravog, nagib manji, a C malo veće. Udeo je najveći na niskim frekvencijama, gde je X_C veliko.'); };
+CH.x6=function(){ const id='x6',e=EXs(id); let first=null; const bad=m=>{ if(!first) first=m; }; const ref=refK(), v=parseNum(S.p2.fv), d=parseNum(S.p2.fd);
+  const devT=100*(v-ref)/ref, ovT=Math.abs(v-ref)<=d+0.005*ref; const dev=exVal(id,'dev'); const ovS=String(EXs(id).in.ov||'').trim().toLowerCase();
+  if(!isFinite(dev)) e.ok.dev=null; else if(near(dev,devT,0.1,0.15)) e.ok.dev=true; else { e.ok.dev=false; bad(near(-dev,devT,0.1,0.15)?'Proveri znak: odstupanje je (tvoje − očekivano) podeljeno očekivanim.':'Odstupanje = (tvoje − očekivano) : očekivano · 100 %.'); }
+  if(!ovS) e.ok.ov=null; else if(!/^(da|ne)$/.test(ovS)){ e.ok.ov=false; bad('Upiši „da" ili „ne".'); } else if((ovS==='da')===ovT) e.ok.ov=true; else { e.ok.ov=false; bad('Interval ti je od (vrednost − Δ) do (vrednost + Δ); proveri da li očekivana vrednost (uz ± 0,5 %) upada u njega.'); }
+  exFinish(id,first,'Tačno. Odstupanje sa znakom i preklapanje intervala uzmi u zaključak, uz objašnjenje sistematske greške.'); };
+
+/* ---- kartica „Zašto radimo ovu vežbu" ---- */
+function whyCard(){ const L=LAB==='L';
+  const rows=L?[
+    ['Otpor žice '+Q('R'),'voltmetar i ampermetar na jednosmernom izvoru od 1 V (lupa)','Pri '+Q('ν')+' = 0 nema induktivnog otpora, pa se vidi samo '+Q('R')+', koji je deo impedanse na svakoj frekvenciji.'],
+    ['Frekvenciju '+Q('ν'),'ekran tonskog generatora','Samo induktivni deo zavisi od frekvencije; menjajući je razdvajaš '+Q('R')+' od '+Q('L')+'.'],
+    ['Napon '+Q('U')+' na zavojnici','voltmetar 0–6 V, podela 0,05 V (lupa)','Zajedno sa strujom daje impedansu '+Q('Z')+' = '+Q('U')+' : '+Q('I')+'.'],
+    ['Struju '+Q('I'),'ampermetar 0–100 mA, podela 0,5 mA (lupa)','Drugi deo impedanse; u formulu ulazi u amperima.'],
+    [Q('Z')+'² i '+Q('ν')+'² (račun)','tabela i grafik (2. čas)',Q('Z')+'² = '+Q('R')+'² + 4π²·'+Q('L')+'²·'+Q('ν')+'² je prava; iz njenog nagiba se čita '+Q('L')+'.']
+  ]:[
+    ['Otpor voltmetra '+Q('R')+'<sub>V</sub>','jednosmerni izvor od 5 V i ampermetar (lupa)','Kroz voltmetar teče deo struje; to je glavni izvor sistematske greške i objašnjava odstupanje u zaključku.'],
+    ['Frekvenciju '+Q('ν'),'ekran tonskog generatora','Kapacitivni otpor zavisi od frekvencije; menjajući je proveravaš da li opada kao 1/'+Q('ν')+'.'],
+    ['Napon '+Q('U')+' na kondenzatoru','voltmetar 0–6 V, podela 0,05 V (lupa)','Zajedno sa strujom daje '+Q('X')+'<sub>C</sub> = '+Q('U')+' : '+Q('I')+'.'],
+    ['Struju '+Q('I'),'ampermetar 0–100 mA, podela 0,5 mA (lupa)','Drugi deo količnika; u formulu ulazi u amperima.'],
+    [Q('X')+'<sub>C</sub> i 1/'+Q('ν')+' (račun)','tabela i grafik (2. čas)',Q('X')+'<sub>C</sub> = 1/(2π·'+Q('C')+') · 1/'+Q('ν')+' je prava kroz (0, 0); iz njenog nagiba se čita '+Q('C')+'.']
+  ];
+  const intro=L?`Samoindukciju je oko 1832. godine opisao Džozef Henri, a po njemu se jedinica za ${Q('L')} zove henri. Mi ne računamo ${Q('L')} iz jednog merenja: zavojnica pruža dva otpora odjednom, pa ćeš menjati frekvenciju i iz načina na koji impedansa raste razdvojiti ${Q('L')} od ${Q('R')}. Time ponavljaš osnovnu ideju eksperimentalne fizike — nepoznatu veličinu izdvajaš iz zavisnosti, a ne iz jedne tačke.`
+    :`Prvi kondenzator, lajdensku teglu, napravili su oko 1745. godine Kleist i Musschenbroek, a jedinica kapacitivnosti nosi ime po Faradeju. Mi ne punimo kondenzator jednosmerno, nego ga uključujemo u kolo naizmenične struje i menjamo frekvenciju: što je frekvencija veća, kondenzator manje ometa struju. Iz te zavisnosti čitaš ${Q('C')} — jednim brojem za sve tačke odjednom.`;
+  return `<div class="card"><h2>Zašto radimo ovu vežbu</h2><p>${intro}</p><div class="tablewrap"><table class="dt why-tbl"><tr><th>Šta merimo</th><th>Čime</th><th>Zašto</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div></div>`; }
+
+/* ---- trougao ---- */
+function dataSpanX(){ const xs=pts().map(q=>q.x); return xs.length?Math.max(...xs)-Math.min(...xs):0; }
+function triGen(){ const rg=linRange(); const sp=dataSpanX()/rg.xr[1]; const wmin=Math.min(0.88,0.62*sp+0.02), pa=S.ws.tri; let a=0.1,b=0.8,tries=0;
+  do{ const w=wmin+Math.random()*Math.max(0,0.93-wmin-0.04); a=0.03+Math.random()*Math.max(0,0.96-w-0.03); b=a+w; tries++; }while(tries<12&&pa&&Math.abs(a-pa.a)+Math.abs(b-pa.b)<0.08);
+  return {a,b}; }
+function triWhy(){ const L=LAB==='L';
+  return why('Zašto crtamo trougao?',`<p>Nagib kaže za koliko se ${T.ylH} promeni kada se ${T.xlH} poveća za jedan: nagib = ${FR('Δy','Δx')}. Trougao je samo način da to izmeriš — vodoravna stranica je Δx, uspravna je Δy.</p><p>Na pravoj je nagib <b>svuda isti</b>, pa veliki i mali trougao daju isti broj. Temena stavljaš <b>na pravu, a ne na izmerene tačke</b>: prava usrednjava sva merenja, dok svaka izmerena tačka nosi svoju grešku čitanja.</p><p>Trougao crtaj <b>što veći</b> — Δx neka obuhvata bar 60 % raspona tvojih tačaka. Ista greška čitanja od pola podele tada je mali deo duge stranice, pa nagib ispadne tačniji.</p><p>${L?`U ovoj vežbi nagib je 4π²·${Q('L')}² i ima jedinicu H² (10³ Ω² podeljeno sa 10³ Hz²); iz njega se vadi koren.`:`U ovoj vežbi nagib je ${FR('1','2π·'+Q('C'))} i ima jedinicu Ω/ms; iz njega se, posle pretvaranja ms u s, dobija ${Q('C')}.`}</p><p class="rule">Pravilo: veći trougao — manja relativna greška nagiba.</p>`,true); }
+
+/* ---- fajl (.json) ---- */
+function fileCard(){ return `<div class="card"><h2>Prenesi rad na drugi telefon</h2><p>Sačuvaj sve što si do sada uradio u fajl (.json), a na drugom telefonu ga učitaj. Fajl sadrži samo tvoje unose.</p><div class="row"><button class="btn" data-act="expFile">Sačuvaj fajl (.json)</button><button class="btn" data-act="impBtn">Učitaj fajl</button><input type="file" class="impIn" accept=".json,application/json" hidden></div><div class="msg fileMsg" aria-live="polite"></div></div>`; }
+function expFile(){ try{ saveNow(); const data=JSON.stringify({app:KEY,saved:new Date().toISOString(),state:S}); const blob=new Blob([data],{type:'application/json'});
+    const nm=(S.st.name||'ucenik').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'dj').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'ucenik';
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=CFG.slug+'-'+nm+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },600); toast('Fajl je sačuvan.'); }
+  catch(err){ toast('Čuvanje fajla nije uspelo.'); } }
+function impFile(file){ if(!file) return; const say=(t,c)=>{ toast(t); $$('.fileMsg').forEach(m=>{ m.textContent=t; m.className='msg fileMsg '+c; }); };
+  if(file.size>2e6){ say('Fajl je prevelik.','bad'); return; }
+  const rd=new FileReader(); rd.onerror=()=>say('Fajl se ne može pročitati.','bad');
+  rd.onload=()=>{ let o; try{ o=JSON.parse(String(rd.result)); }catch(err){ say('Fajl se ne može pročitati.','bad'); return; }
+    if(!o||o.app!==KEY||!o.state||typeof o.state!=='object'||Array.isArray(o.state)){ say('Ovaj fajl nije iz ove vežbe ('+T.title+').','bad'); return; }
+    if((S.rec.length||S.st.name)&&!confirm('Učitavanje zamenjuje podatke na ovom telefonu. Nastaviti?')) return;
+    try{ S=sanitize(merge(DEF(),o.state)); }catch(err){ say('Fajl nije ispravan.','bad'); return; }
+    saveNow(); renderAll(); say('Podaci su učitani.','ok'); };
+  rd.readAsText(file); }
+
+/* ================= događaji ================= */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'); if(g){ go(g.dataset.go); return; }
+  const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
+  switch(a){
+    case 'model': modal(modelHTML()); break;
+    case 'close': closeModal(); break;
+    case 'exCheck': exRun(b.dataset.id); break;
+    case 'exGen': S.nu=clamp(+b.dataset.nu,CFG.nuMin,CFG.nuMax); S.gen=true; save(); R.meas(); break;
+    case 'expFile': expFile(); break;
+    case 'impBtn': { const inp=b.parentElement.querySelector('input.impIn'); if(inp) inp.click(); break; }
+    case 'closeGo': closeModal(); go(b.dataset.to); break;
+    case 'resume': closeModal(); renderAll(); break;
+    case 'app': { const i=+b.dataset.i; if(i===S.app) break; if(S.rec.length&&!confirm('Promena aparature briše dosadašnja merenja i obradu. Nastaviti?')) break; S.app=i; S.rec=[]; S.ex={}; S.pre.okU=S.pre.okI=S.pre.okR=false; S.pre.U=S.pre.I=S.pre.R=''; S.pre.dc=false; invalidateProc(); saveNow(); R.prep(); refreshChecks(); toast('Izabrano: '+CFG.apps[i].name+'.'); break; }
+    case 'dc': S.pre.dc=!S.pre.dc; dcT=0; save(); b.textContent=S.pre.dc?'Isključi jednosmerni izvor':(LAB==='L'?'Priključi jednosmerni izvor 1 V':'Priključi jednosmerni izvor 5 V'); $('#dcState').textContent=S.pre.dc?'izvor priključen':'izvor isključen'; break;
+    case 'checkPre': checkPre(); break;
+    case 'prCheck': { const v=parseNum(S.pre.pr.val), m=$('#prMsg'); const t=prVal();
+      if(!isFinite(v)){ m.textContent='Upiši broj.'; m.className='msg bad'; break; }
+      if(!settled(ND.PR,t,MA)){ m.textContent='Sačekaj da se kazaljka smiri.'; m.className='msg warn'; break; }
+      if(Math.abs(v-t)<=MA.div*1.2){ S.pre.pr.ok++; S.pre.pr.f=0; m.textContent='Tačno.'; m.className='msg ok'; $('#prCnt').textContent='tačnih: '+S.pre.pr.ok; S.pre.pr.n++; S.pre.pr.val=''; $('#prIn').value=''; ND.PR.last=-1; }
+      else { S.pre.pr.f++; m.textContent=v<1.5&&Math.abs(v*1000-t)<=MA.div*1.2?'Skala je u mA — upiši broj miliampera.':S.pre.pr.f>=3?('Kazaljka pokazuje '+(t>v?'više':'manje')+' od tvoje vrednosti.'):'Nije tačno. Nađi najbliži broj levo od kazaljke, pa prebroj crtice do nje (svaka je 0,5 mA).'; m.className='msg bad'; }
+      save(); refreshChecks(); break; }
+    case 'prNew': S.pre.pr.n++; S.pre.pr.f=0; S.pre.pr.val=''; $('#prIn').value=''; $('#prMsg').textContent=''; save(); break;
+    case 'gen': S.gen=!S.gen; R.meas(); break;
+    case 'df': S.nu=clamp(S.nu+(+b.dataset.d),CFG.nuMin,CFG.nuMax); const fr=$('#frq'); if(fr) fr.value=S.nu; save(); break;
+    case 'spd': S.speed=+b.dataset.s; save(); $$('[data-act="spd"]').forEach(x=>x.classList.toggle('on',+x.dataset.s===S.speed)); break;
+    case 'rec': record(); break;
+    case 'raw': showRaw(); break;
+    case 'delLast': S.rec.pop(); invalidateProc(); saveNow(); R.meas(); refreshChecks(); break;
+    case 'delAll': if(confirm('Obrisati sva merenja?')){ S.rec=[]; invalidateProc(); saveNow(); R.meas(); refreshChecks(); } break;
+    case 'fin': finishLesson(+b.dataset.n); break;
+    case 'tabCheck': checkTab(); break;
+    case 'tabShow': showFirst(); break;
+    case 'wsTab': S.ws.t=+b.dataset.i; save(); $$('.tabs3 button').forEach((x,i)=>{ x.classList.toggle('on',i===S.ws.t); x.setAttribute('aria-selected',i===S.ws.t); }); renderWS(); break;
+    case 'ruler': S.ws.ruler=!S.ws.ruler; if(S.ws.ruler) S.ws.curveDone=true; save(); renderWS(); refreshChecks(); const tb=$$('.tabs3 button')[0]; if(tb) tb.classList.toggle('done',S.ws.curveDone); break;
+    case 'triCheck': triCheck(); break;
+    case 'triNew': triNew(); break;
+    case 'oneCheck': checkOne(+b.dataset.i); break;
+    case 'p2k': p2kCheck(); break;
+    case 'p2c': p2cCheck(); break;
+    case 'p2b': p2bCheck(); break;
+    case 'fin4': finCheck(); break;
+    case 'saveConcl': { const t=S.concl.trim(); const m=$('#conclMsg'); if(t.length<120){ m.textContent='Zaključak je prekratak — napiši bar 3 cele rečenice.'; m.className='msg bad'; break; } S.conclOk=true; saveNow(); m.textContent='Zaključak je sačuvan.'; m.className='msg ok'; toast('Zaključak sačuvan.'); break; }
+    case 'wipe': if(confirm('Obrisati SVE podatke ove vežbe na ovom uređaju? Ovo se ne može vratiti.')){ localStorage.removeItem(KEY); S=DEF(); renderAll(); toast('Podaci su obrisani.'); } break;
+  }
+});
+document.addEventListener('input',e=>{ const t=e.target; const id=t.id; const v=t.value;
+  if(id==='stN') S.st.name=v; else if(id==='stG') S.st.group=v; else if(id==='stD') S.st.date=v;
+  else if(id==='pU'){ S.pre.U=v; S.pre.okU=false; } else if(id==='pI'){ S.pre.I=v; S.pre.okI=false; } else if(id==='pR'){ S.pre.R=v; S.pre.okR=false; }
+  else if(id==='prIn') S.pre.pr.val=v;
+  else if(id==='iNu') S.inp.nu=v; else if(id==='iU') S.inp.U=v; else if(id==='iI') S.inp.I=v;
+  else if(id==='frq'){ S.nu=+v; }
+  else if(t.dataset.tab!=null){ const i=+t.dataset.tab; S.tab[i]=S.tab[i]||{}; S.tab[i][t.dataset.k]=v; if(S.tabOk[i]) S.tabOk[i][t.dataset.k]=null; S.tabAll=false; }
+  else if(t.dataset.ex){ const e=EXs(t.dataset.ex); e.in[t.dataset.k]=v; e.ok[t.dataset.k]=null; e.done=false; save(); refreshChecks(); return; }
+  else if(id==='wdx') S.ws.triIn.dx=v; else if(id==='wdy') S.ws.triIn.dy=v; else if(id==='wk') S.ws.triIn.k=v;
+  else if(t.dataset.one!=null){ S.ws.one[t.dataset.one]=v; S.ws.oneOk[t.dataset.one]=false; }
+  else if(id==='p2dx') S.p2.inp.dx=v; else if(id==='p2dy') S.p2.inp.dy=v; else if(id==='p2k'){ S.p2.inp.k=v; S.p2.okK=false; } else if(id==='p2b'){ S.p2.inp.b=v; S.p2.okB=false; }
+  else if(id==='p2c'){ S.p2.cIn=v; S.p2.okC=false; }
+  else if(id==='p2max'){ S.p2.maxIn=v; S.p2.okMax=false; } else if(id==='p2min'){ S.p2.minIn=v; S.p2.okMin=false; } else if(id==='p2dk'){ S.p2.dkIn=v; S.p2.okDk=false; } else if(id==='p2dc'){ S.p2.dcIn=v; S.p2.okDc=false; }
+  else if(id==='fv'){ S.p2.fv=v; S.p2.okFin=false; } else if(id==='fd'){ S.p2.fd=v; S.p2.okFin=false; } else if(id==='fr'){ S.p2.fr=v; S.p2.okFin=false; }
+  else if(id==='concl'){ S.concl=v; S.conclOk=false; }
+  else return;
+  save(); if(id==='stN') refreshChecks();
+});
+document.addEventListener('change',e=>{ const t=e.target; if(t&&t.matches&&t.matches('input.impIn')){ const f=t.files&&t.files[0]; t.value=''; impFile(f); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches('.readrow input')){ e.preventDefault(); record(); } });
+
+function modelHTML(){ const L=LAB==='L'; const a=CFG.apps;
+  return `<h2 id="modalTitle">O modelu</h2>
+  <p><b>Kolo.</b> Tonski generator (efektivna EMS ${fmt(CFG.E,1)} V, unutrašnji otpor ${CFG.Rg} Ω) napaja ${T.dut} preko ampermetra (unutrašnji otpor ${fmt(CFG.RA,1)} Ω). Voltmetar je vezan paralelno ${T.dutGen}; ${L?'njegov unutrašnji otpor je '+fmt(CFG.RV/1000,1)+' kΩ':'njegov unutrašnji otpor meriš sam u Pripremi'}. Struja i naponi računaju se tačno, kompleksnim impedansama, za frekvenciju na ekranu generatora.</p>
+  <p><b>${L?'Zavojnice':'Kondenzatori'}.</b> ${L?`Stvarna zavojnica: ${Q('Z')} = ${Q('R')} + j·${Q('ω')}·${Q('L')} (idealna induktivnost redno sa otporom žice). Kapacitivnost između navojaka i gubici u jezgru su zanemareni — na frekvencijama do 1 kHz su mali.`:`Folijski kondenzatori, ${Q('X')}<sub>C</sub> = 1/(${Q('ω')}·${Q('C')}), sa zanemarljivim rednim otporom (0,4 Ω). Cureće struje kroz dielektrik nema.`} Vrednosti se otkrivaju tek u zaključku.</p>
+  <p><b>Instrumenti.</b> Voltmetar 0–6 V, podela 0,05 V; ampermetar 0–100 mA, podela 0,5 mA. Oba pokazuju efektivne vrednosti. Kazaljke imaju inerciju i prigušenje (smiruju se za oko sekund). Svaka frekvencija ima malu, uvek istu grešku instrumenta (do ±0,3 %), pa ponovljeno čitanje daje istu kazaljku. Kazaljka stoji na stvarnoj vrednosti — zaokruživanje na podelu je tvoj posao.</p>
+  <p><b>Sistematska greška.</b> Ampermetar meri zbir struje ${T.dutGen} i struje voltmetra. Zato je izmereni količnik ${FR(Q('U'),Q('I'))} malo manji od pravog, pa ${L?Q('L')+' ispada nekoliko procenata manje':Q('C')+' ispada nekoliko procenata veće'}, najviše za ${L?'zavojnicu B':'kondenzator A'}.</p>
+  <p><b>Ogled sa jednosmernom strujom.</b> ${L?`Izvor 1,00 V sa unutrašnjim otporom 2 Ω; meri se otpor žice.`:`Izvor 5,00 V; punjenje kondenzatora traje u stvarnosti delić milisekunde, a ovde je usporeno da bi se videlo.`}</p>
+  <p><b>Podaci</b> ostaju samo na ovom uređaju (u pregledaču). Možeš ih preneti na drugi telefon fajlom (.json) — dugmad su u Pripremi i u Zaključku. Za svaki slučaj prepiši merenja u svesku.</p>
+  <button class="btn primary" data-act="close">Zatvori</button>`; }
+
+/* ================= start ================= */
+renderAll();
+const hasData=S.rec.length||S.st.name||S.pre.okR;
+if(hasData){ const v=VIEWS.find(x=>x[0]===S.view); modal(`<h2 id="modalTitle">Nastavak vežbe</h2><p>Nastavljaš <b>${v[2]}. čas — ${LNAMES[v[2]-1]}</b> (${v[1]}).</p><p>Zabeleženo merenja: ${S.rec.length}. Podaci su sačuvani samo na ovom uređaju.</p><button class="btn primary" data-act="resume">Nastavi</button>`); }
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
