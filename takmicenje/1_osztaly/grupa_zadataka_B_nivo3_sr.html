@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grupa zadataka B</title>
+<meta name="claude:search" content="kinematika, ubrzanje, grafik v–t, kružno kretanje, tangencijalno i normalno ubrzanje, kotrljanje, takmičarski zadaci, 1. razred, nivo 3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Nunito:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.1/lib/browser/math.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js"></script>
+<style>
+/* VOICE: kobaltnoplava i ružičasta – parabola u zaglavlju */
+:root{color-scheme:light;--bg:#f7f9fd;--card:#fff;--ink:#161c2c;--pl:#2a4d9b;--pl2:#e6ecf8;--mu:#e8668b;--mu2:#fde3eb;--ok:#22744a;--bad:#b3261e;--mut:#566079;--line:#d7deec}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito",sans-serif;overflow-x:clip}
+header{background:var(--pl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cpath d='M0,95 Q200,95 400,5' fill='none' stroke='%23e8668b' stroke-width='4' opacity='.55'/%3E%3C/svg%3E") right center/420px 100% no-repeat;color:#fff;padding:24px max(5vw,16px) 20px}
+header h1{font:800 clamp(1.5rem,3.2vw,2.1rem)/1.1 "Barlow Condensed",sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.85}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(3vw,14px)}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+nav button{font:700 1rem "Nunito";min-height:44px;border:0;border-bottom:3px solid var(--line);background:transparent;color:var(--pl);padding:6px 14px;border-radius:0;cursor:pointer}
+nav button.on{border-bottom-color:var(--mu);color:var(--ink)}
+nav .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:var(--line)}
+nav .d.ok{background:var(--mu)}
+.score{margin-left:auto;font:500 .95rem "JetBrains Mono";background:var(--mu2);border:2px solid var(--mu);padding:8px 14px;border-radius:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:0 2px 0 var(--line);padding:20px 22px 20px 34px;margin-bottom:16px;position:relative}
+.card::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid #f2a7bd}
+.card h2{font:800 1.3rem "Barlow Condensed",sans-serif;margin:0 0 10px;color:var(--pl)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+@media(max-width:760px){.task{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+table.data{border-collapse:collapse;margin-top:10px;font-size:.95rem}
+table.data td{border:1px solid var(--line);padding:3px 10px}
+.modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.tag{font:600 .85rem "Barlow Condensed";color:#fff;background:var(--mu);padding:4px 10px;border-radius:4px}
+.tag.g{background:var(--pl)}
+.btn{font:600 1rem "Nunito";min-height:44px;border:none;background:var(--pl);color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--pl);border:2px solid var(--pl)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.step{border:1px solid var(--line);border-radius:8px;background:#fff;padding:16px;margin:14px 0;position:relative}
+.step.solved{border-color:#9fcdb2;background:#f5fbf7}
+.step .no{position:absolute;top:-11px;left:12px;background:var(--bg);font:500 .8rem "JetBrains Mono";padding:0 6px;color:var(--pl)}
+.step .pts{float:right;font:500 .82rem "JetBrains Mono";color:var(--mut)}
+.q{margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.ex{font:500 16px "JetBrains Mono";padding:10px;border:2px solid var(--line);border-radius:6px;min-width:220px;flex:1}
+select{font:500 16px "JetBrains Mono";padding:9px;border-radius:6px}
+.opt{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--pl)}
+.opt.sel{border-color:var(--pl);background:var(--pl2)}
+.opt.right{border-color:var(--ok);background:#e8f5ec}
+.fb{margin-top:8px;padding:8px 12px;border-radius:4px;font-size:.96rem}
+.fb.bad{background:#fbecea;border-left:4px solid var(--bad)}
+.fb.ok{background:#e8f5ec;border-left:4px solid var(--ok)}
+.hint{margin-top:8px;padding:8px 12px;background:var(--mu2);border-left:4px solid var(--mu);font-size:.96rem}
+.expl{margin-top:8px;padding:8px 12px;background:var(--pl2);border-left:4px solid var(--pl);font-size:.96rem}
+.osvrt{background:var(--pl);color:#fff;padding:16px 20px;margin-top:14px;border-radius:8px}
+.osvrt h3{font:800 1.05rem "Barlow Condensed",sans-serif;margin:0 0 6px;color:var(--mu)}
+.small{font-size:.88rem;color:var(--mut)}
+.syms{font:500 .85rem "JetBrains Mono";color:var(--mut);margin-bottom:6px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em}
+.f>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.f>span:last-child{padding:0 3px}
+.m{font-family:"JetBrains Mono";white-space:nowrap}
+.sq{border-top:1.5px solid currentColor;padding-top:1px}
+.card,.task{border-radius:14px}
+</style>
+</head>
+<body x-data="app()" x-init="init()">
+<header>
+ <h1>Grupa zadataka B · nivo 3</h1>
+ <p>Takmičarski zadaci: prvo pokušaj sam, a ako zapneš, razloži zadatak na korake.</p>
+</header>
+<div class="wrap">
+ <nav>
+  <template x-for="(p,i) in P" :key="p.id">
+   <button :class="cur===i&&'on'" @click="cur=i"><span x-text="p.no+'. zadatak'"></span><span class="d" :class="S[i].done&&'ok'"></span></button>
+  </template>
+  <div class="score">Bodovi: <span x-text="total().toFixed(1).replace('.',',')"></span> / <span x-text="P.length*20"></span></div>
+ </nav>
+
+ <template x-for="(p,pi) in P" :key="p.id">
+ <div x-show="cur===pi">
+  <div class="card">
+   <h2 x-text="'Zadatak '+p.no+' – '+p.title"></h2>
+   <div class="task">
+    <div><div x-html="p.text"></div>
+     <table class="data"><template x-for="d in p.data"><tr><td x-html="d[0]"></td><td x-html="d[1]"></td></tr></template></table>
+    </div>
+    <div x-html="p.svg"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="modebar">
+    <span class="tag" :class="S[pi].mode==='g'&&'g'" x-text="S[pi].mode==='c'?'Takmičarski režim':'Vođeni režim'"></span>
+    <span class="small" x-show="S[pi].mode==='c'">Upiši konačne rezultate bez pomoći. Ako je sve tačno, dobijaš sve bodove.</span>
+    <button class="btn alt" x-show="S[pi].mode==='c'" @click="S[pi].mode='g'">Razloži na korake</button>
+   </div>
+
+   <template x-for="it in items(pi)" :key="it.key">
+    <div class="step" :class="it.s.ok&&'solved'">
+     <span class="no" x-text="it.label"></span>
+     <span class="pts" x-show="S[pi].mode==='g'" x-text="it.s.ok ? ('+'+fmt(it.s.pts)+' / '+it.st.pts) : (it.st.pts+' p')"></span>
+     <div class="q" x-html="it.st.q"></div>
+     <template x-if="it.st.sym"><div class="syms">Oznake: <span x-text="it.st.sym.join(', ')"></span></div></template>
+
+     <template x-if="['symbolic','numeric'].includes(it.st.type)">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs||''"></span>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" :placeholder="it.st.type==='numeric'?'npr. 12,5':'npr. a*b/(c*d), sqrt(z), z^2'" @keydown.enter="check(pi,it)">
+       <span class="m" x-show="it.st.unit" x-text="it.st.unit"></span>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Proveri</button>
+      </div>
+     </template>
+
+     <template x-if="it.st.type==='condition'">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs"></span>
+       <select x-model="it.s.rel" :disabled="it.s.ok||it.s.gave" aria-label="relacija"><option value="">?</option><option>&lt;</option><option>&gt;</option></select>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" placeholder="npr. a*b/c" @keydown.enter="check(pi,it)">
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Proveri</button>
+      </div>
+     </template>
+
+     <template x-if="['choice','limit'].includes(it.st.type)">
+      <div>
+       <template x-for="(o,k) in it.st.opts">
+        <label class="opt" tabindex="0" :class="{sel:it.s.sel===k, right:it.s.ok&&it.st.correct.includes(k)}" @click="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" @keydown.enter="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" x-html="o"></label>
+       </template>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave||it.s.sel===null">Proveri</button>
+      </div>
+     </template>
+
+     <div class="fb" :class="it.s.ok?'ok':'bad'" x-show="it.s.fb" x-html="it.s.fb"></div>
+
+     <template x-if="S[pi].mode==='g' && it.st.hints && !it.s.ok && !it.s.gave">
+      <div class="row" style="margin-top:8px">
+       <button class="btn alt" x-show="it.s.h<it.st.hints.length" @click="it.s.h++" x-text="(it.s.h+1)+'. pomoć (−30% bodova koraka)'"></button>
+       <button class="btn alt" x-show="it.s.h>=it.st.hints.length" @click="giveUp(pi,it)">Prikaži rešenje (0 b)</button>
+      </div>
+     </template>
+     <template x-for="hh in (it.st.hints||[]).slice(0,it.s.h)"><div class="hint" x-html="'Pomoć: '+hh"></div></template>
+     <div class="expl" x-show="(it.s.ok||it.s.gave) && it.st.expl" x-html="it.st.expl"></div>
+    </div>
+   </template>
+
+   <template x-if="S[pi].mode==='c' && S[pi].done">
+    <div class="row"><button class="btn alt" @click="S[pi].mode='g';S[pi].review=true">Pogledaj rešenje po koracima (bez bodova)</button></div>
+   </template>
+
+   <div class="osvrt" x-show="S[pi].done"><h3>Osvrt</h3><div x-html="p.osvrt"></div></div>
+  </div>
+ </div>
+ </template>
+ <p class="small">Program proverava simboličke odgovore zamenom slučajnih vrednosti, pa je prihvaćen svaki algebarski ekvivalentan oblik. Grčka slova piši rečima: ε → <span class="m">eps</span>, ω → <span class="m">omega</span>, α → <span class="m">alpha</span>. Indeksi: x₁ → <span class="m">x1</span>, v₀ → <span class="m">v0</span>, ε₀ → <span class="m">eps0</span>. Trigonometrijske funkcije: <span class="m">sin( ), cos( ), tan( )</span> ili <span class="m">tg( )</span>. Množenje <span class="m">*</span>, deljenje <span class="m">/</span>, stepen <span class="m">^</span>, koren <span class="m">sqrt( )</span>. Možeš da koristiš i decimalni zarez i decimalnu tačku.</p>
+</div>
+
+<script>
+const F=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const X=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#161c2c" stroke-width="1.5"/><path d="M${cx-8},${cy-8}l16,16M${cx+8},${cy-8}l-16,16" stroke="#161c2c" stroke-width="1.5"/>`;
+const AR=id=>`<defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#e8668b"/></marker></defs>`;
+const K='#2a4d9b',A='#e8668b',I='#161c2c',GR='#98a0b3',GL='#e6ecf8';
+const ar=(x1,y1,x2,y2,c,w)=>{const a=Math.atan2(y2-y1,x2-x1),s=7;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w||1.8}"/><path d="M${x2},${y2}L${(x2-s*Math.cos(a-0.4)).toFixed(1)},${(y2-s*Math.sin(a-0.4)).toFixed(1)}L${(x2-s*Math.cos(a+0.4)).toFixed(1)},${(y2-s*Math.sin(a+0.4)).toFixed(1)}Z" fill="${c}"/>`};
+const grid=(x0,y0,nx,ny,d)=>{let s='';for(let i=0;i<=nx;i++)s+=`<line x1="${x0+i*d}" y1="${y0}" x2="${x0+i*d}" y2="${y0-ny*d}" stroke="#e1e5ee"/>`;for(let j=0;j<=ny;j++)s+=`<line x1="${x0}" y1="${y0-j*d}" x2="${x0+nx*d}" y2="${y0-j*d}" stroke="#e1e5ee"/>`;return s};
+const P=[
+{id:'z39',no:39,title:'Grafik v–t za dva tela',
+ units:{},
+ text:`<p>Dva tela su u istom trenutku krenula iz istog položaja u istom smeru. Koristeći dati grafik (slika), odredi vreme i mesto novog susreta tela.</p>`,
+ data:[['1. telo','v = 2 m/s (stalna)'],['2. telo','polazi iz mirovanja, za 6 s dostiže 2 m/s']],
+ svg:`<svg viewBox="0 0 320 180" font-family="Nunito, Arial, sans-serif" font-size="14">
+ ${grid(40,150,12,6,20)}${ar(40,150,300,150,I,1.3)}${ar(40,150,40,14,I,1.3)}
+ <text x="270" y="170" font-style="italic">t (s)</text><text x="48" y="22" font-style="italic">v (m/s)</text>
+ ${[2,4,6,8,10].map(t=>`<text x="${40+t*20-4}" y="166" font-size="12">${t}</text>`).join('')}
+ <text x="28" y="114" font-size="12">1</text><text x="28" y="74" font-size="12">2</text><text x="28" y="34" font-size="12">3</text>
+ <line x1="40" y1="70" x2="280" y2="70" stroke="${K}" stroke-width="2.4"/><text x="250" y="64" font-size="13" fill="${K}">1.</text>
+ <line x1="40" y1="150" x2="220" y2="30" stroke="${A}" stroke-width="2.4"/><text x="200" y="28" font-size="13" fill="${A}">2.</text>
+ <line x1="160" y1="70" x2="160" y2="150" stroke="${GR}" stroke-dasharray="4 3"/>
+</svg>`,
+ finals:[2,3],
+ steps:[
+ {type:'numeric',pts:4,q:'Koliko je ubrzanje 2. tela?',lhs:'a =',unit:'m/s²',val:0.3333,tol:0.02,
+  wrong:[{v:3,m:'a = Δv/Δt = 2/6, a ne 6/2.'}],expl:'a = 2 m/s / 6 s = 1/3 m/s²'},
+ {type:'choice',pts:4,q:'<b>Plan.</b> Koji je uslov susreta?',opts:['Pomeraji su jednaki: v·t = a·t²/2 (površine ispod grafika su jednake).','Brzine su jednake (t = 6 s).','Ubrzanja su jednaka.','Nikad se ne sreću.'],correct:[0],
+  ofb:{1:'Tada je rastojanje između njih najveće.',2:'Prvo telo se ne ubrzava.',3:'Drugo telo je sve brže i sustiže prvo.'},
+  expl:'Površina ispod grafika v–t jednaka je pomeraju.'},
+ {type:'numeric',pts:6,final:true,q:'Kada se ponovo sreću?',lhs:'t =',unit:'s',val:12,tol:0.01,
+  wrong:[{v:6,m:'U trenutku 6 s jednake su samo brzine; drugo telo tada još zaostaje.'}],
+  expl:'2t = t²/6 ⇒ t = 12 s'},
+ {type:'numeric',pts:6,final:true,q:'Na kom rastojanju od polaznog mesta?',lhs:'s =',unit:'m',val:24,tol:0.01,
+  wrong:[{v:12,m:'s = v·t = 2·12'}],expl:'s = 2 m/s · 12 s = 24 m'}
+ ],
+ osvrt:'<p>Ključna ideja: presek grafika v–t znači jednake brzine, a ne susret; susret određuju jednake površine.</p>'},
+
+{id:'z40',no:40,title:'Voz između dve stanice',
+ units:{},
+ text:`<p>Rastojanje između dve stanice je 3 km. Voz taj put prelazi srednjom brzinom 54 km/h. Pri tome se najpre kreće ravnomerno ubrzano 20 s, zatim neko vreme ide stalnom brzinom, a onda 10 s ravnomerno usporeno do zaustavljanja. Nacrtaj grafik zavisnosti brzine voza od vremena i odredi maksimalnu brzinu koju voz dostiže na putu.</p>`,
+ data:[['rastojanje','s = 3 km'],['srednja brzina','54 km/h'],['ubrzavanje','20 s'],['kočenje','10 s']],
+ svg:`<svg viewBox="0 0 320 170" font-family="Nunito, Arial, sans-serif" font-size="14">
+ ${ar(30,140,305,140,I,1.3)}${ar(30,140,30,14,I,1.3)}<text x="290" y="158" font-style="italic">t</text><text x="38" y="22" font-style="italic">v</text>
+ <path d="M30,140 L60,50 L270,50 L285,140" fill="${GL}" stroke="${K}" stroke-width="2.4"/>
+ <text x="4" y="55" font-style="italic" fill="${A}">v<tspan font-size="10">m</tspan></text><line x1="30" y1="50" x2="60" y2="50" stroke="${A}" stroke-dasharray="3 3"/>
+ <text x="36" y="158" font-size="12">20 s</text><text x="262" y="158" font-size="12">10 s</text><text x="140" y="104" font-size="13" fill="${K}">površina = 3 km</text>
+</svg>`,
+ finals:[2],
+ steps:[
+ {type:'numeric',pts:4,q:'Koliko traje cela vožnja?',lhs:'T =',unit:'s',val:200,tol:0.01,
+  wrong:[{v:0.0556,m:'Pretvori jedinice: 54 km/h = 15 m/s, 3 km = 3000 m.'}],expl:'T = 3000 m / 15 m/s = 200 s'},
+ {type:'choice',pts:5,q:'<b>Plan.</b> Kako se put izražava preko maksimalne brzine v<sub>m</sub>?',opts:['Površina trapeza: s = v<sub>m</sub>·(10 s + 170 s + 5 s) = v<sub>m</sub>·185 s (pri ubrzavanju i kočenju srednja brzina je v<sub>m</sub>/2).','s = v<sub>m</sub>·200 s','s = v<sub>m</sub>·170 s','s = v<sub>m</sub>·30 s/2'],correct:[0],
+  ofb:{1:'Pri ubrzavanju i kočenju brzina je manja od v<sub>m</sub>.',2:'Voz se kreće i dok ubrzava i dok koči.',3:'To je samo deo puta pri ubrzavanju i usporavanju.'},
+  expl:'Kretanje stalnom brzinom traje 200 s − 30 s = 170 s.'},
+ {type:'numeric',pts:11,final:true,q:'Kolika je maksimalna brzina voza?',lhs:'v<sub>m</sub> ≈',unit:'m/s',val:16.2,tol:0.01,altv:[{v:58.4,m:'Tačno, u km/h (16,2 m/s).'}],
+  wrong:[{v:15,m:'To je srednja brzina; maksimalna brzina je veća.'},{v:17.65,m:'Voz prelazi put i dok ubrzava i dok usporava (srednjom brzinom v<sub>m</sub>/2).'}],
+  expl:'v<sub>m</sub> = 3000/185 ≈ 16,2 m/s ≈ 58,4 km/h'}
+ ],
+ osvrt:'<p>Ključna ideja: površina ispod grafika v–t jednaka je pređenom putu; za grafik oblika trapeza put je v<sub>m</sub>·(T − (t₁ + t₃)/2).</p>'},
+
+{id:'z45',no:45,title:'Kapi ulja iza automobila koji koči',
+ units:{},
+ text:`<p>Iz motora automobila na put ravnomerno padaju kapi ulja. Rastojanja između uzastopnih mrlja od trenutka kada automobil počne da koči iznose 13,5 m, 10,5 m, 7,5 m, 4,5 m, … Odredi brzinu automobila u trenutku kada počinje njegovo ravnomerno usporeno kretanje, ako se zna da iz motora za 5 s ispadne 10 kapi ulja. Koliki su zaustavni put i vreme kočenja?</p>`,
+ data:[['rastojanja između mrlja','13,5 m; 10,5 m; 7,5 m; 4,5 m; …'],['kapi','10 kapi za 5 s']],
+ svg:`<svg viewBox="0 0 320 120" font-family="Nunito, Arial, sans-serif" font-size="13">
+ <rect x="0" y="60" width="320" height="40" fill="#d9dde6"/><line x1="0" y1="80" x2="320" y2="80" stroke="#fff" stroke-dasharray="14 10" stroke-width="2"/>
+ ${[10,118,202,262,298].map(x=>`<ellipse cx="${x}" cy="70" rx="5" ry="3" fill="${I}"/>`).join('')}
+ ${[[10,118,'13,5'],[118,202,'10,5'],[202,262,'7,5'],[262,298,'4,5']].map(([a,b,t])=>`<path d="M${a},50V40H${b}V50" fill="none" stroke="${K}"/><text x="${(a+b)/2-12}" y="34">${t} m</text>`).join('')}
+ <path d="M270,86 h34 l8,8 v10 h-50 v-10z" fill="${A}"/>${ar(270,112,316,112,K,1.4)}
+</svg>`,
+ finals:[1,2,3],
+ steps:[
+ {type:'choice',pts:4,q:'<b>Plan.</b> Šta znači to što je razlika susednih rastojanja stalna?',opts:['Kretanje je ravnomerno promenljivo: Δs = a·T², gde je T = 0,5 s vreme između dve kapi.','Kretanje je ravnomerno.','Δs = a·T','Δs = aT²/2'],correct:[0],
+  ofb:{1:'Tada bi rastojanja bila jednaka.',2:'Dimenzija: Δs je u metrima, a aT u m/s.',3:'Razlika uzastopnih puteva je aT².'},
+  expl:'Δs = 3 m, T = 5 s/10 = 0,5 s'},
+ {type:'numeric',pts:5,final:true,q:'Koliko je usporenje?',lhs:'a =',unit:'m/s²',val:12,tol:0.01,
+  wrong:[{v:6,m:'Δs = aT², a ne aT²/2.'},{v:0.12,m:'T = 0,5 s.'}],expl:'a = 3/0,25 = 12 m/s²'},
+ {type:'numeric',pts:6,final:true,q:'Kolika je bila brzina na početku kočenja?',lhs:'v₀ =',unit:'m/s',val:30,tol:0.01,
+  wrong:[{v:27,m:'Na prvoj deonici je s₁ = v₀T − aT²/2 ⇒ 13,5 = 0,5v₀ − 1,5.'}],
+  expl:'v₀ = (13,5 + 1,5)/0,5 = 30 m/s = 108 km/h'},
+ {type:'numeric',pts:5,final:true,q:'Koliki je zaustavni put?',lhs:'s =',unit:'m',val:37.5,tol:0.01,
+  wrong:[{v:36,m:'Treba uračunati i poslednju deonicu od 1,5 m.'}],
+  expl:'s = v₀²/(2a) = 900/24 = 37,5 m; t = v₀/a = 2,5 s. Provera: 13,5 + 10,5 + 7,5 + 4,5 + 1,5 = 37,5 ✓'}
+ ],
+ osvrt:'<p>Ključna ideja: kod ravnomerno ubrzanog kretanja razlika puteva pređenih u jednakim vremenskim intervalima je stalna: Δs = aT². Kočenje traje 2,5 s – tačno 5 kapi.</p>'},
+
+{id:'z52',no:52,title:'Da li ti sat kasni?',
+ units:{},
+ text:`<p>Vreme polaska voza je 12<sup>00</sup>. Na tvom časovniku je 12<sup>00</sup>, ali pored tebe već prolazi prednji kraj pretposlednjeg vagona. Taj vagon prođe za 10 s, a poslednji za 8 s. Odredi koliko kasni tvoj časovnik. Pretpostavka je da su svi vagoni iste dužine i da je ubrzanje voza stalno.</p>`,
+ data:[['pretposlednji vagon','10 s'],['poslednji vagon','8 s'],['voz','polazi iz mirovanja, a = const']],
+ svg:`<svg viewBox="0 0 320 130" font-family="Nunito, Arial, sans-serif" font-size="13">
+ <line x1="0" y1="92" x2="320" y2="92" stroke="${I}" stroke-width="2"/>
+ <rect x="40" y="54" width="110" height="34" rx="4" fill="${GL}" stroke="${K}" stroke-width="2"/><rect x="156" y="54" width="110" height="34" rx="4" fill="${GL}" stroke="${K}" stroke-width="2"/>
+ <text x="60" y="76">poslednji</text><text x="166" y="76">pretposlednji</text>${ar(272,70,310,70,A,2)}<text x="288" y="62" font-style="italic" fill="${A}">a</text>
+ <circle cx="266" cy="106" r="6" fill="${A}"/><line x1="266" y1="112" x2="266" y2="124" stroke="${A}" stroke-width="2"/><text x="186" y="120" font-size="12">posmatrač</text>
+</svg>`,
+ finals:[2],
+ steps:[
+ {type:'choice',pts:6,q:'<b>Plan.</b> Kako zapisujemo događaje? (t₀ je vreme od polaska voza do trenutka kada prednji kraj pretposlednjeg vagona stigne do tebe.)',opts:['Tačka voza stiže do tebe kada pređe put s = at²/2: s₀ = at₀²/2, s₀ + L = a(t₀ + 10)²/2, s₀ + 2L = a(t₀ + 18)²/2.','L = a·10²/2 i L = a·8²/2','s₀ = 0','L/10 = L/8'],correct:[0],
+  ofb:{1:'Vagoni ne polaze iz mirovanja pored tebe.',2:'Tada tvoj časovnik ne bi kasnio.',3:'Brzina nije stalna.'},
+  expl:'Obe razlike su jednake (obe su L).'},
+ {type:'choice',pts:4,q:'Koju jednačinu dobijamo za t₀?',opts:['(t₀ + 10)² − t₀² = (t₀ + 18)² − (t₀ + 10)²','t₀ + 10 = t₀ + 18','10² = 8²','(t₀ + 10)² = (t₀ + 18)²'],correct:[0],
+  ofb:{1:'Ova jednačina nema rešenje.',2:'Netačno.',3:'Jednake su razlike, a ne kvadrati.'},
+  expl:'20t₀ + 100 = 16t₀ + 224'},
+ {type:'numeric',pts:10,final:true,q:'Koliko kasni tvoj časovnik?',lhs:'t₀ =',unit:'s',val:31,tol:0.01,
+  expl:'4t₀ = 124 ⇒ t₀ = 31 s'}
+ ],
+ osvrt:'<p>Ključna ideja: tačke ravnomerno ubrzanog voza polaze sa različitih rastojanja; vremena za uzastopne jednake puteve nisu jednaka.</p>'},
+
+{id:'z66',no:66,title:'Voz u krivini',
+ units:{},
+ text:`<p>Voz ulazi u krivinu brzinom 54 km/h i prelazi put 600 m za 30 s. Poluprečnik krivine je 1 km. Odredi brzinu i ubrzanje voza na izlasku iz krivine. (Tangencijalno ubrzanje je stalno.)</p>`,
+ data:[['početna brzina','v₀ = 54 km/h'],['put','s = 600 m'],['vreme','t = 30 s'],['poluprečnik','R = 1 km']],
+ svg:`<svg viewBox="0 0 320 170" font-family="Nunito, Arial, sans-serif" font-size="13">
+ <path d="M20,150 A260,260 0 0 1 230,40" fill="none" stroke="${GR}" stroke-width="10"/><path d="M20,150 A260,260 0 0 1 230,40" fill="none" stroke="${I}" stroke-width="1" stroke-dasharray="6 4"/>
+ <rect x="222" y="30" width="18" height="18" fill="${K}" transform="rotate(-25 231 39)"/>
+ ${ar(231,39,290,12,A,2)}<text x="290" y="28" font-style="italic" fill="${A}">v</text>
+ ${ar(231,39,253,87,K,1.8)}<text x="258" y="98" font-style="italic" fill="${K}">a<tspan font-size="10">n</tspan></text>
+ ${ar(231,39,258,27,I,1.8)}<text x="264" y="44" font-style="italic">a<tspan font-size="10">t</tspan></text>
+ <text x="40" y="118" font-size="12">R = 1 km</text>
+</svg>`,
+ finals:[1,3],
+ steps:[
+ {type:'numeric',pts:5,q:'Koliko je tangencijalno ubrzanje?',lhs:'a<sub>t</sub> ≈',unit:'m/s²',val:0.3333,tol:0.02,
+  expl:'s = v₀t + a<sub>t</sub>t²/2 ⇒ 600 = 450 + 450a<sub>t</sub> ⇒ a<sub>t</sub> = 1/3 m/s²'},
+ {type:'numeric',pts:5,final:true,q:'Kolika je brzina na izlasku iz krivine?',lhs:'v =',unit:'m/s',val:25,tol:0.01,altv:[{v:90,m:'Tačno, u km/h (25 m/s).'}],
+  expl:'v = 15 + 30/3 = 25 m/s'},
+ {type:'numeric',pts:4,q:'Koliko je normalno (centripetalno) ubrzanje na izlasku iz krivine?',lhs:'a<sub>n</sub> =',unit:'m/s²',val:0.625,tol:0.01,
+  wrong:[{v:0.225,m:'Na izlasku iz krivine brzina je 25 m/s, a ne 15 m/s.'}],expl:'a<sub>n</sub> = v²/R = 625/1000 = 0,625 m/s²'},
+ {type:'numeric',pts:6,final:true,q:'Koliko je ukupno ubrzanje?',lhs:'a ≈',unit:'m/s²',val:0.708,tol:0.01,
+  wrong:[{v:0.958,m:'Komponente su normalne: a = √(a<sub>t</sub>² + a<sub>n</sub>²).'}],
+  expl:'a = √(0,333² + 0,625²) ≈ 0,71 m/s²'}
+ ],
+ osvrt:'<p>Ključna ideja: kod krivolinijskog kretanja ubrzanje ima dve međusobno normalne komponente: tangencijalna menja intenzitet brzine, a normalna njen pravac.</p>'},
+
+{id:'z77',no:77,title:'Kuglica na dve šine',
+ units:{v:'m/s',R:'m',a:'m'},
+ text:`<p>Kuglica poluprečnika <i>R</i> kotrlja se bez klizanja brzinom <i>v</i> duž dve šine čije je međusobno rastojanje 2<i>a</i> (slika). Odredi trenutne brzine najviše i najniže tačke kuglice u odnosu na šine.</p>`,
+ data:[['poluprečnik kuglice','R'],['brzina centra','v'],['rastojanje između šina','2a']],
+ svg:`<svg viewBox="0 0 320 170" font-family="Nunito, Arial, sans-serif" font-size="14">
+ <circle cx="160" cy="80" r="60" fill="${GL}" stroke="${K}" stroke-width="2"/>
+ <rect x="104" y="128" width="16" height="24" fill="${GR}"/><rect x="200" y="128" width="16" height="24" fill="${GR}"/>
+ <line x1="160" y1="80" x2="120" y2="125" stroke="${I}"/><text x="126" y="102" font-style="italic">R</text>
+ <circle cx="160" cy="80" r="3" fill="${I}"/><line x1="160" y1="80" x2="160" y2="125" stroke="${I}" stroke-dasharray="3 3"/><text x="164" y="112" font-style="italic">d</text>
+ <path d="M112,160H208M112,155v10M208,155v10" stroke="${I}"/><text x="150" y="168" font-style="italic" font-size="13">2a</text>
+ <circle cx="160" cy="20" r="4" fill="${A}"/><text x="170" y="18" font-size="12" fill="${A}">najviša</text>
+ <circle cx="160" cy="140" r="4" fill="${A}"/><text x="230" y="144" font-size="12" fill="${A}">najniža</text><line x1="164" y1="140" x2="228" y2="140" stroke="${A}" stroke-dasharray="2 2"/>
+ <text x="316" y="16" font-size="12" text-anchor="end">(pogled spreda)</text>
+</svg>`,
+ finals:[2,3],
+ steps:[
+ {type:'choice',pts:5,q:'<b>Plan.</b> Gde je trenutna osa rotacije?',opts:['Na pravoj koja spaja tačke dodira sa šinama, na rastojanju d = √(R² − a²) od centra; zato je ω = v/d.','U najnižoj tački kuglice, ω = v/R.','U centru kuglice.','Ispod šina, na dubini R + a.'],correct:[0],
+  ofb:{1:'Kuglica ne dodiruje podlogu najnižom tačkom, nego dodiruje šine.',2:'Centar se kreće.',3:'Tačke dodira miruju.'},
+  expl:'d² + a² = R²'},
+ {type:'symbolic',pts:5,q:'Kolika je ugaona brzina kuglice?',lhs:'ω =',sym:['v','R','a'],ans:'v/sqrt(R^2-a^2)',units:{v:'m/s',R:'m',a:'m'},
+  wrong:[{e:'v/R',m:'Osa rotacije nije u najnižoj tački.'}],expl:'ω = v/√(R² − a²)'},
+ {type:'symbolic',pts:5,final:true,q:'Kolika je brzina najviše tačke?',lhs:'v<sub>gore</sub> =',sym:['v','R','a'],ans:'v*(1+R/sqrt(R^2-a^2))',
+  wrong:[{e:'2*v',m:'To važi na ravnoj podlozi; ovde je osa bliža centru.'}],
+  expl:'v<sub>gore</sub> = ω(d + R) = v(1 + R/√(R² − a²))'},
+ {type:'symbolic',pts:5,final:true,q:'Kolika je brzina najniže tačke?',lhs:'v<sub>dole</sub> =',sym:['v','R','a'],ans:'v*(R/sqrt(R^2-a^2)-1)',
+  wrong:[{e:'0',m:'Najniža tačka je ispod ose, pa se kreće – unazad!'},{e:'v*(1-R/sqrt(R^2-a^2))',m:'To bi bilo negativno; traži se intenzitet brzine.'}],
+  expl:'v<sub>dole</sub> = ω(R − d) = v(R/√(R² − a²) − 1), u smeru suprotnom od kretanja.'}
+ ],
+ osvrt:'<p>Ključna ideja: pri kotrljanju brzina svake tačke je ω puta rastojanje od trenutne ose rotacije. Najniža tačka kuglice na šinama kreće se unazad – zato se i deo venca točka voza kreće unazad.</p>'}
+];
+
+
+function app(){return{
+ P,cur:0,S:[],
+ init(){this.S=P.map(p=>({mode:'c',done:false,review:false,compScore:null,st:p.steps.map(()=>this.blank()),comp:p.finals.map(()=>this.blank())}))},
+ blank(){return{in:'',rel:'',sel:null,ok:false,gave:false,fb:'',tries:0,h:0,pts:0}},
+ fmt(x){return(Math.round(x*10)/10).toString().replace('.',',')},
+ items(pi){const p=P[pi],S=this.S[pi];
+  if(S.mode==='c')return p.finals.map((k,j)=>({key:'c'+k,st:p.steps[k],s:S.comp[j],label:'Konačan rezultat',comp:true}));
+  const out=[];for(let k=0;k<p.steps.length;k++){const s=S.st[k];out.push({key:'g'+k,st:p.steps[k],s,label:(k+1)+'. korak'});if(!(s.ok||s.gave)&&!S.review)break}
+  return out},
+ total(){return this.S.reduce((a,S)=>a+(S.compScore!=null?S.compScore:0),0)+this.S.reduce((a,S)=>a+(S.compScore==null?S.st.reduce((b,s)=>b+(s.ok?s.pts:0),0):0),0)},
+ norm(t){return t.replace(/·|×/g,'*').replace(/,/g,'.').replace(/ε/g,'eps').replace(/ω/g,'omega').replace(/ν/g,'nu').replace(/λ/g,'lambda').replace(/φ/g,'phi').replace(/θ/g,'theta').replace(/α/g,'alpha').replace(/ρ/g,'rho').replace(/[μµ]/g,'mu').replace(/η/g,'eta').replace(/σ/g,'sigma').replace(/τ/g,'tau').replace(/β/g,'beta').replace(/γ/g,'gamma').replace(/κ/g,'kappa').replace(/\bln\(/g,'log(').replace(/∛(\d+(\.\d+)?|[a-zA-Z]\w*)/g,'cbrt($1)').replace(/∛/g,'cbrt').replace(/Δ/g,'').replace(/\btg\(/g,'tan(').replace(/π/g,'pi').replace(/ν/g,'nu').replace(/√(\d+(\.\d+)?|[a-zA-Z]\w*)/g,'sqrt($1)').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3')},
+ vars(n){const s=new Set();n.traverse((x,path,par)=>{if(x.isSymbolNode&&!(par&&par.isFunctionNode&&par.fn===x))s.add(x.name)});return[...s]},
+ equiv(a,b,syms){let ok=0;for(let t=0;t<40&&ok<6;t++){const sc={};syms.forEach(v=>sc[v]=0.5+Math.random()*2.5);let x,y;
+   try{y=b.evaluate(sc)}catch(e){continue}if(typeof y!=='number'||!isFinite(y))continue;
+   try{x=a.evaluate(sc)}catch(e){return false}
+   if(typeof x!=='number'||!isFinite(x)||Math.abs(x-y)>1e-7*Math.max(1,Math.abs(y)))return false;ok++}return ok>0},
+ dim(n,syms,U){const sc={};syms.forEach(v=>sc[v]=U[v]?math.unit(1+Math.random(),U[v]):1.1+Math.random()*.3);try{return n.evaluate(sc)}catch(e){return'ERR'}},
+ dimMsg(u,e){if(u==='ERR')return'Tvoj izraz sabira ili oduzima veličine različitih dimenzija – proveri ga član po član.';
+  const isU=x=>x&&x.type==='Unit';if(isU(u)&&isU(e)?u.equalBase(e):(!isU(u)&&!isU(e)))return'';
+  const nm=[['V/m','jačina električnog polja'],['1/m^3','koncentracija'],['V','napon'],['W','snaga'],['J','energija'],['m/s','brzina'],['s','vreme'],['A','jačina struje'],['T','magnetna indukcija'],['C','naelektrisanje'],['1/s','ugaona brzina'],['Wb','magnetni fluks'],['m','dužina'],['N','sila'],['K','temperatura'],['Pa','pritisak'],['m^3','zapremina'],['F','kapacitivnost'],['ohm','otpornost'],['kg','masa'],['m^2','površina']];
+  const f=isU(e)?nm.find(n=>math.unit(1,n[0]).equalBase(e)):null;
+  return isU(e)?'Tvoj izraz nema dimenziju '+(f?'veličine „'+f[1]+'“':'tražene veličine')+' – negde nedostaje ili je suvišan neki činilac.':'Rezultat bi trebalo da bude bezdimenzioni – negde nedostaje ili je suvišan neki činilac.'},
+ check(pi,it){const st=it.st,s=it.s,p=P[pi];s.fb='';
+  if(['choice','limit'].includes(st.type)){
+   if(st.correct.includes(s.sel)){s.fb='Tačno!';this.pass(pi,it)}else{s.tries++;s.fb=(st.ofb||{})[s.sel]||'Nije to, razmisli ponovo.';this.after(it)}return}
+  if(st.type==='numeric'){let x;try{x=math.evaluate(this.norm(s.in))}catch(e){x=NaN}if(typeof x!=='number'||isNaN(x)){s.fb='Upiši broj.';return}if(Math.abs(x-st.val)<=st.tol*Math.abs(st.val)){s.fb='Tačno!';this.pass(pi,it);return}{const av=(st.altv||[]).find(a=>Math.abs(x-a.v)<=st.tol*Math.abs(a.v));if(av){s.fb=av.m||'Tačno!';this.pass(pi,it);return}}s.tries++;const w=(st.wrong||[]).find(w=>Math.abs(x-w.v)<=0.02*Math.abs(w.v));s.fb=w?w.m:'Nije tačno. Proveri račun i mernu jedinicu.';this.after(it);return}
+  if(st.type==='condition'&&!s.rel){s.fb='Izaberi znak relacije.';return}
+  let n;try{n=math.parse(this.norm(s.in))}catch(e){s.fb='Ne mogu da protumačim izraz – proveri zagrade i znakove.';return}
+  const bad=this.vars(n).filter(v=>v!=='pi'&&!st.sym.includes(v));
+  if(bad.length){s.fb='Nepoznata oznaka: <b>'+bad.join(', ')+'</b>. Možeš da koristiš: '+st.sym.join(', ')+'.';return}
+  const ans=math.parse(st.ans);
+  if(this.equiv(n,ans,st.sym)||(st.alt||[]).some(a=>this.equiv(n,math.parse(a),st.sym))){if(st.type==='condition'&&s.rel!==st.rel){s.tries++;s.fb='Granična vrednost je dobra, ali smer relacije nije.';this.after(it);return}
+   s.fb='Tačno!';this.pass(pi,it);return}
+  s.tries++;const w=(st.wrong||[]).find(w=>this.equiv(n,math.parse(w.e),st.sym));
+  s.fb=w?w.m:(this.dimMsg(this.dim(n,st.sym,st.units||p.units),this.dim(ans,st.sym,st.units||p.units))||'Dimenzija je u redu, ali izraz nije tačan.');
+  this.after(it)},
+ after(it){if(it.comp){it.s.fb+='<br><i>U takmičarskom režimu nema pomoći – dugmetom „Razloži na korake“ prelaziš na vođeno rešavanje.</i>';return}
+  if(it.s.tries>=3&&it.s.h===0&&it.st.hints)it.s.h=1},
+ pass(pi,it){const s=it.s,S=this.S[pi];s.ok=true;
+  if(it.comp){if(S.comp.every(c=>c.ok)){S.done=true;S.compScore=Math.max(0,20-2*S.comp.reduce((a,c)=>a+c.tries,0))}return}
+  if(S.review){s.pts=0;return}
+  s.pts=Math.max(0,it.st.pts*(1-0.3*s.h-0.1*Math.min(s.tries,4)));this.fin(pi)},
+ giveUp(pi,it){const st=it.st;it.s.gave=true;it.s.pts=0;
+  it.s.fb='Rešenje: '+(st.type==='numeric'?String(st.val).replace('.',',')+' '+st.unit:st.ans?'<span class="m">'+(st.rel?'F '+st.rel+' ':'')+st.ans+'</span>':st.opts.filter((_,k)=>st.correct.includes(k)).join('<br>'));this.fin(pi)},
+ fin(pi){const p=P[pi],S=this.S[pi];if(S.st.every(s=>s.ok||s.gave)){S.done=true;
+  const tot=p.steps.reduce((a,st)=>a+st.pts,0),got=S.st.reduce((a,s)=>a+(s.ok?s.pts:0),0);S.compScore=20*got/tot}}
+}}
+</script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grupa zadataka C</title>
+<meta name="claude:search" content="kinematika, slobodan pad, vertikalni hitac, horizontalni hitac, kosi hitac, domet, takmičarski zadaci, 1. razred, nivo 3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=Work+Sans:wght@400;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mathjs@12.4.1/lib/browser/math.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.10/dist/cdn.min.js"></script>
+<style>
+/* VOICE: braon i nebeskoplava – parabola hica u zaglavlju */
+:root{color-scheme:light;--bg:#fcf9f6;--card:#fff;--ink:#24180f;--pl:#7a3e1d;--pl2:#f4ebe3;--mu:#2b9bd1;--mu2:#dcf0fa;--ok:#22744a;--bad:#b3261e;--mut:#6b5a4e;--line:#e8dbd0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Work Sans",sans-serif;overflow-x:clip}
+header{background:var(--pl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 100'%3E%3Cpath d='M0,95 Q120,-40 240,95 M240,95 Q320,30 400,95' fill='none' stroke='%232b9bd1' stroke-width='4' opacity='.55'/%3E%3C/svg%3E") right center/420px 100% no-repeat;color:#fff;padding:24px max(5vw,16px) 20px}
+header h1{font:800 clamp(1.5rem,3.2vw,2.1rem)/1.1 "Syne",sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.85}
+.wrap{max-width:1040px;margin:0 auto;padding:20px max(3vw,14px)}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+nav button{font:700 1rem "Work Sans";min-height:44px;border:0;border-bottom:3px solid var(--line);background:transparent;color:var(--pl);padding:6px 14px;border-radius:0;cursor:pointer}
+nav button.on{border-bottom-color:var(--mu);color:var(--ink)}
+nav .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:8px;background:var(--line)}
+nav .d.ok{background:var(--mu)}
+.score{margin-left:auto;font:500 .95rem "JetBrains Mono";background:var(--mu2);border:2px solid var(--mu);padding:8px 14px;border-radius:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:0 2px 0 var(--line);padding:20px 22px 20px 34px;margin-bottom:16px;position:relative}
+.card::before{content:"";position:absolute;left:18px;top:0;bottom:0;border-left:2px solid #9fd3ec}
+.card h2{font:800 1.3rem "Syne",sans-serif;margin:0 0 10px;color:var(--pl)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+@media(max-width:760px){.task{grid-template-columns:minmax(0,1fr)}}
+svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}
+table.data{border-collapse:collapse;margin-top:10px;font-size:.95rem}
+table.data td{border:1px solid var(--line);padding:3px 10px}
+.modebar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.tag{font:600 .85rem "Syne";color:#fff;background:var(--mu);padding:4px 10px;border-radius:4px}
+.tag.g{background:var(--pl)}
+.btn{font:600 1rem "Work Sans";min-height:44px;border:none;background:var(--pl);color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer}
+.btn.alt{background:#fff;color:var(--pl);border:2px solid var(--pl)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.opt:focus-visible{outline:3px solid var(--mu);outline-offset:2px}
+.step{border:1px solid var(--line);border-radius:8px;background:#fff;padding:16px;margin:14px 0;position:relative}
+.step.solved{border-color:#9fcdb2;background:#f5fbf7}
+.step .no{position:absolute;top:-11px;left:12px;background:var(--bg);font:500 .8rem "JetBrains Mono";padding:0 6px;color:var(--pl)}
+.step .pts{float:right;font:500 .82rem "JetBrains Mono";color:var(--mut)}
+.q{margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input.ex{font:500 16px "JetBrains Mono";padding:10px;border:2px solid var(--line);border-radius:6px;min-width:220px;flex:1}
+select{font:500 16px "JetBrains Mono";padding:9px;border-radius:6px}
+.opt{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--pl)}
+.opt.sel{border-color:var(--pl);background:var(--pl2)}
+.opt.right{border-color:var(--ok);background:#e8f5ec}
+.fb{margin-top:8px;padding:8px 12px;border-radius:4px;font-size:.96rem}
+.fb.bad{background:#fbecea;border-left:4px solid var(--bad)}
+.fb.ok{background:#e8f5ec;border-left:4px solid var(--ok)}
+.hint{margin-top:8px;padding:8px 12px;background:var(--mu2);border-left:4px solid var(--mu);font-size:.96rem}
+.expl{margin-top:8px;padding:8px 12px;background:var(--pl2);border-left:4px solid var(--pl);font-size:.96rem}
+.osvrt{background:var(--pl);color:#fff;padding:16px 20px;margin-top:14px;border-radius:8px}
+.osvrt h3{font:800 1.05rem "Syne",sans-serif;margin:0 0 6px;color:var(--mu)}
+.small{font-size:.88rem;color:var(--mut)}
+.syms{font:500 .85rem "JetBrains Mono";color:var(--mut);margin-bottom:6px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;font-size:.95em}
+.f>span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.f>span:last-child{padding:0 3px}
+.m{font-family:"JetBrains Mono";white-space:nowrap}
+.sq{border-top:1.5px solid currentColor;padding-top:1px}
+.card,.task{border-radius:2px}
+</style>
+</head>
+<body x-data="app()" x-init="init()">
+<header>
+ <h1>Grupa zadataka C · nivo 3</h1>
+ <p>Takmičarski zadaci: prvo pokušaj sam, a ako zapneš, razloži zadatak na korake.</p>
+</header>
+<div class="wrap">
+ <nav>
+  <template x-for="(p,i) in P" :key="p.id">
+   <button :class="cur===i&&'on'" @click="cur=i"><span x-text="p.no+'. zadatak'"></span><span class="d" :class="S[i].done&&'ok'"></span></button>
+  </template>
+  <div class="score">Bodovi: <span x-text="total().toFixed(1).replace('.',',')"></span> / <span x-text="P.length*20"></span></div>
+ </nav>
+
+ <template x-for="(p,pi) in P" :key="p.id">
+ <div x-show="cur===pi">
+  <div class="card">
+   <h2 x-text="'Zadatak '+p.no+' – '+p.title"></h2>
+   <div class="task">
+    <div><div x-html="p.text"></div>
+     <table class="data"><template x-for="d in p.data"><tr><td x-html="d[0]"></td><td x-html="d[1]"></td></tr></template></table>
+    </div>
+    <div x-html="p.svg"></div>
+   </div>
+  </div>
+
+  <div class="card">
+   <div class="modebar">
+    <span class="tag" :class="S[pi].mode==='g'&&'g'" x-text="S[pi].mode==='c'?'Takmičarski režim':'Vođeni režim'"></span>
+    <span class="small" x-show="S[pi].mode==='c'">Upiši konačne rezultate bez pomoći. Ako je sve tačno, dobijaš sve bodove.</span>
+    <button class="btn alt" x-show="S[pi].mode==='c'" @click="S[pi].mode='g'">Razloži na korake</button>
+   </div>
+
+   <template x-for="it in items(pi)" :key="it.key">
+    <div class="step" :class="it.s.ok&&'solved'">
+     <span class="no" x-text="it.label"></span>
+     <span class="pts" x-show="S[pi].mode==='g'" x-text="it.s.ok ? ('+'+fmt(it.s.pts)+' / '+it.st.pts) : (it.st.pts+' p')"></span>
+     <div class="q" x-html="it.st.q"></div>
+     <template x-if="it.st.sym"><div class="syms">Oznake: <span x-text="it.st.sym.join(', ')"></span></div></template>
+
+     <template x-if="['symbolic','numeric'].includes(it.st.type)">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs||''"></span>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" :placeholder="it.st.type==='numeric'?'npr. 12,5':'npr. a*b/(c*d), sqrt(z), z^2'" @keydown.enter="check(pi,it)">
+       <span class="m" x-show="it.st.unit" x-text="it.st.unit"></span>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Proveri</button>
+      </div>
+     </template>
+
+     <template x-if="it.st.type==='condition'">
+      <div class="row">
+       <span class="m" x-html="it.st.lhs"></span>
+       <select x-model="it.s.rel" :disabled="it.s.ok||it.s.gave" aria-label="relacija"><option value="">?</option><option>&lt;</option><option>&gt;</option></select>
+       <input class="ex" x-model="it.s.in" :disabled="it.s.ok||it.s.gave" placeholder="npr. a*b/c" @keydown.enter="check(pi,it)">
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave">Proveri</button>
+      </div>
+     </template>
+
+     <template x-if="['choice','limit'].includes(it.st.type)">
+      <div>
+       <template x-for="(o,k) in it.st.opts">
+        <label class="opt" tabindex="0" :class="{sel:it.s.sel===k, right:it.s.ok&&it.st.correct.includes(k)}" @click="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" @keydown.enter="if(!it.s.ok&&!it.s.gave){it.s.sel=k}" x-html="o"></label>
+       </template>
+       <button class="btn" @click="check(pi,it)" :disabled="it.s.ok||it.s.gave||it.s.sel===null">Proveri</button>
+      </div>
+     </template>
+
+     <div class="fb" :class="it.s.ok?'ok':'bad'" x-show="it.s.fb" x-html="it.s.fb"></div>
+
+     <template x-if="S[pi].mode==='g' && it.st.hints && !it.s.ok && !it.s.gave">
+      <div class="row" style="margin-top:8px">
+       <button class="btn alt" x-show="it.s.h<it.st.hints.length" @click="it.s.h++" x-text="(it.s.h+1)+'. pomoć (−30% bodova koraka)'"></button>
+       <button class="btn alt" x-show="it.s.h>=it.st.hints.length" @click="giveUp(pi,it)">Prikaži rešenje (0 b)</button>
+      </div>
+     </template>
+     <template x-for="hh in (it.st.hints||[]).slice(0,it.s.h)"><div class="hint" x-html="'Pomoć: '+hh"></div></template>
+     <div class="expl" x-show="(it.s.ok||it.s.gave) && it.st.expl" x-html="it.st.expl"></div>
+    </div>
+   </template>
+
+   <template x-if="S[pi].mode==='c' && S[pi].done">
+    <div class="row"><button class="btn alt" @click="S[pi].mode='g';S[pi].review=true">Pogledaj rešenje po koracima (bez bodova)</button></div>
+   </template>
+
+   <div class="osvrt" x-show="S[pi].done"><h3>Osvrt</h3><div x-html="p.osvrt"></div></div>
+  </div>
+ </div>
+ </template>
+ <p class="small">Program proverava simboličke odgovore zamenom slučajnih vrednosti, pa je prihvaćen svaki algebarski ekvivalentan oblik. Grčka slova piši rečima: ε → <span class="m">eps</span>, ω → <span class="m">omega</span>, α → <span class="m">alpha</span>. Indeksi: x₁ → <span class="m">x1</span>, v₀ → <span class="m">v0</span>, ε₀ → <span class="m">eps0</span>. Trigonometrijske funkcije: <span class="m">sin( ), cos( ), tan( )</span> ili <span class="m">tg( )</span>. Množenje <span class="m">*</span>, deljenje <span class="m">/</span>, stepen <span class="m">^</span>, koren <span class="m">sqrt( )</span>. Možeš da koristiš i decimalni zarez i decimalnu tačku.</p>
+</div>
+
+<script>
+const F=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const X=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="#24180f" stroke-width="1.5"/><path d="M${cx-8},${cy-8}l16,16M${cx+8},${cy-8}l-16,16" stroke="#24180f" stroke-width="1.5"/>`;
+const AR=id=>`<defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="#2b9bd1"/></marker></defs>`;
+const K='#7a3e1d',A='#2b9bd1',I='#24180f',GR='#a89a8f',GL='#f4ebe3';
+const ar=(x1,y1,x2,y2,c,w)=>{const a=Math.atan2(y2-y1,x2-x1),s=7;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w||1.8}"/><path d="M${x2},${y2}L${(x2-s*Math.cos(a-0.4)).toFixed(1)},${(y2-s*Math.sin(a-0.4)).toFixed(1)}L${(x2-s*Math.cos(a+0.4)).toFixed(1)},${(y2-s*Math.sin(a+0.4)).toFixed(1)}Z" fill="${c}"/>`};
+const traj=(f,x0,x1,c,dash)=>`<path d="${Array.from({length:61},(_,i)=>{const x=x0+(x1-x0)*i/60;return (i?'L':'M')+x.toFixed(1)+','+f(x).toFixed(1)}).join('')}" fill="none" stroke="${c}" stroke-width="2"${dash?' stroke-dasharray="5 4"':''}/>`;
+const P=[
+{id:'z89',no:89,title:'Kuglica u žlebu oblika zavojnice',
+ units:{g:'m/s^2',D:'m',h:'m'},
+ text:`<p>U žleb oblika zavojnice na valjku stavljena je kuglica, a oko valjka je namotan neistegljivi konac (slika). Kolikim ubrzanjem treba vući konac da bi kuglica slobodno padala? Prečnik valjka je <i>D</i>, a korak zavojnice je <i>h</i>. (Valjak može da se obrće oko vertikalne ose.)</p>`,
+ data:[['prečnik valjka','D'],['korak zavojnice','h'],['ubrzanje Zemljine teže','g']],
+ svg:`<svg viewBox="0 0 320 190" font-family="Work Sans, Arial, sans-serif" font-size="14">
+ <line x1="130" y1="6" x2="130" y2="184" stroke="${I}" stroke-dasharray="5 4"/>
+ <rect x="80" y="24" width="100" height="150" rx="6" fill="${GL}" stroke="${K}" stroke-width="2"/>
+ <ellipse cx="130" cy="24" rx="50" ry="8" fill="#fff" stroke="${K}" stroke-width="2"/>
+ ${[0,1,2,3].map(k=>`<path d="M80,${52+k*36} Q130,${70+k*36} 180,${40+k*36}" fill="none" stroke="${K}" stroke-width="2.4"/>`).join('')}
+ <circle cx="112" cy="${57+36}" r="6" fill="${A}"/>
+ <path d="M188,58V94" stroke="${I}"/><path d="M184,58h8M184,94h8" stroke="${I}"/><text x="194" y="82" font-style="italic">h</text>
+ <line x1="180" y1="40" x2="260" y2="40" stroke="${I}" stroke-width="1.4"/>${ar(232,40,290,40,K,2)}<text x="270" y="32" font-style="italic" fill="${K}">a</text>
+ <path d="M80,180H180M80,175v10M180,175v10" stroke="${I}"/><text x="186" y="186" font-style="italic" font-size="13">D</text>
+</svg>`,
+ finals:[1],
+ steps:[
+ {type:'choice',pts:8,q:'<b>Plan.</b> Koji je uslov slobodnog pada?',opts:['Žleb ispod kuglice mora da se „spušta“ ubrzanjem bar g. Kada se valjak obrne za luk x po obimu, žleb se na datom mestu spusti za x·h/(πD); zato je a·h/(πD) = g.','a = g','a = g·h/(πD)','a = g·D/h'],correct:[0],
+  ofb:{1:'Ubrzanje konca je duž obima, a kuglica pada vertikalno – povezuje ih korak zavojnice.',2:'Obrnut odnos: pri obrtanju za ceo obim žleb se spusti samo za h.',3:'Obim je πD, a ne D.'},
+  expl:'Za jedan pun obrt (luk πD) žleb se spusti za h.'},
+ {type:'symbolic',pts:12,final:true,q:'Kolikim ubrzanjem treba vući konac?',lhs:'a =',sym:['g','D','h'],ans:'pi*g*D/h',
+  wrong:[{e:'g*h/(pi*D)',m:'Za jedan obrt (πD) žleb se spusti za h: a/(πD) = g/h.'},{e:'g*D/h',m:'Obim je πD.'}],
+  expl:'a = πgD/h'}
+ ],
+ osvrt:'<p>Ključna ideja: kuglica slobodno pada samo ako se žleb „izmiče“ ispod nje ubrzanjem bar g. Manji korak zavojnice zahteva veće ubrzanje.</p>'},
+
+{id:'z90',no:90,title:'Strma ravan koja se izmiče ispod tela',
+ units:{},
+ text:`<p>Na strmu ravan nagiba 30° stavljeno je malo telo. Koliko horizontalno ubrzanje treba dati strmoj ravni da bi telo slobodno padalo?</p>`,
+ data:[['nagib','α = 30°'],['g','9,81 m/s²']],
+ svg:`<svg viewBox="0 0 320 170" font-family="Work Sans, Arial, sans-serif" font-size="14">
+ <line x1="10" y1="150" x2="310" y2="150" stroke="${I}" stroke-width="2"/>
+ <path d="M60,150 L240,150 L240,46Z" fill="${GL}" stroke="${K}" stroke-width="2"/>
+ <path d="M100,150 L280,46" fill="none" stroke="${K}" stroke-dasharray="5 4"/>
+ <path d="M90,150 A30,30 0 0 0 86,135" fill="none" stroke="${I}"/><text x="94" y="144" font-size="13">30°</text>
+ <circle cx="150" cy="91" r="7" fill="${A}"/>${ar(150,99,150,145,A,2)}<text x="156" y="130" font-style="italic" fill="${A}">g</text>
+ ${ar(250,120,300,120,K,2)}<text x="270" y="112" font-style="italic" fill="${K}">a</text>
+</svg>`,
+ finals:[1],
+ steps:[
+ {type:'choice',pts:8,q:'<b>Plan.</b> Koji je uslov?',opts:['Strmu ravan ubrzavamo horizontalno, prema njenoj višoj strani; za vreme t ona se pomeri za at²/2, pa se njena površina ispod tela spusti za (at²/2)·tg α. To mora biti bar gt²/2: a·tg α ≥ g.','a = g·tg α','a = g·sin α','a = g'],correct:[0],
+  ofb:{1:'Tada bi se površina spuštala ubrzanjem a·tg α = g·tg²α, a to je manje od g.',2:'Strma ravan se kreće horizontalno, a ne duž strme ravni.',3:'Nagib je bitan.'},
+  expl:'a = g/tg α'},
+ {type:'numeric',pts:12,final:true,q:'Koliko je najmanje potrebno ubrzanje?',lhs:'a ≈',unit:'m/s²',val:16.99,tol:0.01,altv:[{v:17.32,m:'Prihvaćeno (računato sa g = 10 m/s²). Sa g = 9,81 m/s²: 17,0 m/s².'}],
+  wrong:[{v:5.66,m:'To je g·tg 30°; uslov je a·tg α = g.'},{v:4.9,m:'Strma ravan se kreće horizontalno.'}],
+  expl:'a = g/tg 30° = g√3 ≈ 17,0 m/s²'}
+ ],
+ osvrt:'<p>Ključna ideja: što je strma ravan položenija, većim ubrzanjem treba da se izmiče ispod tela. Telo tada pada vertikalno.</p>'},
+
+{id:'z95',no:95,title:'Ledenica koja pada',
+ units:{},
+ text:`<p>Ledenica dužine 25 cm obešena je koncem za zid. Ispod ledenice u zidu se nalazi mali otvor. Na kojoj visini iznad otvora treba da se nalazi donja ivica ledenice da bi, posle pregorevanja konca, ledenica, padajući naniže, pokrivala otvor tokom 0,1 s?</p>`,
+ data:[['dužina ledenice','L = 25 cm'],['vreme pokrivanja','Δt = 0,1 s'],['g','9,81 m/s²']],
+ svg:`<svg viewBox="0 0 320 180" font-family="Work Sans, Arial, sans-serif" font-size="14">
+ <rect x="200" y="0" width="30" height="180" fill="#d9cfc6"/>
+ <line x1="180" y1="0" x2="180" y2="20" stroke="${I}"/><path d="M172,20 H188 L180,70Z" fill="${A}" opacity=".8"/>
+ <rect x="194" y="140" width="10" height="10" fill="${I}"/><text x="236" y="150" font-size="12">otvor</text>
+ <path d="M150,20V70" stroke="${I}"/><path d="M146,20h8M146,70h8" stroke="${I}"/><text x="128" y="50" font-style="italic">L</text>
+ <path d="M150,70V140" stroke="${K}" stroke-dasharray="4 3"/><path d="M146,140h8" stroke="${K}"/><text x="128" y="110" font-style="italic" fill="${K}">h</text>
+</svg>`,
+ finals:[2],
+ steps:[
+ {type:'choice',pts:6,q:'<b>Plan.</b> Kada pokrivanje počinje, a kada se završava?',opts:['Počinje kada donja ivica pređe put h, a završava se kada gornja ivica stigne do otvora (put h + L): √(2(h + L)/g) − √(2h/g) = Δt.','L = gΔt²/2','h = gΔt²/2','√(2h/g) = Δt'],correct:[0],
+  ofb:{1:'Kod otvora ledenica se više ne kreće iz mirovanja.',2:'Pokrivanje ne počinje kada konac pregori.',3:'Δt je vreme pokrivanja, a ne vreme padanja.'},
+  expl:'Označimo a = √h, b = √(h + L): b − a = Δt·√(g/2), b² − a² = L.'},
+ {type:'numeric',pts:4,q:'Koliko je b + a = √(h + L) + √h (u m<sup>1/2</sup>)?',lhs:'b + a ≈',val:1.129,tol:0.01,
+  expl:'b − a = 0,1·√4,905 ≈ 0,2215; b + a = L/(b − a) = 0,25/0,2215 ≈ 1,129'},
+ {type:'numeric',pts:10,final:true,q:'Na kojoj visini iznad otvora treba da bude donja ivica ledenice?',lhs:'h ≈',unit:'m',val:0.206,tol:0.02,altv:[{v:0.2,m:'Prihvaćeno (računato sa g = 10 m/s²). Sa g = 9,81 m/s²: 0,206 m.'}],
+  wrong:[{v:0.049,m:'To je gΔt²/2; ledenica se kod otvora već kreće.'}],
+  expl:'√h = (1,129 − 0,2215)/2 ≈ 0,454 ⇒ h ≈ 0,21 m'}
+ ],
+ osvrt:'<p>Ključna ideja: srednja brzina ledenice dok prolazi pored otvora je L/Δt = 2,5 m/s; tu brzinu ledenica dostiže posle pada od oko 32 cm, pa je donja ivica oko 21 cm iznad otvora.</p>'},
+
+{id:'z103',no:103,title:'Kamen sa krova zgrade',
+ units:{},
+ text:`<p>Kamen bačen horizontalno sa krova zgrade brzinom 15 m/s pada na zemlju pod uglom od 60° prema horizontali. Kolika je visina zgrade?</p>`,
+ data:[['početna brzina','v₀ = 15 m/s (horizontalno)'],['ugao pri padu','60°'],['g','9,81 m/s²']],
+ svg:`<svg viewBox="0 0 320 180" font-family="Work Sans, Arial, sans-serif" font-size="14">
+ <line x1="0" y1="160" x2="320" y2="160" stroke="${I}" stroke-width="2"/><rect x="20" y="30" width="60" height="130" fill="${GL}" stroke="${K}" stroke-width="2"/>
+ ${traj(x=>30+130*((x-80)/170)**2,80,250,A)}${ar(80,30,120,30,K,2)}<text x="94" y="24" font-style="italic" fill="${K}">v₀</text>
+ <line x1="210" y1="160" x2="290" y2="160" stroke="${I}"/>
+ <path d="M226,160 A24,24 0 0 1 238,139" fill="none" stroke="${I}"/><text x="206" y="148" font-size="13">60°</text>
+ <path d="M10,30V160" stroke="${I}"/><text x="0" y="100" font-style="italic">H</text>
+</svg>`,
+ finals:[1],
+ steps:[
+ {type:'choice',pts:6,q:'<b>Plan.</b> Kako je ugao pri padu povezan sa komponentama brzine?',opts:['tg 60° = v<sub>y</sub>/v₀, gde je v<sub>y</sub> vertikalna komponenta; H = v<sub>y</sub>²/(2g).','tg 60° = v₀/v<sub>y</sub>','sin 60° = v<sub>y</sub>/v₀','tg 60° = H/s'],correct:[0],
+  ofb:{1:'Obrnuto: tangens ugla sa horizontalom je v<sub>y</sub>/v<sub>x</sub>.',2:'v₀ nije intenzitet brzine pri padu.',3:'Putanja nije prava.'},
+  expl:'v<sub>y</sub> = v₀·tg 60° = 15√3 ≈ 26,0 m/s'},
+ {type:'numeric',pts:14,final:true,q:'Kolika je visina zgrade?',lhs:'H ≈',unit:'m',val:34.4,tol:0.01,altv:[{v:33.75,m:'Prihvaćeno (računato sa g = 10 m/s²). Sa g = 9,81 m/s²: 34,4 m.'}],
+  wrong:[{v:3.82,m:'v<sub>y</sub> = v₀·tg 60°, a ne v₀/tg 60°.'},{v:11.47,m:'H = v<sub>y</sub>²/(2g), v<sub>y</sub> = v₀ tg 60°.'}],
+  expl:'H = (v₀ tg 60°)²/(2g) = 675/19,62 ≈ 34,4 m'}
+ ],
+ osvrt:'<p>Ključna ideja: kod horizontalnog hica horizontalna komponenta brzine je stalna; ugao pri padu zavisi od vertikalne komponente, odnosno od visine sa koje telo pada.</p>'},
+
+{id:'z106',no:106,title:'Kosi hitac: pomeraj',
+ units:{},
+ text:`<p>Kamen je bačen brzinom 10 m/s sa neke visine, pod uglom od 30° prema horizontali (naviše). Odredi rastojanje između početnog položaja kamena i položaja posle 4 s kretanja (uz pretpostavku da za 4 s nije pao na zemlju).</p>`,
+ data:[['početna brzina','v₀ = 10 m/s'],['ugao','30° (naviše)'],['vreme','t = 4 s'],['g','9,81 m/s²']],
+ svg:`<svg viewBox="0 0 320 180" font-family="Work Sans, Arial, sans-serif" font-size="14">
+ ${traj(x=>40-0.5774*(x-40)+0.00982*(x-40)**2,40,189,A)}
+ <circle cx="40" cy="40" r="5" fill="${K}"/>${ar(40,40,86,14,K,2)}<text x="70" y="14" font-style="italic" fill="${K}">v₀</text>
+ <path d="M70,40 A30,30 0 0 0 66,25" fill="none" stroke="${I}"/><text x="76" y="44" font-size="13">30°</text>
+ <line x1="40" y1="40" x2="190" y2="40" stroke="${GR}" stroke-dasharray="4 3"/>
+ <circle cx="189" cy="172" r="5" fill="${K}"/><line x1="40" y1="40" x2="189" y2="172" stroke="${K}" stroke-dasharray="6 3"/><text x="92" y="122" font-style="italic" fill="${K}">d = ?</text>
+ <text x="200" y="168" font-size="12">t = 4 s</text>
+</svg>`,
+ finals:[2],
+ steps:[
+ {type:'numeric',pts:5,q:'Koliki je horizontalni pomeraj za 4 s?',lhs:'x ≈',unit:'m',val:34.64,tol:0.01,
+  wrong:[{v:20,m:'Horizontalna komponenta je v₀·cos 30°.'}],expl:'x = v₀ cos 30°·t = 8,66·4 ≈ 34,6 m'},
+ {type:'numeric',pts:6,q:'Koliki je vertikalni pomeraj (smer naviše je pozitivan)?',lhs:'y ≈',unit:'m',val:-58.48,tol:0.01,altv:[{v:-60,m:'Prihvaćeno (računato sa g = 10 m/s²). Sa g = 9,81 m/s²: −58,5 m.'}],
+  wrong:[{v:58.48,m:'Kamen je ispod početne tačke: y je negativno.'},{v:-43.84,m:'Vertikalna početna brzina je v₀·sin 30° = 5 m/s, a ne v₀·cos 30°.'}],
+  expl:'y = v₀ sin 30°·t − gt²/2 = 20 − 78,5 ≈ −58,5 m'},
+ {type:'numeric',pts:9,final:true,q:'Koliko je rastojanje između ta dva položaja?',lhs:'d ≈',unit:'m',val:68,tol:0.01,altv:[{v:69.3,m:'Prihvaćeno (računato sa g = 10 m/s²). Sa g = 9,81 m/s²: 68,0 m.'}],
+  wrong:[{v:93.1,m:'Pomeraj je vektor: d = √(x² + y²), a ne x + |y|.'}],
+  expl:'d = √(34,6² + 58,5²) ≈ 68 m'}
+ ],
+ osvrt:'<p>Ključna ideja: kosi hitac je zbir dva nezavisna kretanja – horizontalno ravnomernog i vertikalno ravnomerno ubrzanog; pomeraj je vektorski zbir komponenata.</p>'},
+
+{id:'z109',no:109,title:'Kamen iz balona koji se penje',
+ units:{v0:'m/s',g:'m/s^2',h:'m'},
+ text:`<p>Balon se kreće vertikalno naviše stalnom brzinom <i>v</i>₀. U trenutku kada se nalazi na visini <i>h</i>, iz njega se u horizontalnom pravcu baci kamen brzinom <i>v</i>₀ u odnosu na balon. Odredi domet kamena.</p>`,
+ data:[['brzina balona','v₀ (naviše)'],['visina','h'],['brzina kamena u odnosu na balon','v₀ (horizontalno)']],
+ svg:`<svg viewBox="0 0 320 200" font-family="Work Sans, Arial, sans-serif" font-size="14">
+ <line x1="0" y1="176" x2="320" y2="176" stroke="${I}" stroke-width="2"/>
+ <ellipse cx="50" cy="40" rx="24" ry="28" fill="${GL}" stroke="${K}" stroke-width="2"/><rect x="42" y="74" width="16" height="12" fill="${K}"/>
+ ${ar(16,60,16,22,K,1.8)}<text x="2" y="78" font-style="italic" fill="${K}">v₀</text>
+ ${traj(x=>80-(x-60)+300*((x-60)/204)**2,60,264,A)}
+ ${ar(60,80,100,80,A,1.8)}${ar(60,80,60,52,A,1.4)}${ar(60,80,98,44,I,1.4)}<text x="102" y="44" font-size="12">v₀√2</text>
+ <path d="M300,80V176" stroke="${I}"/><text x="306" y="132" font-style="italic">h</text>
+ <path d="M60,184H264" stroke="${I}"/><text x="140" y="198" font-size="12" font-style="italic">D = ?</text>
+</svg>`,
+ finals:[2],
+ steps:[
+ {type:'choice',pts:5,q:'<b>Plan.</b> Kolika je početna brzina kamena u odnosu na zemlju?',opts:['Vektorski zbir: horizontalno v₀, vertikalno naviše v₀ (brzina balona) – kosi hitac pod uglom od 45°, brzinom v₀√2.','v₀, horizontalno.','2v₀, horizontalno.','v₀, vertikalno naviše.'],correct:[0],
+  ofb:{1:'Kamen se kreće i zajedno sa balonom.',2:'Brzina balona je vertikalna.',3:'Kamen je bačen horizontalno.'},
+  expl:'v⃗ = (v₀, v₀)'},
+ {type:'symbolic',pts:7,q:'Koliko dugo kamen leti?',lhs:'t =',sym:['v0','g','h'],ans:'(v0+sqrt(v0^2+2*g*h))/g',
+  wrong:[{e:'sqrt(2*h/g)',m:'To bi bio horizontalni hitac; ovde kamen polazi i naviše brzinom v₀.'},{e:'(v0-sqrt(v0^2+2*g*h))/g',m:'To je negativno rešenje; vreme je pozitivno.'}],
+  expl:'h + v₀t − gt²/2 = 0 ⇒ t = [v₀ + √(v₀² + 2gh)]/g'},
+ {type:'symbolic',pts:8,final:true,q:'Koliki je domet kamena?',lhs:'D =',sym:['v0','g','h'],ans:'v0*(v0+sqrt(v0^2+2*g*h))/g',
+  wrong:[{e:'v0*sqrt(2*h/g)',m:'Vertikalna početna brzina kamena nije nula: treba uzeti u obzir i kretanje balona.'}],
+  expl:'D = v₀t = v₀[v₀ + √(v₀² + 2gh)]/g'}
+ ],
+ osvrt:'<p>Ključna ideja: početna brzina u odnosu na zemlju je vektorski zbir relativne brzine i brzine balona – „horizontalni“ hitac je, posmatrano sa zemlje, kosi hitac.</p>'}
+];
+
+
+function app(){return{
+ P,cur:0,S:[],
+ init(){this.S=P.map(p=>({mode:'c',done:false,review:false,compScore:null,st:p.steps.map(()=>this.blank()),comp:p.finals.map(()=>this.blank())}))},
+ blank(){return{in:'',rel:'',sel:null,ok:false,gave:false,fb:'',tries:0,h:0,pts:0}},
+ fmt(x){return(Math.round(x*10)/10).toString().replace('.',',')},
+ items(pi){const p=P[pi],S=this.S[pi];
+  if(S.mode==='c')return p.finals.map((k,j)=>({key:'c'+k,st:p.steps[k],s:S.comp[j],label:'Konačan rezultat',comp:true}));
+  const out=[];for(let k=0;k<p.steps.length;k++){const s=S.st[k];out.push({key:'g'+k,st:p.steps[k],s,label:(k+1)+'. korak'});if(!(s.ok||s.gave)&&!S.review)break}
+  return out},
+ total(){return this.S.reduce((a,S)=>a+(S.compScore!=null?S.compScore:0),0)+this.S.reduce((a,S)=>a+(S.compScore==null?S.st.reduce((b,s)=>b+(s.ok?s.pts:0),0):0),0)},
+ norm(t){return t.replace(/·|×/g,'*').replace(/,/g,'.').replace(/ε/g,'eps').replace(/ω/g,'omega').replace(/ν/g,'nu').replace(/λ/g,'lambda').replace(/φ/g,'phi').replace(/θ/g,'theta').replace(/α/g,'alpha').replace(/ρ/g,'rho').replace(/[μµ]/g,'mu').replace(/η/g,'eta').replace(/σ/g,'sigma').replace(/τ/g,'tau').replace(/β/g,'beta').replace(/γ/g,'gamma').replace(/κ/g,'kappa').replace(/\bln\(/g,'log(').replace(/∛(\d+(\.\d+)?|[a-zA-Z]\w*)/g,'cbrt($1)').replace(/∛/g,'cbrt').replace(/Δ/g,'').replace(/\btg\(/g,'tan(').replace(/π/g,'pi').replace(/ν/g,'nu').replace(/√(\d+(\.\d+)?|[a-zA-Z]\w*)/g,'sqrt($1)').replace(/√/g,'sqrt').replace(/²/g,'^2').replace(/³/g,'^3')},
+ vars(n){const s=new Set();n.traverse((x,path,par)=>{if(x.isSymbolNode&&!(par&&par.isFunctionNode&&par.fn===x))s.add(x.name)});return[...s]},
+ equiv(a,b,syms){let ok=0;for(let t=0;t<40&&ok<6;t++){const sc={};syms.forEach(v=>sc[v]=0.5+Math.random()*2.5);let x,y;
+   try{y=b.evaluate(sc)}catch(e){continue}if(typeof y!=='number'||!isFinite(y))continue;
+   try{x=a.evaluate(sc)}catch(e){return false}
+   if(typeof x!=='number'||!isFinite(x)||Math.abs(x-y)>1e-7*Math.max(1,Math.abs(y)))return false;ok++}return ok>0},
+ dim(n,syms,U){const sc={};syms.forEach(v=>sc[v]=U[v]?math.unit(1+Math.random(),U[v]):1.1+Math.random()*.3);try{return n.evaluate(sc)}catch(e){return'ERR'}},
+ dimMsg(u,e){if(u==='ERR')return'Tvoj izraz sabira ili oduzima veličine različitih dimenzija – proveri ga član po član.';
+  const isU=x=>x&&x.type==='Unit';if(isU(u)&&isU(e)?u.equalBase(e):(!isU(u)&&!isU(e)))return'';
+  const nm=[['V/m','jačina električnog polja'],['1/m^3','koncentracija'],['V','napon'],['W','snaga'],['J','energija'],['m/s','brzina'],['s','vreme'],['A','jačina struje'],['T','magnetna indukcija'],['C','naelektrisanje'],['1/s','ugaona brzina'],['Wb','magnetni fluks'],['m','dužina'],['N','sila'],['K','temperatura'],['Pa','pritisak'],['m^3','zapremina'],['F','kapacitivnost'],['ohm','otpornost'],['kg','masa'],['m^2','površina']];
+  const f=isU(e)?nm.find(n=>math.unit(1,n[0]).equalBase(e)):null;
+  return isU(e)?'Tvoj izraz nema dimenziju '+(f?'veličine „'+f[1]+'“':'tražene veličine')+' – negde nedostaje ili je suvišan neki činilac.':'Rezultat bi trebalo da bude bezdimenzioni – negde nedostaje ili je suvišan neki činilac.'},
+ check(pi,it){const st=it.st,s=it.s,p=P[pi];s.fb='';
+  if(['choice','limit'].includes(st.type)){
+   if(st.correct.includes(s.sel)){s.fb='Tačno!';this.pass(pi,it)}else{s.tries++;s.fb=(st.ofb||{})[s.sel]||'Nije to, razmisli ponovo.';this.after(it)}return}
+  if(st.type==='numeric'){let x;try{x=math.evaluate(this.norm(s.in))}catch(e){x=NaN}if(typeof x!=='number'||isNaN(x)){s.fb='Upiši broj.';return}if(Math.abs(x-st.val)<=st.tol*Math.abs(st.val)){s.fb='Tačno!';this.pass(pi,it);return}{const av=(st.altv||[]).find(a=>Math.abs(x-a.v)<=st.tol*Math.abs(a.v));if(av){s.fb=av.m||'Tačno!';this.pass(pi,it);return}}s.tries++;const w=(st.wrong||[]).find(w=>Math.abs(x-w.v)<=0.02*Math.abs(w.v));s.fb=w?w.m:'Nije tačno. Proveri račun i mernu jedinicu.';this.after(it);return}
+  if(st.type==='condition'&&!s.rel){s.fb='Izaberi znak relacije.';return}
+  let n;try{n=math.parse(this.norm(s.in))}catch(e){s.fb='Ne mogu da protumačim izraz – proveri zagrade i znakove.';return}
+  const bad=this.vars(n).filter(v=>v!=='pi'&&!st.sym.includes(v));
+  if(bad.length){s.fb='Nepoznata oznaka: <b>'+bad.join(', ')+'</b>. Možeš da koristiš: '+st.sym.join(', ')+'.';return}
+  const ans=math.parse(st.ans);
+  if(this.equiv(n,ans,st.sym)||(st.alt||[]).some(a=>this.equiv(n,math.parse(a),st.sym))){if(st.type==='condition'&&s.rel!==st.rel){s.tries++;s.fb='Granična vrednost je dobra, ali smer relacije nije.';this.after(it);return}
+   s.fb='Tačno!';this.pass(pi,it);return}
+  s.tries++;const w=(st.wrong||[]).find(w=>this.equiv(n,math.parse(w.e),st.sym));
+  s.fb=w?w.m:(this.dimMsg(this.dim(n,st.sym,st.units||p.units),this.dim(ans,st.sym,st.units||p.units))||'Dimenzija je u redu, ali izraz nije tačan.');
+  this.after(it)},
+ after(it){if(it.comp){it.s.fb+='<br><i>U takmičarskom režimu nema pomoći – dugmetom „Razloži na korake“ prelaziš na vođeno rešavanje.</i>';return}
+  if(it.s.tries>=3&&it.s.h===0&&it.st.hints)it.s.h=1},
+ pass(pi,it){const s=it.s,S=this.S[pi];s.ok=true;
+  if(it.comp){if(S.comp.every(c=>c.ok)){S.done=true;S.compScore=Math.max(0,20-2*S.comp.reduce((a,c)=>a+c.tries,0))}return}
+  if(S.review){s.pts=0;return}
+  s.pts=Math.max(0,it.st.pts*(1-0.3*s.h-0.1*Math.min(s.tries,4)));this.fin(pi)},
+ giveUp(pi,it){const st=it.st;it.s.gave=true;it.s.pts=0;
+  it.s.fb='Rešenje: '+(st.type==='numeric'?String(st.val).replace('.',',')+' '+st.unit:st.ans?'<span class="m">'+(st.rel?'F '+st.rel+' ':'')+st.ans+'</span>':st.opts.filter((_,k)=>st.correct.includes(k)).join('<br>'));this.fin(pi)},
+ fin(pi){const p=P[pi],S=this.S[pi];if(S.st.every(s=>s.ok||s.gave)){S.done=true;
+  const tot=p.steps.reduce((a,st)=>a+st.pts,0),got=S.st.reduce((a,s)=>a+(s.ok?s.pts:0),0);S.compScore=20*got/tot}}
+}}
+</script>
+</body>
+</html>
